@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Global AI, local trust | Case study by Sujin Jung</title>
+<meta name="description" content="Regional CX Program Specialist case study by Sujin Jung.">
+<style>
+  :root{
+    --black:#000; --white:#fff; --ink:#000; --gray:#5e5e5e; --mid:#8a8a8a;
+    --line:#cccccc; --tile:#f2f2f2;
+    --ease:cubic-bezier(.22,.8,.2,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;overflow:hidden;
+    font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;color:var(--ink);
+    -webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+  /* ---------- stage ---------- */
+  #viewport{position:fixed;inset:0 0 68px 0;overflow:hidden}
+  #stage{position:absolute;left:0;top:0;width:1600px;height:900px;
+    transform-origin:0 0;background:#fff;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .slide{position:absolute;inset:0;display:none;background:#fff;
+    padding:34px 40px 0 40px;flex-direction:column}
+  .slide.active,.slide.leaving{display:flex}
+  .slide.leaving{z-index:1;pointer-events:none}
+  .slide.active{z-index:2}
+
+  /* slide-to-slide motion */
+  .slide.in-right{animation:inRight .62s var(--ease) both}
+  .slide.in-left{animation:inLeft .62s var(--ease) both}
+  .slide.out-left{animation:outLeft .62s var(--ease) both}
+  .slide.out-right{animation:outRight .62s var(--ease) both}
+  @keyframes inRight{from{transform:translateX(100%)}to{transform:none}}
+  @keyframes inLeft{from{transform:translateX(-100%)}to{transform:none}}
+  @keyframes outLeft{from{transform:none;opacity:1}to{transform:translateX(-28%);opacity:0}}
+  @keyframes outRight{from{transform:none;opacity:1}to{transform:translateX(28%);opacity:0}}
+
+  /* element entrances, staggered by --i */
+  .slide.active [data-a]{animation:rise .7s var(--ease) both;
+    animation-delay:calc(var(--i,0) * 75ms + 260ms)}
+  .slide.active [data-a="fade"]{animation-name:fade}
+  .slide.active [data-a="grow"]{animation-name:grow;transform-origin:left center}
+  .slide.active [data-a="growY"]{animation-name:growY;transform-origin:center top}
+  @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes grow{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
+  @keyframes growY{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}
+
+  /* ---------- shared slide type ---------- */
+  .sub{font-size:25px;color:var(--gray);height:32px;line-height:32px}
+  .sub b{font-weight:700}
+  .sub i{font-style:normal;margin:0 14px;color:var(--mid)}
+  h1{font-weight:400;font-size:77px;line-height:88px;letter-spacing:-.6px;margin-top:10px}
+  .body{flex:1;display:flex;flex-direction:column;margin-top:34px;min-height:0}
+  .h{font-size:31px;font-weight:700;line-height:38px}
+  .t{font-size:26.5px;line-height:32px}
+  .g{color:var(--gray)}
+  .fn{font-size:19.5px;color:var(--gray);line-height:24px;margin-top:auto;padding-top:14px}
+  .foot{height:94px;flex:none;display:flex;align-items:center;justify-content:space-between;
+    font-size:19.5px;color:#333}
+  .foot .brand b{font-size:22px;letter-spacing:-.8px;color:#000}
+  .foot .brand span{margin:0 10px 0 9px;color:#000}
+  .foot .no{color:#000}
+  .tile{background:var(--tile);padding:18px 16px}
+  .band{background:#000;color:#fff}
+  .cols{display:grid}
+  .rule{border-left:2px solid var(--line)}
+
+  /* ---------- 1 cover ---------- */
+  #s1{background:#000;color:#fff;padding:70px 80px;justify-content:space-between}
+  #s1 .mark{font-size:44px;font-weight:700;letter-spacing:-1.8px}
+  #s1 h1{font-size:150px;line-height:150px;letter-spacing:-4px;margin:0}
+  #s1 h1 span{display:block;overflow:hidden}
+  #s1 h1 span em{display:block;font-style:normal}
+  #s1.active h1 span em{animation:lift 1s var(--ease) both;animation-delay:.35s}
+  #s1.active h1 span:nth-child(2) em{animation-delay:.5s}
+  @keyframes lift{from{transform:translateY(110%)}to{transform:none}}
+  #s1 .meta{display:flex;gap:0;font-size:27px;color:#d6d6d6;border-top:1px solid #444;padding-top:26px}
+  #s1 .meta span+span{margin-left:22px;padding-left:22px;border-left:1px solid #666}
+  #s1 .hint{position:absolute;right:80px;bottom:74px;font-size:20px;color:#8a8a8a;display:flex;align-items:center;gap:12px}
+  #s1 .hint kbd{border:1px solid #666;border-radius:6px;padding:3px 10px;font:inherit;color:#ccc}
+
+  /* ---------- 2 about ---------- */
+  .lede{font-size:30px;color:var(--gray);line-height:38px}
+  .stats4{grid-template-columns:repeat(4,1fr);gap:32px;margin-top:40px}
+  .stats4 .tile{height:248px}
+  .stats4 .n{font-size:58px;line-height:66px;letter-spacing:-1px}
+  .stats4 .t{margin-top:10px}
+  .three{grid-template-columns:repeat(3,1fr);margin-top:48px}
+  .three>div{padding:6px 24px 6px 18px;min-height:190px}
+  .three>div:first-child{padding-left:2px}
+  .three>div+div{border-left:2px solid var(--line)}
+  .three .h{color:var(--gray)}
+  .three .t{color:var(--gray);margin-top:8px}
+
+  /* ---------- 3 agenda ---------- */
+  .agenda{list-style:none;margin-top:8px}
+  .agenda li{border-top:2px solid var(--line)}
+  .agenda li:last-child{border-bottom:2px solid var(--line)}
+  .agenda button{display:flex;align-items:center;width:100%;height:76px;text-align:left;
+    font-size:36px;transition:padding .3s var(--ease),background .3s}
+  .agenda button:hover{background:#f2f2f2;padding-left:16px}
+  .agenda b{width:96px;color:var(--gray);font-size:25px}
+  .agenda .go{margin-left:auto;margin-right:14px;color:var(--mid);font-size:28px;opacity:0;transition:opacity .3s,transform .3s}
+  .agenda button:hover .go{opacity:1;transform:translateX(6px)}
+
+  /* ---------- 4 exec ---------- */
+  .state{font-size:44px;line-height:54px;letter-spacing:-.3px;max-width:1460px}
+  .ctx{font-size:26.5px;line-height:32px;color:var(--gray);margin-top:26px;max-width:1500px}
+  .five{grid-template-columns:repeat(5,1fr);margin-top:40px}
+  .five>button{text-align:left;padding:8px 22px 8px 18px;min-height:270px;display:block;transition:background .3s}
+  .five>button:first-child{padding-left:2px}
+  .five>button+button{border-left:2px solid var(--line)}
+  .five>button:hover{background:#f2f2f2}
+  .five .k{font-size:25px;font-weight:700;color:var(--gray);display:block}
+  .five .h{display:block;margin-top:10px}
+  .five .t{display:block;margin-top:8px;color:#333}
+
+  /* ---------- band (5, 10) ---------- */
+  .band3{grid-template-columns:repeat(3,1fr);padding:24px 0}
+  .band3>div{padding:6px 26px 10px 26px}
+  .band3>div+div{border-left:2px solid #b5b5b5}
+  .band3 .big{font-size:44px;line-height:54px}
+  .band3 ul{list-style:none;margin-top:12px}
+  .band3 li{font-size:26.5px;line-height:32px;padding-left:34px;position:relative;margin-top:8px}
+  .band3 li:before{content:"";position:absolute;left:6px;top:12px;width:9px;height:9px;border-radius:50%;background:#fff}
+  .two{grid-template-columns:1fr 1fr;gap:32px;margin-top:20px}
+  .two .tile{min-height:156px}
+  .two .t{margin-top:8px}
+
+  #s5 .band3{padding:16px 0}
+  #s5 .body{margin-top:22px!important}
+  /* ---------- 6 tests ---------- */
+  .kv{font-size:26.5px;line-height:32px;color:var(--gray)}
+  .kv b{margin-right:12px}
+  .flow4{grid-template-columns:1fr 56px 1fr 56px 1fr 56px 1fr;margin-top:24px;align-items:stretch}
+  .flow4 .tile{height:220px}
+  .flow4 .n{font-size:44px;line-height:50px}
+  .flow4 .h{margin-top:6px}
+  .flow4 .t{margin-top:4px}
+  .arr{display:flex;align-items:center;justify-content:center}
+  .arr svg{width:42px;height:16px}
+  .out3{grid-template-columns:repeat(3,1fr);gap:32px;margin-top:24px}
+  .out3>div{padding:14px 16px;min-height:132px}
+  .out3 .h{font-size:26.5px;line-height:32px}
+  .out3 .t{margin-top:4px}
+
+  /* ---------- 7 gates ---------- */
+  .split{grid-template-columns:696px 1fr;gap:0;flex:1}
+  .split .left{padding-right:32px}
+  .split .right{border-left:2px solid var(--line);padding:10px 0 0 34px}
+  .gates{padding:18px 16px 26px}
+  .gates p{font-size:26.5px;line-height:32px;margin-top:13px}
+  .gates p b{margin-right:10px}
+  .waves{margin-top:36px;color:var(--gray)}
+  .waves p{font-size:26.5px;line-height:37px}
+  .waves p b{margin-right:12px}
+  .right .h,.right p{color:var(--gray)}
+  .right .who{font-size:26.5px;font-weight:700;margin-top:12px;line-height:32px}
+  .right .t{margin-top:8px}
+
+  /* ---------- 8 metrics ---------- */
+  .stats3{grid-template-columns:repeat(3,1fr)}
+  .stats3>div{display:flex;align-items:center;gap:30px;padding:6px 20px 6px 18px;height:122px}
+  .stats3>div:first-child{padding-left:2px}
+  .stats3>div+div{border-left:2px solid var(--line)}
+  .stats3 .n{font-size:68px;color:var(--gray);letter-spacing:-1px;min-width:142px;font-variant-numeric:tabular-nums}
+  .stats3 .t{color:var(--gray)}
+  .vs{grid-template-columns:576px 1fr;gap:32px;margin-top:28px}
+  .vs>div{padding:18px 16px;min-height:320px}
+  .vs p{font-size:26.5px;line-height:32px;margin-top:7px}
+  .vs .band p{margin-top:11px}
+
+  /* ---------- 9 loop ---------- */
+  .flow5{grid-template-columns:1fr 40px 1fr 40px 1fr 40px 1fr 40px 1fr;align-items:stretch}
+  .flow5 .tile{height:272px;padding:16px}
+  .flow5 .k{font-size:25px;font-weight:700;color:var(--gray)}
+  .flow5 .h{margin-top:6px}
+  .flow5 .t{margin-top:4px}
+  .flow5 .arr svg{width:34px}
+  .loop{height:44px;position:relative}
+  .loop svg{position:absolute;left:0;top:0;width:1520px;height:44px;overflow:visible}
+  .loop path{fill:none;stroke:#000;stroke-width:2.2;stroke-dasharray:1340;stroke-dashoffset:1340}
+  .slide.active .loop path{animation:draw 1.3s ease-in-out 1.5s forwards}
+  .loop polygon{opacity:0}
+  .slide.active .loop polygon{animation:fade .3s linear 2.7s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .looplbl{text-align:center;font-size:19.5px;color:var(--gray);margin-top:16px}
+  .cad{grid-template-columns:repeat(4,1fr);margin-top:26px}
+  .cad>div{padding:6px 20px 6px 18px;min-height:112px}
+  .cad>div:first-child{padding-left:2px}
+  .cad>div+div{border-left:2px solid var(--line)}
+  .cad .h,.cad .t{color:var(--gray)}
+  .cad .t{margin-top:4px}
+
+  /* ---------- 10 close ---------- */
+  #s10 .body{margin-top:38px}
+  #s10 .band3{min-height:392px}
+  .close{grid-template-columns:1fr 1fr;gap:40px;margin-top:44px;align-items:start}
+  .close .big{font-size:54px;line-height:64px;letter-spacing:-.6px}
+  .close .big span{display:block}
+  .close p{font-size:26.5px;line-height:32px;color:var(--gray);margin-top:12px}
+  .close p b{margin-right:12px}
+
+  /* ---------- 11 table ---------- */
+  table{width:100%;border-collapse:collapse;font-size:22px;line-height:27px}
+  th,td{border:2px solid #b7b7b7;padding:12px 14px 14px;text-align:left;vertical-align:top}
+  th{font-weight:700;height:64px}
+  td:first-child{font-weight:700;width:208px}
+  td:nth-child(2){width:688px}
+
+  /* ---------- 12 sources ---------- */
+  .src{grid-template-columns:968px 1fr;flex:1}
+  .src .h{color:var(--gray)}
+  .src ol{list-style:none;margin-top:8px}
+  .src li{font-size:20px;line-height:28.4px}
+  .src a{color:#0e8a80}
+  .src a:hover{color:#000}
+  .src .right{border-left:2px solid var(--line);padding:10px 0 0 34px}
+  .src .right p{font-size:26.5px;line-height:32px;color:var(--gray);margin-top:14px}
+
+  /* ---------- chrome ---------- */
+  #bar{position:fixed;left:0;top:0;height:3px;background:#fff;width:0;z-index:20;
+    transition:width .6s var(--ease);mix-blend-mode:difference}
+  #chrome{position:fixed;left:0;right:0;bottom:0;height:68px;display:flex;align-items:center;
+    padding:0 22px;color:#fff;z-index:20;gap:18px}
+  #chrome .title{font-size:14px;color:#9a9a9a;white-space:nowrap}
+  #chrome .title b{color:#fff;letter-spacing:-.4px;margin-right:8px;font-size:16px}
+  #dots{flex:1;display:flex;justify-content:center;gap:6px;align-items:center}
+  #dots button{width:26px;height:26px;display:grid;place-items:center}
+  #dots button:before{content:"";width:8px;height:8px;border-radius:50%;background:#555;
+    transition:all .35s var(--ease)}
+  #dots button:hover:before{background:#aaa}
+  #dots button.on:before{width:26px;border-radius:5px;background:#fff}
+  #count{font-size:14px;color:#9a9a9a;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+  .nav{display:flex;gap:10px}
+  .nav button{height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+    gap:10px;font-size:15px;font-weight:700;transition:transform .2s var(--ease),background .25s,color .25s,opacity .25s}
+  .nav button svg{width:18px;height:18px;transition:transform .25s var(--ease)}
+  #prev,#fs{width:44px;border:1px solid #555;color:#fff}
+  #prev:hover,#fs:hover{background:#222}
+  #next{background:#fff;color:#000;padding:0 20px 0 22px}
+  #next:hover svg{transform:translateX(4px)}
+  #prev:hover svg{transform:translateX(-3px)}
+  .nav button:active{transform:scale(.94)}
+  .nav button:disabled{opacity:.3;pointer-events:none}
+  .nav button:focus-visible,#dots button:focus-visible,.agenda button:focus-visible,.five button:focus-visible{outline:2px solid #6aa7ff;outline-offset:2px}
+  @media (max-width:760px){
+    #chrome .title,#count,#fs{display:none}
+    #dots button{width:16px}
+    #dots button.on:before{width:16px}
+    #next span{display:none} #next{width:44px;padding:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .slide,.slide [data-a],.loop path,.loop polygon,#s1 h1 span em{animation-duration:.01s!important;animation-delay:0s!important}
+  }
+  @media print{
+    html,body{overflow:visible;background:#fff;height:auto}
+    #chrome,#bar{display:none}
+    #viewport{position:static}
+    #stage{position:static;transform:none!important;box-shadow:none;height:auto;overflow:visible}
+    .slide{display:flex!important;position:relative;height:900px;page-break-after:always;animation:none!important}
+    .slide [data-a],#s1 h1 span em{animation:none!important}
+    .loop path{stroke-dashoffset:0}.loop polygon{opacity:1}
+    @page{size:1600px 900px;margin:0}
+  }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="viewport"><main id="stage" aria-live="polite">
+
+<!-- 1 -->
+<section class="slide" id="s1" data-title="Cover">
+  <div class="mark" data-a="fade">Uber</div>
+  <div>
+    <h1><span><em>Global AI,</em></span><span><em>local trust</em></span></h1>
+  </div>
+  <div class="meta" data-a>
+    <span>Regional CX Program Specialist case study</span><span>Sujin Jung</span><span>30 November 2026</span>
+  </div>
+  <div class="hint" data-a="fade"><kbd>→</kbd> or Next to begin</div>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="s2" data-title="About me">
+  <div class="sub" data-a><b>About me</b></div>
+  <h1 data-a>Sujin Jung</h1>
+  <div class="body">
+    <p class="lede" data-a>Program manager across three APAC markets. Founder of an AI app. Engineer by training.</p>
+    <div class="cols stats4">
+      <div class="tile" data-a><div class="n">3 markets</div><p class="t">Field operations run across Korea, Singapore and Malaysia at Microsoft</p></div>
+      <div class="tile" data-a><div class="n"><span data-count="14" data-suffix="%">14%</span> to <span data-count="40" data-suffix="%">40%</span></div><p class="t">Surface market share in priority stores</p></div>
+      <div class="tile" data-a><div class="n"><span data-count="95" data-suffix="%+">95%+</span></div><p class="t">CSAT at the Intel × Microsoft AI Experience pop-up in Korea</p></div>
+      <div class="tile" data-a><div class="n"><span data-count="3000" data-suffix="+">3,000+</span></div><p class="t">Tasks a day handled by the JIRA automation I built at NPIXEL</p></div>
+    </div>
+    <div class="cols three">
+      <div data-a><div class="h">Now</div><p class="t">Founder of CHANCHAN, a scam-check app for older adults, in closed testing on Google Play</p></div>
+      <div data-a><div class="h">Before</div><p class="t">Program Manager at Microsoft Korea, 2024 to 2026</p></div>
+      <div data-a><div class="h">Training</div><p class="t">B.S. Mechanical Engineering, Georgia Tech. M.S. Innovation and Management, Tufts. Fluent in Korean and English.</p></div>
+    </div>
+  </div>
+  <div class="foot"><div class="brand"><b>Uber</b><span>|</span>Global AI, local trust</div><div class="no">2</div></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" id="s3" data-title="Agenda">
+  <div class="sub" data-a><b>Structure</b></div>
+  <h1 data-a>Agenda</h1>
+  <div class="body">
+    <ol class="agenda">
+      <li data-a><button data-go="4"><b>01</b>Executive summary<span class="go">→</span></button></li>
+      <li data-a><button data-go="5"><b>02</b>Role of Regional<span class="go">→</span></button></li>
+      <li data-a><button data-go="6"><b>03</b>Local → Global<span class="go">→</span></button></li>
+      <li data-a><button data-go="7"><b>04</b>Global → Local<span class="go">→</span></button></li>
+      <li data-a><button data-go="8"><b>05</b>AI &amp; CX<span class="go">→</span></button></li>
+      <li data-a><button data-go="9"><b>06</b>Operating model<span class="go">→</span></button></li>
+      <li data-a><button data-go="10"><b>07</b>Next steps<span class="go">→</span></button></li>
+    </ol>
+  </div>
+  <div class="foot"><div class="brand"><b>Uber</b><span>|</span>Global AI, local trust</div><div class="no">3</div></div>
+</section>
+
+<!-- 4 -->
+<section class="slide" id="s4" data-title="Executive summary">
+  <div class="sub" data-a><b>01</b><i>|</i>Executive summary</div>
+  <h1 data-a>Executive summary</h1>
+  <div class="body">
+    <p class="state" data-a>Global builds one AI support experience. Regional proves where it has to differ, and proves it is helping customers.</p>
+    <p class="ctx" data-a>Uber's AI agent already resolves eligible fare disputes end to end in English-speaking markets.¹ APAC is where it has to work across languages, payment habits and legal regimes.</p>
+    <div class="cols five">
+      <button data-go="5" data-a><span class="k">02</span><span class="h">Role of Regional</span><span class="t">Own market evidence and launch readiness. Global owns the product.</span></button>
+      <button data-go="6" data-a><span class="k">03</span><span class="h">Local → Global</span><span class="t">A local need changes the product only if it passes four tests.</span></button>
+      <button data-go="7" data-a><span class="k">04</span><span class="h">Global → Local</span><span class="t">Launch in waves by readiness. A local owner signs each gate.</span></button>
+      <button data-go="8" data-a><span class="k">05</span><span class="h">AI &amp; CX</span><span class="t">Judge the AI on issues that stay resolved, not on contacts avoided.</span></button>
+      <button data-go="9" data-a><span class="k">06</span><span class="h">Operating model</span><span class="t">One intake, a monthly review, and a decision log every market can read.</span></button>
+    </div>
+    <p class="fn" data-a="fade">1. Uber Q2 2026 prepared remarks, 5 August 2026.</p>
+  </div>
+  <div class="foot"><div class="brand"><b>Uber</b><span>|</span>Global AI, local trust</div><div class="no">4</div></div>
+</section>
+
+<!-- 5 -->
+<section class="slide" id="s5" data-title="Role of Regional">
+  <div class="sub" data-a><b>02</b><i>|</i>Role of Regional</div>
+  <h1 data-a>Regional owns market evidence and readiness. Global owns the product.</h1>
+  <div class="body" style="margin-top:28px">
+    <div class="cols band band3" data-a>
+      <div data-a><div class="big">Before: prepare</div><ul><li>Map top contact reasons and legal duties per market</li><li>Test the AI on local-language transcripts</li><li>Agree go/no-go criteria with Global</li></ul></div>
+      <div data-a><div class="big">During: launch</div><ul><li>Launch in waves, most-ready markets first</li><li>Review quality daily with local support leads</li><li>Pause a market if it breaches a guardrail</li></ul></div>
+      <div data-a><div class="big">After: improve</div><ul><li>Report outcomes by market and language</li><li>Send defects and patterns to Global</li><li>Retire local workarounds once fixes ship</li></ul></div>
+    </div>
+    <div class="cols two">
+      <div class="tile" data-a><div class="h">Influence Global on</div><p class="t">Legal and regulator duties. Language quality and tone. Local products and payments. When a customer reaches a human.</p></div>
+      <div class="tile" data-a><div class="h">Align with Global on</div><p class="t">The core product and model. Policy logic and safety rules. Metric definitions. Tooling and data standards.</p></div>
+    </div>
+  </div>
+  <div class="foot"><div class="brand"><b>Uber</b><span>|</span>Global AI, local trust</div><div class="no">5</div></div>
+</section>
+
+<!-- 6 -->
+<section class="slide" id="s6" data-title="Local → Global">
+  <div class="sub" data-a><b>03</b><i>|</i>Local → Global</div>
+  <h1 data-a>A local need changes the global product only if it passes four tests</h1>
+  <div class="body" style="margin-top:44px">
+    <p class="kv" data-a><b>Inputs</b>Contact data by market and language. Local CX, ops and legal leads. Regulator notices. Customer research.</p>
+    <p class="kv" data-a><b>Priority</b>Legal duties first, then contact volume × effect on resolution.</p>
+    <div class="cols flow4">
+      <div class="tile" data-a><div class="n">1</div><div class="h">Required?</div><p class="t">Does a law or regulator demand it?</p></div>
+      <div class="arr" data-a="grow"><svg viewBox="0 0 42 16"><path d="M0 8h32" stroke="#000" stroke-width="2.4"/><path d="M42 8 30 2v12z"/></svg></div>
+      <div class="tile" data-a><div class="n">2</div><div class="h">Material?</div><p class="t">Does data show it hurts resolution or trust at volume?</p></div>
+      <div class="arr" data-a="grow"><svg viewBox="0 0 42 16"><path d="M0 8h32" stroke="#000" stroke-width="2.4"/><path d="M42 8 30 2v12z"/></svg></div>
+      <div class="tile" data-a><div class="n">3</div><div class="h">Structural?</div><p class="t">Is the cause the market itself, not habit?</p></div>
+      <div class="arr" data-a="grow"><svg viewBox="0 0 42 16"><path d="M0 8h32" stroke="#000" stroke-width="2.4"/><path d="M42 8 30 2v12z"/></svg></div>
+      <div class="tile" data-a><div class="n">4</div><div class="h">Reusable?</div><p class="t">Can it ship as a setting other markets can use?</p></div>
+    </div>
+    <div class="cols out3">
+      <div class="band" data-a><div class="h">Passes test 1: global requirement</div><p class="t">Korea: tell customers in advance that generative AI is answering.¹</p></div>
+      <div class="tile" data-a><div class="h">Passes tests 2 to 4: local setting</div><p class="t">Japan: politeness level. India: cash trips and mixed-language chat.</p></div>
+      <div class="tile" data-a><div class="h">Fails: keep the global standard</div><p class="t">A refund rule kept only because the market has always had it.</p></div>
+    </div>
+    <p class="fn" data-a="fade">1. Korea AI Basic Act, in force 22 January 2026 (Cooley, 27 January 2026). Other examples are illustrative.</p>
+  </div>
+  <div class="foot"><div class="brand"><b>Uber</b><span>|</span>Global AI, local trust</div><div class="no">6</div></div>
+</section>
+
+<!-- 7 -->
+<section class="slide" id="s7" data-title="Global → Local">
+  <div class="sub" data-a><b>04</b><i>|</i>Global → Local</div>
+  <h1 data-a>Roll out in waves by readiness, with a local owner signing each gate</h1>
+  <div class="body" style="margin-top:28px">
+    <div class="cols split">
+      <div class="left">
+        <div class="tile gates" data-a>
+          <div class="h">Four gates before any market launches</div>
+          <p data-a><b>1&nbsp; Legal</b>AI disclosure and human-review duties met</p>
+          <p data-a><b>2&nbsp; Language</b>Answers pass review on local transcripts</p>
+          <p data-a><b>3&nbsp; Handoff</b>A staffed path to a human agent exists</p>
+          <p data-a><b>4&nbsp; People</b>Local support teams know the new flow</p>
+        </div>
+        <div class="waves">
+          <div class="h" data-a>Waves, most-ready first</div>
+          <p data-a><b>Wave 1</b>English-language markets¹</p>
+          <p data-a><b>Wave 2</b>High-volume local languages</p>
+          <p data-a><b>Wave 3</b>Markets with new legal duties</p>
+        </div>
+      </div>
+      <div class="right" data-a="fade">
+        <div class="h" data-a>Who has to agree, and what gets them there</div>
+        <div data-a><p class="who">Local GMs and ops</p><p class="t">Want service levels and regulator relations protected. They co-own the go/no-go decision.</p></div>
+        <div data-a><p class="who">Legal and policy</p><p class="t">Want compliance in each market. They sign the legal gate.</p></div>
+        <div data-a><p class="who">Support centres</p><p class="t">Face changing workload and roles. Train them early and use agents as reviewers.</p></div>
+        <div data-a><p class="who">Global product</p><p class="t">Wants speed and one roadmap. Give it one ranked APAC list, not ten requests.</p></div>
+      </div>
+    </div>
+    <p class="fn" data-a="fade">1. Uber's fare-dispute agent already runs in English-speaking markets (Q2 2026 prepared remarks). Wave order is my assumption.</p>
+  </div>
+  <div class="foot"><div class="brand"><b>Uber</b><span>|</span>Global AI, local trust</div><div class="no">7</div></div>
+</section>
+
+<!-- 8 -->
+<section class="slide" id="s8" data-title="AI &amp; CX">
+  <div class="sub" data-a><b>05</b><i>|</i>AI &amp; CX</div>
+  <h1 data-a>AI is improving CX only when issues stay resolved, not when contacts fall</h1>
+  <div class="body" style="margin-top:22px">
+    <div class="cols stats3">
+      <div data-a><div class="n"><span data-count="14" data-suffix="%">14%</span></div><p class="t">of issues are fully resolved in self-service¹</p></div>
+      <div data-a><div class="n"><span data-count="60" data-suffix="%">60%</span></div><p class="t">of customers fear AI makes a human harder to reach²</p></div>
+      <div data-a><div class="n"><span data-count="96" data-suffix="%">96%</span></div><p class="t">of APAC customers expect AI decisions to be explained³</p></div>
+    </div>
+    <div class="cols vs">
+      <div class="tile" data-a>
+        <div class="h">Shows cost, not experience</div>
+        <p>Containment rate</p><p>Cost per contact</p><p>Handle time</p>
+        <p style="margin-top:14px"><b>Guardrail</b></p>
+        <p>No market moves to the next wave if repeat contact or CSAT is worse than its human baseline.</p>
+      </div>
+      <div class="band" data-a>
+        <div class="h">Shows the customer is better off</div>
+        <p data-a>Resolution the customer confirms</p>
+        <p data-a>Repeat contact within 7 days on the same issue</p>
+        <p data-a>Reaching a human when asked, without repeating details</p>
+        <p data-a>CSAT gap between AI and human, by market and language</p>
+        <p data-a>Wrong-outcome rate from local QA sampling</p>
+      </div>
+    </div>
+    <p class="fn" data-a="fade">1. Gartner, August 2024. &nbsp;2. Gartner survey of 5,728 customers, July 2024. &nbsp;3. Zendesk CX Trends 2026, APAC respondents. &nbsp;The guardrail is my proposal.</p>
+  </div>
+  <div class="foot"><div class="brand"><b>Uber</b><span>|</span>Global AI, local trust</div><div class="no">8</div></div>
+</section>
+
+<!-- 9 -->
+<section class="slide" id="s9" data-title="Operating model">
+  <div class="sub" data-a><b>06</b><i>|</i>Operating model</div>
+  <h1 data-a>One loop turns APAC signals into global fixes, with a visible decision log</h1>
+  <div class="body" style="margin-top:28px">
+    <div class="cols flow5">
+      <div class="tile" data-a><div class="k">1</div><div class="h">Capture</div><p class="t">Local leads log issues in one intake, tagged by market and language</p></div>
+      <div class="arr" data-a="grow"><svg viewBox="0 0 34 16"><path d="M0 8h24" stroke="#000" stroke-width="2.4"/><path d="M34 8 22 2v12z"/></svg></div>
+      <div class="tile" data-a><div class="k">2</div><div class="h">Triage</div><p class="t">Regional applies the four tests and sizes each issue by volume</p></div>
+      <div class="arr" data-a="grow"><svg viewBox="0 0 34 16"><path d="M0 8h24" stroke="#000" stroke-width="2.4"/><path d="M34 8 22 2v12z"/></svg></div>
+      <div class="tile" data-a><div class="k">3</div><div class="h">Decide</div><p class="t">Monthly APAC and Global review: build, configure or decline</p></div>
+      <div class="arr" data-a="grow"><svg viewBox="0 0 34 16"><path d="M0 8h24" stroke="#000" stroke-width="2.4"/><path d="M34 8 22 2v12z"/></svg></div>
+      <div class="tile" data-a><div class="k">4</div><div class="h">Ship</div><p class="t">Global releases the change. Regional validates it in market</p></div>
+      <div class="arr" data-a="grow"><svg viewBox="0 0 34 16"><path d="M0 8h24" stroke="#000" stroke-width="2.4"/><path d="M34 8 22 2v12z"/></svg></div>
+      <div class="tile" data-a><div class="k">5</div><div class="h">Close</div><p class="t">Markets hear the outcome. The decision log records why</p></div>
+    </div>
+    <div class="loop">
+      <svg viewBox="0 0 1520 44"><path d="M1384 0 V40 H136 V12"/><polygon points="136,2 129,16 143,16"/></svg>
+    </div>
+    <p class="looplbl" data-a="fade">What ships and what is declined shapes the next cycle</p>
+    <div class="cols cad">
+      <div data-a><div class="h">Weekly</div><p class="t">Quality and contact trends per market</p></div>
+      <div data-a><div class="h">Monthly</div><p class="t">APAC and Global review of ranked issues</p></div>
+      <div data-a><div class="h">Quarterly</div><p class="t">APAC input to the global roadmap</p></div>
+      <div data-a><div class="h">Always</div><p class="t">Every submission gets a decision within 30 days¹</p></div>
+    </div>
+    <p class="fn" data-a="fade">1. The 30-day promise and the cadence are my proposals.</p>
+  </div>
+  <div class="foot"><div class="brand"><b>Uber</b><span>|</span>Global AI, local trust</div><div class="no">9</div></div>
+</section>
+
+<!-- 10 -->
+<section class="slide" id="s10" data-title="Next steps">
+  <div class="sub" data-a><b>07</b><i>|</i>Next steps</div>
+  <h1 data-a>My first 90 days</h1>
+  <div class="body">
+    <div class="cols band band3" data-a>
+      <div data-a><div class="big">Days 1 to 30: listen</div><ul><li>Meet CX, ops and legal leads in each market</li><li>Baseline contact reasons and CSAT by market and language</li><li>Map AI support duties by market</li></ul></div>
+      <div data-a><div class="big">Days 31 to 60: build</div><ul><li>Agree the four tests and launch gates with Global</li><li>Stand up the intake and decision log</li><li>Test language quality on local transcripts</li></ul></div>
+      <div data-a><div class="big">Days 61 to 90: prove</div><ul><li>Support the first wave launch</li><li>Publish the first market scorecard</li><li>Run the first APAC and Global review</li></ul></div>
+    </div>
+    <div class="cols close">
+      <div class="big"><span data-a>Global by default.</span><span data-a>Local by evidence.</span></div>
+      <div>
+        <p data-a><b>One Uber</b>“Do what’s best for Uber, not the individual or team.”</p>
+        <p data-a><b>Trip obsessed</b>“Blend algorithms with human ingenuity.”</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><div class="brand"><b>Uber</b><span>|</span>Global AI, local trust</div><div class="no">10</div></div>
+</section>
+
+<!-- 11 -->
+<section class="slide" id="s11" data-title="Appendix A">
+  <div class="sub" data-a><b>Appendix A</b></div>
+  <h1 data-a>Market differences that change AI support</h1>
+  <div class="body">
+    <table>
+      <tr data-a><th>Market</th><th>What is different</th><th>What the AI must handle</th></tr>
+      <tr data-a><td>South Korea</td><td>Licensed taxis only. AI Basic Act in force since January 2026. Privacy law lets people contest fully automated decisions.</td><td>Tell customers before generative AI answers. Offer human re-processing on request.</td></tr>
+      <tr data-a><td>Japan</td><td>Licensed taxis in all 47 prefectures. The AI law works through guidance, not penalties.</td><td>Polite register: politeness level changes how an agent is perceived.</td></tr>
+      <tr data-a><td>India</td><td>More than 2 million drivers. Cash trips. Driver onboarding on WhatsApp. Data protection duties start May 2027.</td><td>Cash-trip disputes. Hindi-English mixed messages.</td></tr>
+      <tr data-a><td>Australia</td><td>Privacy policies must disclose automated decisions from 10 December 2026.</td><td>State clearly where AI makes or shapes a decision.</td></tr>
+      <tr data-a><td>Hong Kong</td><td>Ride-hailing licensing regime phasing in from August 2026 to August 2027.</td><td>Policy answers that change as licences are issued.</td></tr>
+      <tr data-a><td>Taiwan</td><td>AI Basic Act in force since January 2026, principles-based.</td><td>Track guidance as regulators apply the principles.</td></tr>
+    </table>
+    <p class="fn" data-a="fade">Sources are listed in Appendix B.</p>
+  </div>
+  <div class="foot"><div class="brand"><b>Uber</b><span>|</span>Global AI, local trust</div><div class="no">11</div></div>
+</section>
+
+<!-- 12 -->
+<section class="slide" id="s12" data-title="Appendix B">
+  <div class="sub" data-a><b>Appendix B</b></div>
+  <h1 data-a>Sources and assumptions</h1>
+  <div class="body" style="margin-top:42px">
+    <div class="cols src">
+      <div data-a>
+        <div class="h">Sources</div>
+        <ol>
+          <li><a target="_blank" rel="noopener" href="https://s23.q4cdn.com/407969754/files/doc_earnings/2026/q2/transcript/Uber-Q2-26-Prepared-Remarks.pdf">Uber, Q2 2026 prepared remarks, 5 August 2026</a></li>
+          <li><a target="_blank" rel="noopener" href="https://s23.q4cdn.com/407969754/files/doc_governance/2026/04/Uber-2026-Governance-Strategy-and-Engagement-Report.pdf">Uber, 2026 Governance Strategy and Engagement Report, April 2026 (values)</a></li>
+          <li><a target="_blank" rel="noopener" href="https://www.theregister.com/2024/07/09/gartner_simply_replacing_hold_music/">Gartner customer survey, July 2024, reported by The Register</a></li>
+          <li><a target="_blank" rel="noopener" href="https://www.cxtoday.com/contact-center/only-1-in-7-customer-service-queries-resolved-with-self-service-gartner-study-finds/">Gartner self-service study, August 2024, reported by CX Today</a></li>
+          <li><a target="_blank" rel="noopener" href="https://itbrief.co.nz/story/zendesk-flags-apac-demand-for-transparent-smarter-ai-cx">Zendesk CX Trends 2026, APAC findings, reported by IT Brief, January 2026</a></li>
+          <li><a target="_blank" rel="noopener" href="https://www.cooley.com/news/insight/2026/2026-01-27-south-koreas-ai-basic-act-overview-and-key-takeaways">Cooley, South Korea's AI Basic Act, 27 January 2026</a></li>
+          <li><a target="_blank" rel="noopener" href="https://prighter.com/resources/laws/korean-pipa/main/articles/article-37-2">Korea Personal Information Protection Act, Article 37-2</a></li>
+          <li><a target="_blank" rel="noopener" href="https://fpf.org/blog/understanding-japans-ai-promotion-act-an-innovation-first-blueprint-for-ai-regulation/">Future of Privacy Forum, Japan's AI Promotion Act, July 2025</a></li>
+          <li><a target="_blank" rel="noopener" href="https://www.azbpartners.com/bank/indias-digital-personal-data-protection-act-phased-rollout-and-key-compliance-milestones/">AZB &amp; Partners, India DPDP rollout, November 2025</a></li>
+          <li><a target="_blank" rel="noopener" href="https://www.minterellison.com/articles/privacy-and-other-legislation-amendment-act-2024-now-in-effect">MinterEllison, Australia Privacy Act amendments, January 2025</a></li>
+          <li><a target="_blank" rel="noopener" href="https://www.info.gov.hk/gia/general/202607/16/P2026071600658.htm">HKSAR Government press release on ride-hailing, 16 July 2026</a></li>
+          <li><a target="_blank" rel="noopener" href="https://fsi.stanford.edu/publication/taiwans-ai-basic-act-can-be-model-asia">Stanford FSI, Taiwan's AI Basic Act, February 2026</a></li>
+          <li><a target="_blank" rel="noopener" href="https://www.uber.com/ja-JP/newsroom/taxi-47-2025">Uber Japan newsroom, taxis in 47 prefectures, 1 December 2025</a></li>
+          <li><a target="_blank" rel="noopener" href="https://techcrunch.com/2024/08/30/uber-drives-deeper-into-south-korea-to-take-on-kakao-mobility">TechCrunch, Uber in South Korea, 30 August 2024</a></li>
+          <li><a target="_blank" rel="noopener" href="https://trak.in/stories/uber-introduces-suubscription-passes-for-20-lakh-drivers-in-india/">Trak.in, Uber India driver features, 31 October 2026</a></li>
+          <li><a target="_blank" rel="noopener" href="https://aclanthology.org/2025.iwsds-1.35">Inaba et al., politeness in Japanese dialogue agents, IWSDS 2025</a></li>
+          <li><a target="_blank" rel="noopener" href="https://arxiv.org/html/2512.01439v1">Hazarika et al., Hindi-English code-mixing assistant, CIKM 2025</a></li>
+        </ol>
+      </div>
+      <div class="right" data-a>
+        <div class="h">Assumptions</div>
+        <p data-a>Uber has not published resolution, handle-time or CSAT figures for support AI, so every target here is a proposal.</p>
+        <p data-a>Global owns the model and the product. Regional has a say on launch timing in each market.</p>
+        <p data-a>Wave order, the four tests, the guardrail and the 30-day decision promise are my own design.</p>
+        <p data-a>Examples of local settings are illustrative, not confirmed Uber requirements.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><div class="brand"><b>Uber</b><span>|</span>Global AI, local trust</div><div class="no">12</div></div>
+</section>
+
+</main></div>
+
+<nav id="chrome" aria-label="Slide controls">
+  <div class="title"><b>Uber</b>Case study by Sujin Jung</div>
+  <div id="dots"></div>
+  <div id="count">1 / 12</div>
+  <div class="nav">
+    <button id="fs" aria-label="Toggle full screen" title="Full screen (F)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg></button>
+    <button id="prev" aria-label="Previous slide" title="Previous (←)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 9H3M8 4 3 9l5 5"/></svg></button>
+    <button id="next" aria-label="Next slide" title="Next (→)"><span>Next</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h12M10 4l5 5-5 5"/></svg></button>
+  </div>
+</nav>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage'),vp=document.getElementById('viewport');
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var dots=document.getElementById('dots'),count=document.getElementById('count'),bar=document.getElementById('bar');
+  var prev=document.getElementById('prev'),next=document.getElementById('next');
+  var cur=-1,busy=false,N=slides.length;
+
+  // stagger index for every animated element, in document order per slide
+  slides.forEach(function(s,si){
+    [].forEach.call(s.querySelectorAll('[data-a]'),function(el,i){el.style.setProperty('--i',i)});
+    var b=document.createElement('button');
+    b.setAttribute('aria-label','Slide '+(si+1)+': '+s.getAttribute('data-title'));
+    b.title=(si+1)+'. '+s.getAttribute('data-title').replace('&amp;','&');
+    b.onclick=function(){go(si)};
+    dots.appendChild(b);
+  });
+
+  function fit(){
+    var w=vp.clientWidth,h=vp.clientHeight,k=Math.min(w/1600,h/900);
+    stage.style.transform='translate('+((w-1600*k)/2)+'px,'+((h-900*k)/2)+'px) scale('+k+')';
+  }
+  window.addEventListener('resize',fit);fit();
+
+  function countUp(s){
+    [].forEach.call(s.querySelectorAll('[data-count]'),function(el){
+      var to=+el.getAttribute('data-count'),suf=el.getAttribute('data-suffix')||'',t0=null;
+      var host=el.closest('[data-a]'),delay=260+75*(host?+host.style.getPropertyValue('--i'):0);
+      el.textContent='0'+suf;
+      setTimeout(function(){
+        requestAnimationFrame(function step(t){
+          if(!t0)t0=t;var p=Math.min((t-t0)/1100,1),e=1-Math.pow(1-p,3);
+          el.textContent=Math.round(to*e).toLocaleString('en-US')+suf;
+          if(p<1&&s.classList.contains('active'))requestAnimationFrame(step);
+          else el.textContent=to.toLocaleString('en-US')+suf;
+        });
+      },delay);
+    });
+  }
+
+  function go(n,instant){
+    n=Math.max(0,Math.min(N-1,n));
+    if(n===cur||busy)return;
+    var from=slides[cur],to=slides[n],fwd=n>cur;
+    slides.forEach(function(s){s.classList.remove('in-right','in-left','out-left','out-right','leaving')});
+    if(from&&!instant){
+      busy=true;
+      from.classList.remove('active');
+      from.classList.add('leaving',fwd?'out-left':'out-right');
+      to.classList.add(fwd?'in-right':'in-left');
+      setTimeout(function(){from.classList.remove('leaving','out-left','out-right');busy=false},640);
+    }else if(from){from.classList.remove('active')}
+    to.classList.add('active');
+    cur=n;countUp(to);
+    [].forEach.call(dots.children,function(d,i){d.classList.toggle('on',i===n)});
+    count.textContent=(n+1)+' / '+N;
+    bar.style.width=((n+1)/N*100)+'%';
+    prev.disabled=n===0;next.disabled=n===N-1;
+    document.body.style.background='#000';
+    try{history.replaceState(null,'','#'+(n+1))}catch(e){}
+  }
+
+  prev.onclick=function(){go(cur-1)};
+  next.onclick=function(){go(cur+1)};
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-go]');if(b)go(+b.getAttribute('data-go')-1);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='ArrowDown'){e.preventDefault();go(cur+1)}
+    else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'){e.preventDefault();go(cur-1)}
+    else if(k==='Home'){go(0)}else if(k==='End'){go(N-1)}
+    else if(k==='f'||k==='F'){fs()}
+  });
+  function fs(){
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+  }
+  document.getElementById('fs').onclick=fs;
+
+  // swipe
+  var x0=null,y0=null;
+  vp.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  vp.addEventListener('touchend',function(e){
+    if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)go(cur+(dx<0?1:-1));x0=null;
+  },{passive:true});
+
+  window.addEventListener('hashchange',function(){var h=parseInt(location.hash.slice(1),10);if(h)go(h-1)});
+  go((parseInt(location.hash.slice(1),10)||1)-1,true);
+})();
+</script>
+</body>
+</html>
