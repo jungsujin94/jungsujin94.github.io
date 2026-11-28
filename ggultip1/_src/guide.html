@@ -61,13 +61,13 @@ h1 { font-family: var(--display); font-size: 44px; line-height: 50px; font-weigh
 .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
 .dot.mix { background: conic-gradient(#469DF5 0 33%, #E52528 0 66%, #03C75A 0); }
 
-.panel { display: none; grid-template-columns: minmax(0, 1fr) 210px; gap: 24px; align-items: center; padding: 24px; border-radius: 30px; }
+.panel { display: none; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 28px 24px 22px; border-radius: 30px; }
 body[data-store="ohouse"] .panel[data-panel="ohouse"], body[data-store="coupang"] .panel[data-panel="coupang"],
-body[data-store="naver"] .panel[data-panel="naver"], body[data-store="mix"] .panel[data-panel="mix"] { display: grid; }
-.panel h2 { font-family: var(--display); font-size: 28px; line-height: 34px; letter-spacing: -.03em; margin-bottom: 10px; }
-.panel p { color: var(--text-2); margin-bottom: 20px; }
+body[data-store="naver"] .panel[data-panel="naver"], body[data-store="mix"] .panel[data-panel="mix"] { display: flex; }
+.panel h2 { font-family: var(--display); font-size: 28px; line-height: 34px; letter-spacing: -.03em; margin: 0; }
+.panel p { color: var(--text-2); margin-top: -10px; }
 .panel code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; color: var(--text); background: rgba(255, 255, 255, .7); border-radius: 6px; padding: 2px 7px; }
-.panel figure { border-radius: 26px; overflow: hidden; border: 5px solid #14171C; background: #14171C; box-shadow: 0 30px 50px -24px rgba(15, 23, 42, .5); animation: bob 7s ease-in-out infinite alternate; }
+.panel figure { width: 230px; margin: 4px 0 6px; border-radius: 26px; overflow: hidden; border: 5px solid #14171C; background: #14171C; box-shadow: 0 30px 50px -24px rgba(15, 23, 42, .5); animation: bob 7s ease-in-out infinite alternate; }
 .panel figure img { display: block; width: 100%; border-radius: 20px; }
 @keyframes bob { from { transform: translateY(-4px); } to { transform: translateY(6px); } }
 .copy { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; padding: 14px 24px; border-radius: 999px;
@@ -77,7 +77,9 @@ body[data-store="naver"] .panel[data-panel="naver"], body[data-store="mix"] .pan
 .copy:active { transform: scale(.98); }
 details { font-size: 14px; line-height: 22px; color: var(--text-2); }
 summary { cursor: pointer; font-weight: 600; }
-.peek { margin-top: 14px; }
+.peek { width: 100%; }
+.peek summary { display: inline-block; }
+.peek textarea { text-align: left; }
 textarea { display: block; width: 100%; height: 200px; margin-top: 8px; resize: vertical; border: 1px solid var(--hair); border-radius: 12px; padding: 12px; background: rgba(255, 255, 255, .75); color: var(--text);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }
 
@@ -102,8 +104,8 @@ footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text
   .lead { font-size: 16px; line-height: 26px; }
   .seg button { font-size: 14px; gap: 5px; padding: 9px 2px; }
   .dot { width: 8px; height: 8px; }
-  .panel { grid-template-columns: minmax(0, 1fr); padding: 20px; }
-  .panel figure { max-width: 200px; margin: 0 auto; }
+  .panel { padding: 24px 18px 18px; }
+  .panel figure { width: 200px; }
   ol.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }
@@ -115,10 +117,10 @@ footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text
   h1 { font-size: 28px; line-height: 34px; margin-top: 14px; }
   section { margin-top: 22px; }
   h2 { font-size: 18px; line-height: 26px; break-after: avoid; }
-  .panel { display: grid !important; grid-template-columns: minmax(0, 1fr) 84px; padding: 12px 18px; margin-top: 10px; border-radius: 16px; break-inside: avoid; }
+  .panel { display: flex !important; flex-direction: row; justify-content: space-between; text-align: left; padding: 12px 18px; margin-top: 10px; border-radius: 16px; break-inside: avoid; }
   .panel h2 { font-size: 18px; line-height: 24px; margin-bottom: 4px; }
   .panel p { margin-bottom: 0; }
-  .panel figure { border-width: 3px; border-radius: 12px; box-shadow: none; animation: none; }
+  .panel figure { width: 84px; margin: 0; border-width: 3px; border-radius: 12px; box-shadow: none; animation: none; }
   .panel figure img { border-radius: 8px; }
   ol.steps li, .fold li { break-inside: avoid; }
   .print-only { display: block; padding: 12px 18px; border-radius: 16px; margin-top: 16px; }
@@ -144,43 +146,32 @@ footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text
   <div class="glass print-only"><b>프롬프트 복사: sujinjung.com/ggultip1</b></div>
 
   <div class="panel glass" data-panel="ohouse">
-    <div>
-      <h2>오늘의집 큐레이터</h2>
-      <p>링크 <code>ozip.me/...</code></p>
-      <button class="copy" data-copy="ohouse">프롬프트 복사</button>
-      <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-ohouse" readonly spellcheck="false" aria-label="오늘의집 프롬프트">{{PROMPT_OHOUSE}}</textarea></details>
-    </div>
+    <h2>오늘의집 큐레이터</h2>
     <figure><img src="example-ohouse.jpg" alt="오늘의집 테마 예시 화면"></figure>
+    <button class="copy" data-copy="ohouse">프롬프트 복사</button>
+    <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-ohouse" readonly spellcheck="false" aria-label="오늘의집 프롬프트">{{PROMPT_OHOUSE}}</textarea></details>
   </div>
 
   <div class="panel glass" data-panel="coupang">
-    <div>
-      <h2>쿠팡 파트너스</h2>
-      <p>링크 <code>link.coupang.com/a/...</code></p>
-      <button class="copy" data-copy="coupang">프롬프트 복사</button>
-      <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-coupang" readonly spellcheck="false" aria-label="쿠팡 프롬프트">{{PROMPT_COUPANG}}</textarea></details>
-    </div>
+    <h2>쿠팡 파트너스</h2>
     <figure><img src="example-coupang.jpg" alt="쿠팡 테마 예시 화면"></figure>
+    <button class="copy" data-copy="coupang">프롬프트 복사</button>
+    <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-coupang" readonly spellcheck="false" aria-label="쿠팡 프롬프트">{{PROMPT_COUPANG}}</textarea></details>
   </div>
 
   <div class="panel glass" data-panel="naver">
-    <div>
-      <h2>네이버 쇼핑 커넥트</h2>
-      <p>링크 <code>naver.me/...</code></p>
-      <button class="copy" data-copy="naver">프롬프트 복사</button>
-      <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-naver" readonly spellcheck="false" aria-label="네이버 프롬프트">{{PROMPT_NAVER}}</textarea></details>
-    </div>
+    <h2>네이버 쇼핑 커넥트</h2>
     <figure><img src="example-naver.jpg" alt="네이버 테마 예시 화면"></figure>
+    <button class="copy" data-copy="naver">프롬프트 복사</button>
+    <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-naver" readonly spellcheck="false" aria-label="네이버 프롬프트">{{PROMPT_NAVER}}</textarea></details>
   </div>
 
   <div class="panel glass" data-panel="mix">
-    <div>
-      <h2>믹스</h2>
-      <p>오늘의집 · 쿠팡 · 네이버 링크를 한 페이지에</p>
-      <button class="copy" data-copy="mix">프롬프트 복사</button>
-      <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-mix" readonly spellcheck="false" aria-label="믹스 프롬프트">{{PROMPT_MIX}}</textarea></details>
-    </div>
+    <h2>믹스</h2>
+    <p>오늘의집 · 쿠팡 · 네이버 링크를 한 페이지에</p>
     <figure><img src="example-mix.jpg" alt="믹스 테마 예시 화면"></figure>
+    <button class="copy" data-copy="mix">프롬프트 복사</button>
+    <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-mix" readonly spellcheck="false" aria-label="믹스 프롬프트">{{PROMPT_MIX}}</textarea></details>
   </div>
   <p class="small">예시 화면이에요. 실제 완성본: <a href="https://sujinjung.com/hachizip/" target="_blank" rel="noopener">sujinjung.com/hachizip</a></p>
 
@@ -192,7 +183,6 @@ footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text
       <li class="glass">Claude 크롬 확장</li>
       <li class="glass">깃허브 계정</li>
       <li class="glass">인스타그램 공개 계정</li>
-      <li class="glass">1시간</li>
     </ul>
     <p class="small">크롬에 인스타그램 · 깃허브 · 내 스토어를 로그인해 두세요. ChatGPT 등 다른 AI 에이전트도 되지만 Claude가 가장 안정적이에요.</p>
   </section>
