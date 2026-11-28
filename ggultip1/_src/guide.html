@@ -85,8 +85,13 @@ textarea { display: block; width: 100%; height: 200px; margin-top: 8px; resize: 
 
 section { margin-top: 40px; }
 h2 { font-size: 22px; line-height: 30px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 14px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
-.chips li { padding: 9px 16px; border-radius: 999px; font-size: 15px; line-height: 22px; font-weight: 600; }
+.needs { display: grid; gap: 8px; list-style: none; }
+.needs li { padding: 13px 18px; border-radius: 18px; }
+.needs b { display: block; font-size: 16px; line-height: 24px; }
+.fee { float: right; margin-left: 10px; font-style: normal; font-size: 12px; line-height: 18px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.fee.free { color: #0B6B3A; background: rgba(3, 199, 90, .16); }
+.fee.paid { color: #8A4B00; background: rgba(255, 170, 0, .22); }
+.needs span { display: block; font-size: 14px; line-height: 22px; color: var(--text-2); }
 .ic { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-right: .3em; }
 .small { font-size: 14px; line-height: 22px; color: var(--text-2); margin-top: 12px; }
 ol.steps { list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -123,7 +128,8 @@ footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text
   .panel p { margin-bottom: 0; }
   .panel figure { width: 84px; margin: 0; border-width: 3px; border-radius: 12px; box-shadow: none; animation: none; }
   .panel figure img { border-radius: 8px; }
-  ol.steps li, .fold li { break-inside: avoid; }
+  ol.steps li, .fold li, .needs li { break-inside: avoid; }
+  .needs li { padding: 8px 14px; }
   .print-only { display: block; padding: 12px 18px; border-radius: 16px; margin-top: 16px; }
 }
 </style>
@@ -178,12 +184,12 @@ footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text
 
   <section>
     <h2>🎒 준비물</h2>
-    <ul class="chips">
-      <li class="glass">💻 컴퓨터 + {{ICON_googlechrome}}크롬</li>
-      <li class="glass">{{ICON_claude}}Claude 유료 구독 · 데스크톱 앱</li>
-      <li class="glass">{{ICON_claude}}Claude {{ICON_googlechrome}}크롬 확장</li>
-      <li class="glass">{{ICON_github}}깃허브 계정</li>
-      <li class="glass">{{ICON_instagram}}인스타그램 공개 계정</li>
+    <ul class="needs">
+      <li class="glass"><b>💻 컴퓨터 + {{ICON_googlechrome}}크롬<i class="fee free">무료</i></b><span>AI가 내 컴퓨터에서 직접 작업해요. 휴대폰만으로는 안 돼요.</span></li>
+      <li class="glass"><b>{{ICON_claude}}Claude 유료 구독 · 데스크톱 앱<i class="fee paid">유료</i></b><span>페이지를 대신 만들어 주는 AI예요. 웹사이트 채팅이 아니라 컴퓨터에 설치하는 앱이 필요해요.</span></li>
+      <li class="glass"><b>{{ICON_claude}}Claude {{ICON_googlechrome}}크롬 확장<i class="fee free">무료</i></b><span>AI가 크롬에서 내 인스타그램 게시물을 읽을 수 있게 해 줘요. 설치는 무료지만 Claude 구독이 있어야 써요.</span></li>
+      <li class="glass"><b>{{ICON_github}}깃허브 계정<i class="fee free">무료</i></b><span>내 페이지를 누구나 볼 수 있는 인터넷 주소로 올려 줘요.</span></li>
+      <li class="glass"><b>{{ICON_instagram}}인스타그램 공개 계정<i class="fee free">무료</i></b><span>비공개 계정은 페이지에서 릴스가 재생되지 않아요.</span></li>
     </ul>
     <p class="small">🔑 크롬에 인스타그램 · 깃허브 · 내 스토어를 로그인해 두세요. {{ICON_openai}}ChatGPT 등 다른 AI 에이전트도 되지만 {{ICON_claude}}Claude가 가장 안정적이에요.</p>
   </section>
