@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI로 내 큐레이터 제품 페이지 만들기 | hachizip 꿀팁 1</title>
+<meta name="description" content="프롬프트 하나를 복사해 붙여넣으면, AI가 내 인스타그램 광고 게시물을 모아 오늘의집 큐레이터 링크가 달린 제품 페이지를 만들어 줍니다.">
+<meta property="og:title" content="AI로 내 큐레이터 제품 페이지 만들기">
+<meta property="og:description" content="hachizip 꿀팁 1. 프롬프트 하나로 만드는 나만의 제품 페이지.">
+<meta property="og:image" content="https://sujinjung.com/ggultip1/example.png">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --bg: #EBDCC6; --card: #FFFAF2; --text: #1A1410; --text-2: #6B5A46; --line: #D6C2A6; --brand: #B0703C; --deep: #875A3A; --chip: #DFCDB3; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 16px; line-height: 26px; color: var(--text); background: var(--bg); word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+main { max-width: 680px; margin: 0 auto; padding: 28px 16px 64px; }
+a { color: var(--deep); font-weight: 600; }
+.by { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 14px; line-height: 20px; }
+.by img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #DBDFE4; }
+h1 { font-size: 34px; line-height: 42px; font-weight: 800; letter-spacing: -.01em; margin: 22px 0 12px; }
+.lead { font-size: 18px; line-height: 28px; color: var(--text-2); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 24px; align-items: center; margin-bottom: 8px; }
+.hero figure { border-radius: 22px; overflow: hidden; border: 5px solid #1A1410; background: #1A1410; }
+.hero figure img { display: block; width: 100%; border-radius: 16px; }
+.see { display: inline-block; margin-top: 16px; }
+section { margin-top: 44px; }
+h2 { font-size: 22px; line-height: 30px; font-weight: 800; margin-bottom: 14px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px 18px; }
+.box li { list-style: none; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.box li:last-child { border-bottom: 0; }
+.box b { display: block; }
+.box span, .small { font-size: 14px; line-height: 22px; color: var(--text-2); }
+ol.steps { list-style: none; counter-reset: n; display: flex; flex-direction: column; gap: 18px; }
+ol.steps li { counter-increment: n; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; }
+ol.steps li::before { content: counter(n); width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+ol.steps b { display: block; }
+.prompt { background: #1A1410; border-radius: 14px; padding: 16px; color: #F4EADB; }
+.prompt-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.prompt-top span { font-size: 14px; line-height: 20px; color: #C9B9A2; }
+button { font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 10px; }
+#copy { background: #fff; color: #1A1410; padding: 11px 20px; flex: none; }
+textarea { display: block; width: 100%; height: 220px; resize: vertical; border: 0; border-radius: 8px; padding: 12px; background: #2A221B; color: #E9DCC9;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }
+.say { display: inline-block; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 10px; font-weight: 600; }
+.notice { font-size: 14px; line-height: 23px; color: var(--text-2); }
+.notice li { margin: 0 0 10px 18px; }
+.notice b { color: var(--text); }
+footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; line-height: 22px; color: var(--text-2); }
+.print-only { display: none; }
+@media (max-width: 560px) {
+  h1 { font-size: 27px; line-height: 35px; }
+  .lead { font-size: 16px; line-height: 26px; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero figure { max-width: 220px; }
+}
+@media print {
+  body { background: #fff; font-size: 13px; line-height: 21px; }
+  main { max-width: none; padding: 0; }
+  h1 { font-size: 26px; line-height: 34px; margin-top: 14px; }
+  section { margin-top: 26px; }
+  h2 { break-after: avoid; }
+  .box li, ol.steps li, .notice li { break-inside: avoid; }
+  .hero { grid-template-columns: minmax(0, 1fr) 150px; }
+  .prompt, .see { display: none; }
+  .print-only { display: block; }
+  .print-only.box { padding: 14px 18px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <a class="by" href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener"><img src="profile.jpg" alt=""><span><b>hachizip</b> 꿀팁 1</span></a>
+
+  <div class="hero">
+    <div>
+      <h1>AI로 내 큐레이터 제품 페이지 만들기</h1>
+      <p class="lead">프롬프트 하나를 복사해 붙여넣으면, AI가 내 인스타그램의 광고 게시물을 모아 오늘의집 큐레이터 링크가 달린 제품 페이지를 만들어 줘요. 내가 할 일은 로그인과 링크 붙여넣기뿐이에요.</p>
+      <a class="see" href="https://sujinjung.com/hachizip/" target="_blank" rel="noopener">완성 예시 보기: sujinjung.com/hachizip</a>
+    </div>
+    <figure><img src="example.png" alt="완성된 hachizip 제품 페이지 화면"></figure>
+  </div>
+
+  <section>
+    <h2>준비물</h2>
+    <ul class="box">
+      <li><b>컴퓨터와 크롬 브라우저</b><span>휴대폰만으로는 할 수 없어요. 윈도우, 맥 모두 가능해요.</span></li>
+      <li><b>Claude 유료 구독과 데스크톱 앱</b><span>내 컴퓨터에서 파일을 만들 수 있는 Claude Code(코드) 모드를 사용해요. claude.ai 웹사이트 채팅만으로는 안 돼요.</span></li>
+      <li><b>Claude 크롬 확장 프로그램</b><span>AI가 크롬에서 내 인스타그램을 읽고 깃허브에 올릴 수 있게 해 줘요.</span></li>
+      <li><b>크롬에 로그인해 둘 곳</b><span>인스타그램(공개 계정), 오늘의집(큐레이터 계정), 깃허브. 깃허브 계정이 없으면 github.com 에서 무료로 만들고 이메일 인증까지 해 두세요.</span></li>
+      <li><b>시간 1시간 정도</b><span>게시물이 많을수록 더 걸려요.</span></li>
+    </ul>
+    <p class="small" style="margin-top:10px">ChatGPT 같은 다른 AI도, 내 컴퓨터의 파일과 크롬을 직접 다룰 수 있는 에이전트 기능이 있다면 같은 프롬프트로 시도할 수 있어요. 다만 이 프롬프트는 Claude에 맞춰 만들었고, Claude가 가장 안정적이에요.</p>
+  </section>
+
+  <section>
+    <h2>순서</h2>
+    <ol class="steps">
+      <li><div><b>프롬프트 붙여넣기</b>Claude 앱에서 새 대화를 열고, 아래 프롬프트를 통째로 붙여넣어 보내세요.</div></li>
+      <li><div><b>물어보는 것에 답하기</b>인스타그램 아이디를 알려 주고, AI가 권한을 요청하면 내용을 읽고 허용하세요. 로그인과 비밀번호 입력은 항상 내가 직접 해요.</div></li>
+      <li><div><b>큐레이터 링크 붙여넣기</b>광고 게시물이 모인 화면이 열려요. 게시물마다 오늘의집에서 평소처럼 큐레이터 링크를 만들어 붙여넣고 "웹사이트 만들기"를 누르세요. 페이지 색은 내 피드 분위기에서 자동으로 골라 줘요.</div></li>
+      <li><div><b>확인하고 공개하기</b>AI가 미리보기를 보여 주면 확인하고 공개를 허락하세요. <span class="say">내아이디.github.io</span> 주소가 만들어져요.</div></li>
+      <li><div><b>인스타그램 프로필에 주소 넣기</b>끝이에요.</div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>프롬프트</h2>
+    <div class="prompt">
+      <div class="prompt-top"><span>영어로 되어 있지만 AI는 한국어로 대화해요.</span><button id="copy">프롬프트 복사</button></div>
+      <textarea id="prompt" readonly spellcheck="false" aria-label="프롬프트">{{PROMPT}}</textarea>
+    </div>
+    <div class="box print-only"><b>프롬프트는 여기에서 복사하세요</b>sujinjung.com/ggultip1<br><span>PDF에서 복사하면 글자가 깨질 수 있어서, 웹페이지의 "프롬프트 복사" 버튼을 사용해 주세요.</span></div>
+  </section>
+
+  <section>
+    <h2>새 게시물이 생기면</h2>
+    <p>같은 대화나 같은 폴더(curator-page)에서 <span class="say">새 게시물 추가해줘</span> 라고 말하면 돼요. 새 게시물만 찾아서 링크를 물어보고 페이지를 업데이트해요.</p>
+  </section>
+
+  <section>
+    <h2>막힐 때</h2>
+    <ul class="box">
+      <li><b>AI가 크롬을 못 다룬다고 해요</b><span>크롬 확장 프로그램이 설치되어 있고, 같은 계정으로 로그인되어 있는지 확인하세요.</span></li>
+      <li><b>내 게시물이 목록에 없어요</b><span>링크 입력 화면에서 "광고 표시가 없는 게시물도 보기"를 체크하세요.</span></li>
+      <li><b>릴스가 재생되지 않아요</b><span>인스타그램 계정이 비공개면 재생되지 않아요.</span></li>
+      <li><b>중간에 멈췄어요</b><span>"이어서 해줘" 라고 말하면 돼요. 사용량 한도에 걸렸다면 한도가 풀린 뒤에 이어서 하세요.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>꼭 읽어 주세요</h2>
+    <ul class="notice">
+      <li><b>개인이 무료로 공유하는 노하우예요.</b> 이 가이드와 프롬프트는 hachizip이 직접 써 본 방법을 나누는 것이며, 오늘의집(버킷플레이스), 인스타그램(Meta), Anthropic, OpenAI, GitHub와 아무 관련이 없고 이들의 승인이나 후원을 받지 않았어요.</li>
+      <li><b>결과를 보장하지 않아요.</b> 있는 그대로 제공되며, 정상 작동, 같은 결과물, 수익, 팔로워 증가를 보장하지 않아요. 인스타그램, 오늘의집, 깃허브, AI 서비스가 바뀌면 예고 없이 작동하지 않을 수 있어요.</li>
+      <li><b>사용에 따른 책임은 사용하는 분에게 있어요.</b> 이 가이드나 프롬프트를 사용해서 생기는 계정 제한, 데이터 손실, 비용, 수익 손실, 분쟁 등 어떤 손해에 대해서도 hachizip은 책임지지 않아요.</li>
+      <li><b>각 서비스의 약관은 직접 확인하세요.</b> 인스타그램을 자동으로 읽는 것은 공식 기능이 아니에요. 인스타그램, 오늘의집 큐레이터 프로그램, 깃허브의 약관과 정책을 지키는 것은 사용하는 분의 책임이에요.</li>
+      <li><b>광고 표시는 본인의 의무예요.</b> 수수료를 받는 링크라는 표시 문구가 페이지에 기본으로 들어가요. 지우지 말고, 관련 법규와 큐레이터 가이드에 맞는지 직접 확인하세요.</li>
+      <li><b>AI에게 주는 권한을 직접 읽고 결정하세요.</b> AI가 내 컴퓨터와 크롬을 다루게 돼요. 프롬프트를 먼저 읽어 보고, 권한 요청은 내용을 확인한 뒤 허용하세요. 비밀번호는 AI에게 알려 주지 마세요.</li>
+      <li><b>공개되는 내용을 확인하세요.</b> 만들어진 페이지와 깃허브 저장소는 누구나 볼 수 있어요. 게시물 커버, 제품 이름과 가격, 내 큐레이터 링크, 게시물 문구가 포함돼요.</li>
+      <li><b>가격은 자동으로 바뀌지 않아요.</b> 만든 시점의 가격이 표시돼요. 제품 사진과 상표의 권리는 각 권리자에게 있어요.</li>
+      <li><b>비용은 본인 부담이에요.</b> AI 구독료와 사용량은 각자 부담해요.</li>
+      <li><b>hachizip은 여러분의 정보를 받지 않아요.</b> 모든 작업은 여러분의 컴퓨터와 계정에서만 이루어지고, 계정 정보나 데이터가 hachizip에게 전달되지 않아요. 만들어진 페이지 맨 아래에 "made with hachizip's template" 문구가 들어가요.</li>
+      <li><b>개별 지원은 어려워요.</b> 오류 해결이나 업데이트를 약속하지 않아요. 이 내용은 법률 자문이 아니에요.</li>
+    </ul>
+  </section>
+
+  <footer>만든 사람 <a href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener">@hachizip</a> · {{DATE}} 버전 · <a href="guide.pdf">PDF로 받기</a></footer>
+</main>
+<script>
+document.getElementById('copy').addEventListener('click', async e => {
+  const t = document.getElementById('prompt');
+  try { await navigator.clipboard.writeText(t.value); }
+  catch (err) { t.select(); document.execCommand('copy'); }
+  e.target.textContent = '복사했어요';
+  setTimeout(() => { e.target.textContent = '프롬프트 복사'; }, 2000);
+});
+</script>
+</body>
+</html>

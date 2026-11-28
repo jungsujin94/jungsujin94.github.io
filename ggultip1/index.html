@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI로 내 큐레이터 제품 페이지 만들기 | hachizip 꿀팁 1</title>
+<meta name="description" content="프롬프트 하나를 복사해 붙여넣으면, AI가 내 인스타그램 광고 게시물을 모아 오늘의집 큐레이터 링크가 달린 제품 페이지를 만들어 줍니다.">
+<meta property="og:title" content="AI로 내 큐레이터 제품 페이지 만들기">
+<meta property="og:description" content="hachizip 꿀팁 1. 프롬프트 하나로 만드는 나만의 제품 페이지.">
+<meta property="og:image" content="https://sujinjung.com/ggultip1/example.png">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --bg: #EBDCC6; --card: #FFFAF2; --text: #1A1410; --text-2: #6B5A46; --line: #D6C2A6; --brand: #B0703C; --deep: #875A3A; --chip: #DFCDB3; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 16px; line-height: 26px; color: var(--text); background: var(--bg); word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+main { max-width: 680px; margin: 0 auto; padding: 28px 16px 64px; }
+a { color: var(--deep); font-weight: 600; }
+.by { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 14px; line-height: 20px; }
+.by img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #DBDFE4; }
+h1 { font-size: 34px; line-height: 42px; font-weight: 800; letter-spacing: -.01em; margin: 22px 0 12px; }
+.lead { font-size: 18px; line-height: 28px; color: var(--text-2); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 24px; align-items: center; margin-bottom: 8px; }
+.hero figure { border-radius: 22px; overflow: hidden; border: 5px solid #1A1410; background: #1A1410; }
+.hero figure img { display: block; width: 100%; border-radius: 16px; }
+.see { display: inline-block; margin-top: 16px; }
+section { margin-top: 44px; }
+h2 { font-size: 22px; line-height: 30px; font-weight: 800; margin-bottom: 14px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px 18px; }
+.box li { list-style: none; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.box li:last-child { border-bottom: 0; }
+.box b { display: block; }
+.box span, .small { font-size: 14px; line-height: 22px; color: var(--text-2); }
+ol.steps { list-style: none; counter-reset: n; display: flex; flex-direction: column; gap: 18px; }
+ol.steps li { counter-increment: n; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; }
+ol.steps li::before { content: counter(n); width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+ol.steps b { display: block; }
+.prompt { background: #1A1410; border-radius: 14px; padding: 16px; color: #F4EADB; }
+.prompt-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.prompt-top span { font-size: 14px; line-height: 20px; color: #C9B9A2; }
+button { font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 10px; }
+#copy { background: #fff; color: #1A1410; padding: 11px 20px; flex: none; }
+textarea { display: block; width: 100%; height: 220px; resize: vertical; border: 0; border-radius: 8px; padding: 12px; background: #2A221B; color: #E9DCC9;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }
+.say { display: inline-block; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 10px; font-weight: 600; }
+.notice { font-size: 14px; line-height: 23px; color: var(--text-2); }
+.notice li { margin: 0 0 10px 18px; }
+.notice b { color: var(--text); }
+footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; line-height: 22px; color: var(--text-2); }
+.print-only { display: none; }
+@media (max-width: 560px) {
+  h1 { font-size: 27px; line-height: 35px; }
+  .lead { font-size: 16px; line-height: 26px; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero figure { max-width: 220px; }
+}
+@media print {
+  body { background: #fff; font-size: 13px; line-height: 21px; }
+  main { max-width: none; padding: 0; }
+  h1 { font-size: 26px; line-height: 34px; margin-top: 14px; }
+  section { margin-top: 26px; }
+  h2 { break-after: avoid; }
+  .box li, ol.steps li, .notice li { break-inside: avoid; }
+  .hero { grid-template-columns: minmax(0, 1fr) 150px; }
+  .prompt, .see { display: none; }
+  .print-only { display: block; }
+  .print-only.box { padding: 14px 18px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <a class="by" href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener"><img src="profile.jpg" alt=""><span><b>hachizip</b> 꿀팁 1</span></a>
+
+  <div class="hero">
+    <div>
+      <h1>AI로 내 큐레이터 제품 페이지 만들기</h1>
+      <p class="lead">프롬프트 하나를 복사해 붙여넣으면, AI가 내 인스타그램의 광고 게시물을 모아 오늘의집 큐레이터 링크가 달린 제품 페이지를 만들어 줘요. 내가 할 일은 로그인과 링크 붙여넣기뿐이에요.</p>
+      <a class="see" href="https://sujinjung.com/hachizip/" target="_blank" rel="noopener">완성 예시 보기: sujinjung.com/hachizip</a>
+    </div>
+    <figure><img src="example.png" alt="완성된 hachizip 제품 페이지 화면"></figure>
+  </div>
+
+  <section>
+    <h2>준비물</h2>
+    <ul class="box">
+      <li><b>컴퓨터와 크롬 브라우저</b><span>휴대폰만으로는 할 수 없어요. 윈도우, 맥 모두 가능해요.</span></li>
+      <li><b>Claude 유료 구독과 데스크톱 앱</b><span>내 컴퓨터에서 파일을 만들 수 있는 Claude Code(코드) 모드를 사용해요. claude.ai 웹사이트 채팅만으로는 안 돼요.</span></li>
+      <li><b>Claude 크롬 확장 프로그램</b><span>AI가 크롬에서 내 인스타그램을 읽고 깃허브에 올릴 수 있게 해 줘요.</span></li>
+      <li><b>크롬에 로그인해 둘 곳</b><span>인스타그램(공개 계정), 오늘의집(큐레이터 계정), 깃허브. 깃허브 계정이 없으면 github.com 에서 무료로 만들고 이메일 인증까지 해 두세요.</span></li>
+      <li><b>시간 1시간 정도</b><span>게시물이 많을수록 더 걸려요.</span></li>
+    </ul>
+    <p class="small" style="margin-top:10px">ChatGPT 같은 다른 AI도, 내 컴퓨터의 파일과 크롬을 직접 다룰 수 있는 에이전트 기능이 있다면 같은 프롬프트로 시도할 수 있어요. 다만 이 프롬프트는 Claude에 맞춰 만들었고, Claude가 가장 안정적이에요.</p>
+  </section>
+
+  <section>
+    <h2>순서</h2>
+    <ol class="steps">
+      <li><div><b>프롬프트 붙여넣기</b>Claude 앱에서 새 대화를 열고, 아래 프롬프트를 통째로 붙여넣어 보내세요.</div></li>
+      <li><div><b>물어보는 것에 답하기</b>인스타그램 아이디를 알려 주고, AI가 권한을 요청하면 내용을 읽고 허용하세요. 로그인과 비밀번호 입력은 항상 내가 직접 해요.</div></li>
+      <li><div><b>큐레이터 링크 붙여넣기</b>광고 게시물이 모인 화면이 열려요. 게시물마다 오늘의집에서 평소처럼 큐레이터 링크를 만들어 붙여넣고 "웹사이트 만들기"를 누르세요. 페이지 색은 내 피드 분위기에서 자동으로 골라 줘요.</div></li>
+      <li><div><b>확인하고 공개하기</b>AI가 미리보기를 보여 주면 확인하고 공개를 허락하세요. <span class="say">내아이디.github.io</span> 주소가 만들어져요.</div></li>
+      <li><div><b>인스타그램 프로필에 주소 넣기</b>끝이에요.</div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>프롬프트</h2>
+    <div class="prompt">
+      <div class="prompt-top"><span>영어로 되어 있지만 AI는 한국어로 대화해요.</span><button id="copy">프롬프트 복사</button></div>
+      <textarea id="prompt" readonly spellcheck="false" aria-label="프롬프트"># Build my 오늘의집 curator product page
+
+You are an AI agent working on my own computer. Build me a public web page that shows my Instagram posts and reels that promote products. Each one gets a button that opens my 오늘의집 (Ohouse) curator link for that product. You do the work; I only log in, paste my curator links, and approve things.
+
+I am not a developer. **Talk to me in Korean**, in short plain sentences, and tell me what you are about to do before each step.
+
+## What you need
+
+1. You can run shell commands and write files on this computer.
+2. You can control my Chrome browser, where I am already logged in to Instagram and GitHub.
+
+If you cannot do either one, stop now and tell me in Korean what I need to install or switch on. Do not try to work around it.
+
+## Rules
+
+1. Never type a password and never create an account for me. When a login or sign-up is needed, ask me to do it in the browser and wait.
+2. Instagram is read-only. Read only my own profile. Do not like, follow, comment, message, post or change anything. Scroll at a human pace. If Instagram shows a login wall, a security check or a &quot;try again later&quot; message, stop and tell me.
+3. Show me a preview and get my &quot;yes&quot; before you publish anything for the first time.
+4. Work only inside the folder `curator-page` in my home folder and the one GitHub repository you create for this page. Do not touch, delete or overwrite anything else.
+5. Use `curator.py` exactly as given at the end of this prompt. Do not redesign the page, rename files or rewrite the script. If something fails, fix the data or the setup, not the template.
+6. Do not invent products, prices or links. Use only the links I paste.
+7. Keep the sponsorship disclosure line and the &quot;made with hachizip&#x27;s template&quot; credit on the page.
+
+## Step 0 - Start
+
+Ask me for my Instagram username. If the folder `curator-page` already exists in my home folder and has a `posts.json`, skip to &quot;Updating later&quot;.
+
+## Step 1 - Set up
+
+1. Check for Python 3.8 or newer (`python --version`, or `python3 --version` on a Mac). If it is missing, install it (Windows: `winget install Python.Python.3.12`; Mac: `xcode-select --install` or the installer from python.org) and tell me when I need to approve something.
+2. Create the folder `curator-page` in my home folder and work there.
+3. Save the code from the &quot;curator.py&quot; section at the end of this prompt as `curator.py`, in UTF-8, character for character.
+4. Run `python curator.py check`. It must print `FINGERPRINT 54202eb191f5`. If the value is different, the file was not copied exactly: write it again and re-check before going on.
+
+## Step 2 - Read my Instagram
+
+Open `https://www.instagram.com/USERNAME/` in my Chrome and make sure my profile is showing.
+
+1. Write `profile.json`:
+   `{&quot;username&quot;: &quot;...&quot;, &quot;name&quot;: &quot;the display name shown in bold on my profile&quot;, &quot;avatar_url&quot;: &quot;address of my profile photo&quot;}`
+2. Collect every post and reel. Scroll the grid slowly to the very end and gather links as you go (the grid drops old rows while you scroll, so do not wait until the end to collect). Post links contain `/p/CODE/`, reel links contain `/reel/CODE/`. Look at the Reels tab too, and remove duplicates.
+3. Read the caption of each one. A reliable way: from a tab that is on instagram.com, fetch `/p/CODE/` and read the `og:description` or `og:title` meta tag of the returned page; the caption is the quoted text. Opening each post also works. Go in small batches with pauses.
+4. Set `&quot;ad&quot;: true` when the post promotes a product: for example it has #광고, #협찬, #제품제공, #제품협찬, #유료광고, #ad, #sponsored, a paid-partnership label, mentions 오늘의집 or 큐레이터, or clearly recommends a specific product someone could buy. When unsure, use `true`; I can leave it blank later.
+5. For ad posts, add `&quot;product&quot;`: your short Korean guess of the brand and product name, to help me find it on 오늘의집. For a post with several products, list them with commas.
+6. Write `posts.json` as a list:
+   `[{&quot;code&quot;: &quot;CODE&quot;, &quot;kind&quot;: &quot;p&quot; or &quot;reel&quot;, &quot;caption&quot;: &quot;first 300 characters&quot;, &quot;ad&quot;: true, &quot;product&quot;: &quot;...&quot;}]`
+7. Tell me how many posts you found and how many look like product posts.
+
+## Step 3 - I paste my curator links
+
+Start `python curator.py intake` in the background. It opens `http://127.0.0.1:8765/` in my browser and keeps running until I press the button there.
+
+Tell me, in Korean, to do this:
+
+- For each post, make my curator link for that product on 오늘의집 the way I normally do, copy it, and paste it into the box.
+- If a post shows several products, press &quot;+ 이 게시물에 제품 하나 더&quot; and paste each link.
+- Leave a post blank to keep it off the page. Tick &quot;광고 표시가 없는 게시물도 보기&quot; if a post is missing.
+- Check the two colour dots (picked from my feed) and change the colour if I want.
+- Press &quot;웹사이트 만들기&quot;, then come back and tell you.
+
+Wait for me. I am done when `links.json` contains `&quot;submitted&quot;: true` (the command also prints `SUBMITTED` and exits).
+
+## Step 4 - Product details
+
+For every different link in `links.json`, open it in my Chrome. It leads to a product page on 오늘의집. Wait for the page to load, then read the product name, price and main photo. If you can run JavaScript in the page, this returns them:
+
+```js
+(() =&gt; {
+  const meta = k =&gt; (document.querySelector(&#x27;meta[property=&quot;&#x27; + k + &#x27;&quot;], meta[name=&quot;&#x27; + k + &#x27;&quot;]&#x27;) || {}).content || &#x27;&#x27;;
+  let price = &#x27;&#x27;;
+  document.querySelectorAll(&#x27;script[type=&quot;application/ld+json&quot;]&#x27;).forEach(s =&gt; {
+    try { [].concat(JSON.parse(s.textContent)).forEach(d =&gt; { const o = [].concat(d.offers || [])[0] || {}; const v = o.price || o.lowPrice; if (v &amp;&amp; !price) price = String(v); }); } catch (e) {}
+  });
+  if (!price) price = meta(&#x27;product:price:amount&#x27;);
+  const n = parseInt(String(price).replace(/[^\d]/g, &#x27;&#x27;), 10);
+  return JSON.stringify({ name: meta(&#x27;og:title&#x27;), image_url: meta(&#x27;og:image&#x27;).split(&#x27;?&#x27;)[0], price: n ? n.toLocaleString(&#x27;en-US&#x27;) + &#x27;원&#x27; : &#x27;&#x27; });
+})()
+```
+
+Write `products.json` as an object keyed by the exact link text I pasted:
+
+```json
+{
+  &quot;https://ozip.me/xxxxxxx?af&quot;: {
+    &quot;name&quot;: &quot;모션데스크 프리미엄 1800&quot;,
+    &quot;price&quot;: &quot;864,000원&quot;,
+    &quot;category&quot;: &quot;테이블&quot;,
+    &quot;image_url&quot;: &quot;https://...&quot;
+  }
+}
+```
+
+- `name`: a short Korean name a shopper would use, 28 characters or fewer. Drop model codes and option text.
+- `price`: digits with commas followed by 원, as shown on the page.
+- `category`: exactly one of 소파, 의자, 테이블, 수납, 침대, 조명, 러그, 패브릭, 주방, 가전, 욕실, 반려동물, 소품, 기타.
+- If a link does not open a product page, do not guess. Tell me which post it belongs to and leave it out.
+
+## Step 5 - Build and preview
+
+1. Run `python curator.py build`. It writes `index.html` and prints a summary. Fix every line it prints that starts with `NO` and build again.
+2. Open `index.html` in Chrome and check it: my profile photo and name at the top, the 게시물 / 릴스 tabs, a cover and a button for every product, and each button pointing to my link. (The Instagram pop-up may only play after the page is published.)
+3. Show me the page and ask if I want to publish it. If I want another colour, change `&quot;theme&quot;` in `links.json` (`&quot;h&quot;` is the hue 0-360, `&quot;s&quot;` is the strength 0-0.55) and build again.
+
+## Step 6 - Publish with GitHub Pages
+
+Goal: a public GitHub repository holding the contents of `curator-page` (without the `cache` folder), served by GitHub Pages from the `main` branch, root folder.
+
+1. Ask me to log in to GitHub in Chrome. If I have no account, I will sign up myself, including the email check. Then get my GitHub username (GHUSER).
+2. Pick the repository name. If I do not already have a repository called `GHUSER.github.io`, use that name; my page address will be `https://GHUSER.github.io/`. Otherwise use `products`; the address will be `https://GHUSER.github.io/products/`.
+3. Publish with the first method that works:
+   - **A. GitHub CLI.** Install it if missing (Windows: `winget install GitHub.cli`; Mac: `brew install gh`). Run `gh auth login --web --git-protocol https`; I will enter the one-time code in the browser myself. Then `git init -b main`, set the identity below, commit everything, and run `gh repo create NAME --public --source . --push`. Turn Pages on with `gh api -X POST repos/GHUSER/NAME/pages -f &quot;source[branch]=main&quot; -f &quot;source[path]=/&quot;` (an &quot;already exists&quot; answer is fine).
+   - **B. git and Chrome.** Create the public repository at `https://github.com/new` in Chrome (no README). Commit and `git push`; a GitHub sign-in window will appear for me to approve. Turn Pages on in the repository&#x27;s Settings &gt; Pages &gt; &quot;Deploy from a branch&quot; &gt; `main` / root.
+   - **C. No git.** Create the repository in Chrome and upload `index.html`, `.nojekyll` and the `covers`, `products` and `images` folders with &quot;uploading an existing file&quot;. Then turn Pages on as in B.
+4. Git identity, set for this repository only, so my email stays private: `user.name` = GHUSER, `user.email` = `GHUSER@users.noreply.github.com`.
+5. Wait until the address shows the page (it can take a few minutes). Open it in Chrome, click one cover to check that the Instagram pop-up plays, and click one button to check that it opens my link.
+
+## Finish
+
+Tell me in Korean:
+
+- my page address, and that I can put it in my Instagram bio;
+- how many products are on it, and anything you had to leave out;
+- that to add new posts later I only need to open this same chat or folder and say &quot;새 게시물 추가해줘&quot;.
+
+## Updating later
+
+When the folder already exists or I ask to add new posts: scan my profile again and append only posts whose code is not in `posts.json`; run the intake step again (my earlier links are kept); get details for new links; build; show me what changed; then commit and push to the same repository.
+
+## curator.py
+
+```python
+&quot;&quot;&quot;curator.py - Instagram-style product page for an 오늘의집 curator. Template by @hachizip.
+
+  python curator.py check    print a fingerprint of this file
+  python curator.py intake   open the link-entry page in the browser (writes links.json)
+  python curator.py build    build index.html from profile.json, posts.json, links.json, products.json
+
+Python standard library only.
+&quot;&quot;&quot;
+import colorsys
+import hashlib
+import json
+import re
+import shutil
+import sys
+import threading
+import time
+import urllib.request
+import webbrowser
+from html import escape
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+PORT = 8765
+UA = (&quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 &quot;
+      &quot;(KHTML, like Gecko) Chrome/126.0 Safari/537.36&quot;)
+B64 = &quot;ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_&quot;
+DEFAULT_THEME = {&quot;h&quot;: 32, &quot;s&quot;: 0.45}
+
+
+def load(name, default):
+    path = ROOT / name
+    if not path.exists():
+        return default
+    return json.loads(path.read_text(encoding=&quot;utf-8-sig&quot;))
+
+
+def save(name, data):
+    (ROOT / name).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding=&quot;utf-8&quot;)
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={&quot;User-Agent&quot;: UA})
+    with urllib.request.urlopen(req, timeout=30) as res:
+        return res.read()
+
+
+def is_image(data):
+    return data[:3] == b&quot;\xff\xd8\xff&quot; or data[:4] == b&quot;\x89PNG&quot; or data[8:12] == b&quot;WEBP&quot;
+
+
+def post_date(code):
+    &quot;&quot;&quot;An Instagram shortcode contains its upload time (shown here in Korean time).&quot;&quot;&quot;
+    try:
+        n = 0
+        for ch in code[:11]:
+            n = n * 64 + B64.index(ch)
+        return time.strftime(&quot;%Y-%m-%d&quot;, time.gmtime(((n &gt;&gt; 23) + 1314220021721) / 1000 + 9 * 3600))
+    except ValueError:
+        return &quot;&quot;
+
+
+def cover(code):
+    &quot;&quot;&quot;Cover image of a post, cached in cache/CODE.jpg. Returns the path or None.&quot;&quot;&quot;
+    dest = ROOT / &quot;cache&quot; / (code + &quot;.jpg&quot;)
+    if dest.exists():
+        return dest
+    try:
+        data = fetch(&quot;https://www.instagram.com/p/%s/media/?size=l&quot; % code)
+        if not is_image(data):
+            return None
+        dest.parent.mkdir(exist_ok=True)
+        dest.write_bytes(data)
+        return dest
+    except Exception:
+        return None
+
+
+def all_posts():
+    posts = load(&quot;posts.json&quot;, [])
+    for p in posts:
+        p[&quot;kind&quot;] = &quot;p&quot; if p.get(&quot;kind&quot;) == &quot;p&quot; else &quot;reel&quot;
+        p[&quot;date&quot;] = p.get(&quot;date&quot;) or post_date(p[&quot;code&quot;])
+    posts.sort(key=lambda p: p[&quot;date&quot;], reverse=True)
+    return posts
+
+
+# ----------------------------------------------------------------- link-entry page
+
+INTAKE_HTML = r&quot;&quot;&quot;&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;큐레이터 링크 넣기&lt;/title&gt;
+&lt;style&gt;
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,&#x27;Apple SD Gothic Neo&#x27;,&#x27;Malgun Gothic&#x27;,sans-serif;
+  font-size:15px;line-height:22px;color:#1d1b18;background:#f4efe8;word-break:keep-all;padding-bottom:110px}
+main{max-width:760px;margin:0 auto;padding:28px 16px}
+h1{font-size:24px;line-height:32px;margin-bottom:6px}
+.lead{color:#6b6257;margin-bottom:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.bar label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.sw{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid #d9cfc2}
+.sw i{width:22px;height:22px;border-radius:50%;display:block}
+input[type=color]{width:34px;height:30px;border:0;background:none;padding:0;cursor:pointer}
+ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.more{font:inherit;font-size:13px;font-weight:600;color:#6b6257;background:none;border:0;padding:6px 0 0;cursor:pointer}
+li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;background:#fff;border:1px solid #e2d9cd;border-radius:12px;padding:10px}
+li.done{border-color:#3d8b5f}
+.cv{display:block;width:84px;height:120px;border-radius:8px;overflow:hidden;background:#eee6da}
+.cv img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{font-weight:600;font-size:13px;color:#6b6257}
+.cap{font-size:14px;line-height:20px;margin:2px 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+input[type=url]{display:block;margin-top:6px;width:100%;font:inherit;padding:9px 12px;border:1px solid #cfc4b5;border-radius:8px;background:#fffdf9}
+input[type=url]:focus{outline:2px solid #1d1b18;outline-offset:1px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e2d9cd;padding:12px 16px}
+footer div{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+button{font:inherit;font-weight:700;color:#fff;background:#1d1b18;border:0;border-radius:10px;padding:13px 22px;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+.end{padding:80px 0;text-align:center}
+.end h1{margin-bottom:10px}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;main id=&quot;main&quot;&gt;
+  &lt;h1&gt;큐레이터 링크 넣기&lt;/h1&gt;
+  &lt;p class=&quot;lead&quot;&gt;게시물에 나온 제품마다 오늘의집에서 만든 내 큐레이터 링크를 붙여넣으세요. 비워 둔 게시물은 페이지에 나오지 않아요. 입력한 내용은 자동 저장됩니다.&lt;/p&gt;
+  &lt;div class=&quot;bar&quot;&gt;
+    &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;all&quot;&gt; 광고 표시가 없는 게시물도 보기&lt;/label&gt;
+    &lt;span class=&quot;sw&quot; id=&quot;sw&quot;&gt;&lt;i id=&quot;sw-bg&quot;&gt;&lt;/i&gt;&lt;i id=&quot;sw-brand&quot;&gt;&lt;/i&gt;내 피드 색&lt;/span&gt;
+    &lt;label&gt;바꾸기 &lt;input type=&quot;color&quot; id=&quot;pick&quot;&gt;&lt;/label&gt;
+  &lt;/div&gt;
+  &lt;ul id=&quot;list&quot;&gt;&lt;/ul&gt;
+&lt;/main&gt;
+&lt;footer&gt;&lt;div&gt;&lt;span id=&quot;count&quot;&gt;&lt;/span&gt;&lt;button id=&quot;go&quot; disabled&gt;웹사이트 만들기&lt;/button&gt;&lt;/div&gt;&lt;/footer&gt;
+&lt;script&gt;
+const D = __DATA__;
+const links = D.links || {};
+let theme = D.theme;
+const $ = id =&gt; document.getElementById(id);
+
+function hsl2hex(h, s, l) {
+  const a = s * Math.min(l, 1 - l);
+  const f = n =&gt; { const k = (n + h / 30) % 12; const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(255 * c).toString(16).padStart(2, &#x27;0&#x27;); };
+  return &#x27;#&#x27; + f(0) + f(8) + f(4);
+}
+function rgb2hsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+}
+function showTheme() {
+  if (!theme) return;
+  $(&#x27;sw-bg&#x27;).style.background = hsl2hex(theme.h, theme.s, .85);
+  $(&#x27;sw-brand&#x27;).style.background = hsl2hex(theme.h, theme.s, .46);
+  $(&#x27;pick&#x27;).value = hsl2hex(theme.h, theme.s, .46);
+}
+// The colour that appears most across the covers becomes the page theme.
+function feedTheme() {
+  const bins = new Array(36).fill(0); let chroma = 0, n = 0;
+  const c = document.createElement(&#x27;canvas&#x27;); c.width = c.height = 24;
+  const x = c.getContext(&#x27;2d&#x27;, {willReadFrequently: true});
+  document.querySelectorAll(&#x27;.cv img&#x27;).forEach(img =&gt; {
+    if (!img.complete || !img.naturalWidth) return;
+    x.drawImage(img, 0, 0, 24, 24);
+    const d = x.getImageData(0, 0, 24, 24).data;
+    for (let i = 0; i &lt; d.length; i += 4) {
+      const [h, s, l] = rgb2hsl(d[i], d[i + 1], d[i + 2]);
+      const w = s * (1 - Math.abs(2 * l - 1));
+      bins[Math.floor(h / 10) % 36] += w; chroma += w; n++;
+    }
+  });
+  if (!n) return;
+  let best = 0, top = -1;
+  for (let i = 0; i &lt; 36; i++) {
+    const v = bins[(i + 35) % 36] + 2 * bins[i] + bins[(i + 1) % 36];
+    if (v &gt; top) { top = v; best = i; }
+  }
+  const l = bins[(best + 35) % 36], m = bins[best], r = bins[(best + 1) % 36];
+  const h = (best * 10 + 5 + 10 * (r - l) / (l + m + r || 1) + 360) % 360;
+  theme = {h: Math.round(h), s: Math.round(Math.max(.08, Math.min(.55, chroma / n * 3.5)) * 100) / 100};
+  showTheme(); store(false);
+}
+function store(submitted) {
+  return fetch(&#x27;/save&#x27;, {method: &#x27;POST&#x27;, body: JSON.stringify({links, theme, submitted})});
+}
+function count() {
+  const n = Object.values(links).reduce((a, v) =&gt; a + v.filter(Boolean).length, 0);
+  $(&#x27;count&#x27;).textContent = n + &#x27;개 입력됨&#x27;;
+  $(&#x27;go&#x27;).disabled = n === 0;
+}
+function render() {
+  const all = $(&#x27;all&#x27;).checked;
+  $(&#x27;list&#x27;).innerHTML = &#x27;&#x27;;
+  D.posts.filter(p =&gt; all || p.ad || (links[p.code] || []).some(Boolean)).forEach(p =&gt; {
+    const li = document.createElement(&#x27;li&#x27;);
+    const kind = p.kind === &#x27;p&#x27; ? &#x27;게시물&#x27; : &#x27;릴스&#x27;;
+    li.innerHTML = &#x27;&lt;a class=&quot;cv&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;img loading=&quot;lazy&quot; alt=&quot;&quot;&gt;&lt;/a&gt;&#x27; +
+      &#x27;&lt;div&gt;&lt;p class=&quot;meta&quot;&gt;&lt;/p&gt;&lt;p class=&quot;cap&quot;&gt;&lt;/p&gt;&lt;span class=&quot;ins&quot;&gt;&lt;/span&gt;&lt;button class=&quot;more&quot; type=&quot;button&quot;&gt;+ 이 게시물에 제품 하나 더&lt;/button&gt;&lt;/div&gt;&#x27;;
+    li.querySelector(&#x27;a&#x27;).href = &#x27;https://www.instagram.com/&#x27; + p.kind + &#x27;/&#x27; + p.code + &#x27;/&#x27;;
+    li.querySelector(&#x27;img&#x27;).src = &#x27;/cover/&#x27; + p.code;
+    li.querySelector(&#x27;.meta&#x27;).textContent = kind + &#x27; · &#x27; + p.date;
+    li.querySelector(&#x27;.cap&#x27;).textContent = p.product || p.caption || &#x27;&#x27;;
+    const vals = links[p.code] = (links[p.code] || []).filter(Boolean);
+    const mark = () =&gt; li.classList.toggle(&#x27;done&#x27;, vals.some(Boolean));
+    const add = i =&gt; {
+      const input = document.createElement(&#x27;input&#x27;);
+      input.type = &#x27;url&#x27;; input.placeholder = &#x27;https://ozip.me/...&#x27;; input.value = vals[i] || &#x27;&#x27;;
+      input.addEventListener(&#x27;input&#x27;, () =&gt; { vals[i] = input.value.trim(); mark(); count(); store(false); });
+      li.querySelector(&#x27;.ins&#x27;).appendChild(input);
+    };
+    for (let i = 0; i &lt; Math.max(1, vals.length); i++) add(i);
+    li.querySelector(&#x27;.more&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; add(li.querySelectorAll(&#x27;input&#x27;).length));
+    mark();
+    $(&#x27;list&#x27;).appendChild(li);
+  });
+  count();
+}
+$(&#x27;all&#x27;).addEventListener(&#x27;change&#x27;, render);
+$(&#x27;pick&#x27;).addEventListener(&#x27;input&#x27;, e =&gt; {
+  const v = e.target.value;
+  const [h, s] = rgb2hsl(parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16));
+  theme = {h: Math.round(h), s: Math.round(Math.min(.55, s) * 100) / 100};
+  showTheme(); store(false);
+});
+$(&#x27;go&#x27;).addEventListener(&#x27;click&#x27;, async () =&gt; {
+  $(&#x27;go&#x27;).disabled = true;
+  await store(true);
+  $(&#x27;main&#x27;).innerHTML = &#x27;&lt;div class=&quot;end&quot;&gt;&lt;h1&gt;저장했어요&lt;/h1&gt;&lt;p&gt;AI 채팅창으로 돌아가 &lt;b&gt;&quot;링크 다 넣었어&quot;&lt;/b&gt;라고 말해 주세요.&lt;/p&gt;&lt;/div&gt;&#x27;;
+  document.querySelector(&#x27;footer&#x27;).remove();
+});
+render(); showTheme();
+if (!theme) window.addEventListener(&#x27;load&#x27;, () =&gt; setTimeout(feedTheme, 4000));
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+&quot;&quot;&quot;
+
+
+def run_intake():
+    posts = all_posts()
+    if not posts:
+        sys.exit(&quot;posts.json is missing or empty&quot;)
+    saved = load(&quot;links.json&quot;, {})
+    links = {k: ([v] if isinstance(v, str) else v) for k, v in saved.get(&quot;links&quot;, {}).items()}
+    data = {&quot;posts&quot;: posts, &quot;links&quot;: links, &quot;theme&quot;: saved.get(&quot;theme&quot;)}
+    page = INTAKE_HTML.replace(&quot;__DATA__&quot;, json.dumps(data, ensure_ascii=False).replace(&quot;&lt;/&quot;, &quot;&lt;\\/&quot;))
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def send(self, status, ctype, body):
+            self.send_response(status)
+            self.send_header(&quot;Content-Type&quot;, ctype)
+            self.send_header(&quot;Content-Length&quot;, str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path == &quot;/&quot;:
+                return self.send(200, &quot;text/html; charset=utf-8&quot;, page.encode(&quot;utf-8&quot;))
+            m = re.match(r&quot;/cover/([A-Za-z0-9_-]+)$&quot;, self.path)
+            path = cover(m.group(1)) if m else None
+            if path:
+                return self.send(200, &quot;image/jpeg&quot;, path.read_bytes())
+            self.send(404, &quot;text/plain&quot;, b&quot;not found&quot;)
+
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers.get(&quot;Content-Length&quot;, 0))).decode(&quot;utf-8&quot;))
+            save(&quot;links.json&quot;, {&quot;submitted&quot;: bool(body.get(&quot;submitted&quot;)), &quot;theme&quot;: body.get(&quot;theme&quot;),
+                                &quot;links&quot;: {k: [x for x in v if x] for k, v in body.get(&quot;links&quot;, {}).items() if any(v)}})
+            self.send(200, &quot;application/json&quot;, b&quot;{}&quot;)
+            if body.get(&quot;submitted&quot;):
+                print(&quot;SUBMITTED - links.json saved&quot;, flush=True)
+                threading.Thread(target=server.shutdown, daemon=True).start()
+
+    server = ThreadingHTTPServer((&quot;127.0.0.1&quot;, PORT), Handler)
+    url = &quot;http://127.0.0.1:%d/&quot; % PORT
+    print(&quot;Link-entry page: &quot; + url, flush=True)
+    if &quot;--no-open&quot; not in sys.argv:
+        webbrowser.open(url)
+    server.serve_forever()
+
+
+# ----------------------------------------------------------------- page
+
+CSS = &quot;&quot;&quot;
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --bg: __BG__; --card: __CARD__; --text: #000; --text-2: __TEXT2__; --line: __LINE__;
+  --brand: __BRAND__; --brand-deep: __DEEP__; --tint: __TINT__; --chip: __CHIP__; }
+body { font-family: -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, sans-serif;
+  font-size: 14px; line-height: 18px; color: var(--text); background: var(--bg); word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.top-in { max-width: 935px; margin: 0 auto; padding: 36px 20px 32px; display: flex; align-items: center; gap: 56px; }
+.avatar { flex: none; width: 150px; height: 150px; margin-left: 36px; border-radius: 50%; padding: 4px; background: var(--bg); box-shadow: 0 0 0 3px #DBDFE4; }
+.avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+h1 { font-size: 28px; line-height: 32px; font-weight: 700; margin-bottom: 12px; }
+.role { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 4px 12px 4px 5px; border-radius: 999px; background: var(--card); font-size: 14px; line-height: 18px; font-weight: 600; }
+.role svg { width: 22px; height: 22px; flex: none; }
+.bio-name { font-size: 16px; line-height: 20px; margin-bottom: 12px; }
+.stats { font-size: 16px; line-height: 20px; margin-bottom: 14px; }
+.stats b { font-weight: 600; }
+.handle { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; line-height: 20px; font-weight: 600; color: var(--brand-deep); text-decoration: none; }
+.handle svg { width: 18px; height: 18px; }
+.handle:hover { text-decoration: underline; }
+.wrap { max-width: 935px; margin: 0 auto; padding: 0 20px 40px; }
+.types { display: flex; justify-content: center; gap: 72px; border-bottom: 1px solid var(--line); }
+.type { display: flex; align-items: center; gap: 7px; font: inherit; font-weight: 600; color: var(--text-2); background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 14px 6px 12px; cursor: pointer; }
+.type svg { width: 22px; height: 22px; }
+.type i { font-style: normal; font-weight: 400; }
+.type.active { color: var(--text); border-bottom-color: var(--text); }
+.disclosure { font-size: 12px; line-height: 16px; color: var(--text-2); padding: 14px 0 6px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 4px; }
+.tab { font: inherit; font-weight: 600; color: var(--text); background: var(--chip); border: 0; border-radius: 8px; padding: 7px 16px; cursor: pointer; flex-shrink: 0; }
+.tab span { font-weight: 400; color: var(--text-2); margin-left: 2px; }
+.tab.active { background: var(--brand); color: #fff; }
+.tab.active span { color: rgba(255,255,255,.8); }
+.tab.hidden { display: none; }
+.feed { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; padding-top: 14px; }
+.pick { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pick.hidden { display: none; }
+.reel { position: relative; aspect-ratio: 9 / 16; border: 0; border-radius: 8px; overflow: hidden; background: var(--tint); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.reel[data-kind=&quot;p&quot;] { aspect-ratio: 4 / 5; }
+.reel &gt; img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.play { position: absolute; width: 48px; height: 48px; border-radius: 50%; background: var(--brand); display: flex; align-items: center; justify-content: center; transition: scale .15s ease; }
+.play::before { content: &#x27;&#x27;; margin-left: 4px; border-style: solid; border-width: 8px 0 8px 14px; border-color: transparent transparent transparent #fff; }
+.reel:hover .play { scale: 1.08; }
+.stack { position: absolute; top: 10px; right: 10px; width: 18px; height: 18px; border: 2px solid #fff; border-radius: 4px; box-shadow: -4px 4px 0 -2px var(--brand), -4px 4px 0 0 #fff; }
+.buy { display: grid; grid-template-columns: 60px minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 78px; padding: 8px 12px 8px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; color: var(--text); text-decoration: none; transition: border-color .15s ease, box-shadow .15s ease; }
+.buy:hover { border-color: var(--brand); box-shadow: 0 2px 10px rgba(0, 0, 0, .12); }
+.buy-thumb { width: 60px; height: 60px; border-radius: 8px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.buy-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.buy-text { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.buy-name { font-size: 13px; line-height: 17px; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.buy-price { display: flex; align-items: center; gap: 6px; }
+.buy-price svg { width: 17px; height: 17px; flex: none; display: block; }
+.buy-price b { font-size: 16px; line-height: 20px; font-weight: 700; }
+.buy-price::after { content: &#x27;\\203A&#x27;; margin-left: auto; font-size: 20px; line-height: 20px; color: var(--brand); }
+.empty { padding: 40px 0; color: var(--text-2); }
+.credit { max-width: 935px; margin: 0 auto; padding: 0 20px 32px; font-size: 12px; line-height: 16px; color: var(--text-2); text-align: center; }
+.credit a { color: inherit; font-weight: 600; }
+.modal { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.72); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 56px 12px 14px; }
+.modal.open { display: flex; }
+.player { width: min(100%, 400px); flex: 1; min-height: 0; max-height: 760px; border: 0; border-radius: 8px; background: #fff; }
+.modal .buy { width: min(100%, 400px); flex: none; }
+.close { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; border: 0; background: none; color: #fff; font-size: 24px; cursor: pointer; }
+@media (max-width: 640px) {
+  .top-in { padding: 20px 16px; gap: 20px; }
+  .avatar { width: 84px; height: 84px; margin-left: 0; padding: 3px; box-shadow: 0 0 0 2px #DBDFE4; }
+  h1 { font-size: 20px; line-height: 24px; margin-bottom: 6px; }
+  .bio-name, .stats, .handle { font-size: 14px; line-height: 18px; }
+  .role { font-size: 13px; margin-bottom: 8px; padding: 3px 10px 3px 4px; }
+  .role svg { width: 20px; height: 20px; }
+  .bio-name { margin-bottom: 6px; }
+  .stats { margin-bottom: 8px; }
+  .handle svg { width: 16px; height: 16px; }
+  .wrap { padding: 0 8px 32px; }
+  .types { gap: 0; margin: 0 -8px; }
+  .type { flex: 1; justify-content: center; padding: 12px 6px 10px; }
+  .disclosure { padding-left: 8px; padding-right: 8px; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -8px; padding: 10px 16px 4px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .feed { gap: 16px 6px; padding-top: 10px; }
+  .pick { gap: 6px; }
+  .reel { border-radius: 6px; }
+  .play { width: 36px; height: 36px; }
+  .play::before { margin-left: 3px; border-width: 6px 0 6px 11px; }
+  .buy { grid-template-columns: 34px minmax(0, 1fr); column-gap: 6px; min-height: 0; padding: 6px; border-radius: 8px; align-items: start; }
+  .buy-thumb { width: 34px; height: 34px; border-radius: 6px; }
+  .buy-text { display: contents; }
+  .buy-name { font-size: 11px; line-height: 14px; align-self: center; }
+  .buy-price { grid-column: 1 / -1; margin-top: 5px; gap: 4px; }
+  .buy-price svg { width: 13px; height: 13px; }
+  .buy-price b { font-size: 12px; line-height: 16px; }
+  .buy-price::after { display: none; }
+  .modal .buy { grid-template-columns: 52px minmax(0, 1fr); column-gap: 10px; padding: 8px 12px 8px 8px; align-items: center; }
+  .modal .buy-thumb { width: 52px; height: 52px; }
+  .modal .buy-text { display: flex; gap: 4px; }
+  .modal .buy-name { font-size: 13px; line-height: 17px; align-self: auto; }
+  .modal .buy-price { grid-column: auto; margin-top: 0; }
+  .modal .buy-price svg { width: 16px; height: 16px; }
+  .modal .buy-price b { font-size: 15px; line-height: 19px; }
+}
+&quot;&quot;&quot;
+
+JS = &quot;&quot;&quot;
+const modal = document.getElementById(&#x27;modal&#x27;);
+const player = document.getElementById(&#x27;player&#x27;);
+function closeModal() { modal.classList.remove(&#x27;open&#x27;); player.src = &#x27;about:blank&#x27;; }
+document.querySelectorAll(&#x27;.reel&#x27;).forEach(reel =&gt; {
+  reel.addEventListener(&#x27;click&#x27;, () =&gt; {
+    const d = reel.dataset;
+    player.src = &#x27;https://www.instagram.com/&#x27; + d.kind + &#x27;/&#x27; + d.code + &#x27;/embed/&#x27;;
+    document.getElementById(&#x27;m-buy&#x27;).href = d.link;
+    document.getElementById(&#x27;m-price&#x27;).textContent = d.price;
+    document.getElementById(&#x27;m-name&#x27;).textContent = d.name;
+    document.getElementById(&#x27;m-img&#x27;).src = d.thumb;
+    modal.classList.add(&#x27;open&#x27;);
+  });
+});
+document.getElementById(&#x27;close&#x27;).addEventListener(&#x27;click&#x27;, closeModal);
+modal.addEventListener(&#x27;click&#x27;, e =&gt; { if (e.target === modal) closeModal(); });
+document.addEventListener(&#x27;keydown&#x27;, e =&gt; { if (e.key === &#x27;Escape&#x27;) closeModal(); });
+const view = { type: (document.querySelector(&#x27;.type.active&#x27;) || {dataset: {}}).dataset.type, cat: &#x27;all&#x27; };
+function applyView() {
+  const picks = [...document.querySelectorAll(&#x27;.pick&#x27;)];
+  const ofType = picks.filter(p =&gt; p.dataset.type === view.type);
+  document.querySelectorAll(&#x27;.tab&#x27;).forEach(t =&gt; {
+    const f = t.dataset.filter;
+    const n = f === &#x27;all&#x27; ? ofType.length : ofType.filter(p =&gt; p.dataset.category === f).length;
+    t.querySelector(&#x27;span&#x27;).textContent = n;
+    t.classList.toggle(&#x27;hidden&#x27;, f !== &#x27;all&#x27; &amp;&amp; n === 0);
+    if (f === view.cat &amp;&amp; n === 0) view.cat = &#x27;all&#x27;;
+  });
+  document.querySelectorAll(&#x27;.tab&#x27;).forEach(t =&gt; t.classList.toggle(&#x27;active&#x27;, t.dataset.filter === view.cat));
+  document.querySelectorAll(&#x27;.type&#x27;).forEach(t =&gt; t.classList.toggle(&#x27;active&#x27;, t.dataset.type === view.type));
+  picks.forEach(p =&gt; p.classList.toggle(&#x27;hidden&#x27;,
+    !(p.dataset.type === view.type &amp;&amp; (view.cat === &#x27;all&#x27; || p.dataset.category === view.cat))));
+  document.getElementById(&#x27;none&#x27;).hidden = ofType.length &gt; 0;
+}
+document.querySelectorAll(&#x27;.type&#x27;).forEach(t =&gt; t.addEventListener(&#x27;click&#x27;, () =&gt; { view.type = t.dataset.type; view.cat = &#x27;all&#x27;; applyView(); }));
+document.querySelectorAll(&#x27;.tab&#x27;).forEach(t =&gt; t.addEventListener(&#x27;click&#x27;, () =&gt; { view.cat = t.dataset.filter; applyView(); }));
+applyView();
+&quot;&quot;&quot;
+
+HOUSE = &#x27;&lt;path d=&quot;M12 2.2c.7 0 1.4.25 1.95.7l6.3 5.2c.7.57 1.1 1.42 1.1 2.32v7.38a3.2 3.2 0 0 1-3.2 3.2H5.85a3.2 3.2 0 0 1-3.2-3.2v-7.38c0-.9.4-1.75 1.1-2.32l6.3-5.2c.55-.45 1.25-.7 1.95-.7z&quot; fill=&quot;#469DF5&quot;/&gt;&#x27;
+ICON_ROLE = &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + HOUSE + &#x27;&lt;path d=&quot;M8.2 12.9l2.7 2.7 5-5.3&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;&#x27;
+ICON_PRICE = &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; role=&quot;img&quot; aria-label=&quot;오늘의집&quot;&gt;&#x27; + HOUSE + &#x27;&lt;/svg&gt;&#x27;
+ICON_POSTS = &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;3&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;1.5&quot;/&gt;&lt;path d=&quot;M9 3v18M15 3v18M3 9h18M3 15h18&quot;/&gt;&lt;/svg&gt;&#x27;
+ICON_REELS = &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;3&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;5&quot;/&gt;&lt;path d=&quot;M3 8.5h18M8 3l3 5.5M14 3l3 5.5&quot;/&gt;&lt;path d=&quot;M10 12.2v5l4.5-2.5z&quot; fill=&quot;currentColor&quot; stroke=&quot;none&quot;/&gt;&lt;/svg&gt;&#x27;
+ICON_IG = &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;3&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;5&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4&quot;/&gt;&lt;circle cx=&quot;17.5&quot; cy=&quot;6.5&quot; r=&quot;1&quot; fill=&quot;currentColor&quot; stroke=&quot;none&quot;/&gt;&lt;/svg&gt;&#x27;
+
+PAGE = &quot;&quot;&quot;&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;__USER__ products&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;__USER__ 인스타그램에 나온 제품을 오늘의집에서 바로 확인하세요.&quot;&gt;
+&lt;style&gt;__CSS__&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;top&quot;&gt;&lt;div class=&quot;top-in&quot;&gt;
+  &lt;span class=&quot;avatar&quot;&gt;&lt;img src=&quot;__AVATAR__&quot; alt=&quot;__USER__ 프로필 사진&quot;&gt;&lt;/span&gt;
+  &lt;div&gt;
+    &lt;h1&gt;__USER__ products&lt;/h1&gt;
+    &lt;p class=&quot;role&quot;&gt;__ICON_ROLE__오늘의집 큐레이터&lt;/p&gt;
+    &lt;p class=&quot;bio-name&quot;&gt;__NAME__&lt;/p&gt;
+    &lt;p class=&quot;stats&quot;&gt;&lt;b&gt;__COUNT__&lt;/b&gt; products&lt;/p&gt;
+    &lt;a class=&quot;handle&quot; href=&quot;https://www.instagram.com/__USER__/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;__ICON_IG____USER__&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/header&gt;
+&lt;main class=&quot;wrap&quot;&gt;
+  &lt;nav class=&quot;types&quot;&gt;__TYPES__&lt;/nav&gt;
+  &lt;p class=&quot;disclosure&quot;&gt;이 포스팅은 오늘의집 큐레이터 활동의 일환으로, 구매시 이에 따른 일정액의 수수료를 제공받습니다.&lt;/p&gt;
+  __TABS__
+  &lt;div class=&quot;feed&quot;&gt;
+__FEED__
+  &lt;/div&gt;
+  &lt;p class=&quot;empty&quot; id=&quot;none&quot; hidden&gt;아직 올라온 제품이 없어요.&lt;/p&gt;
+&lt;/main&gt;
+&lt;p class=&quot;credit&quot;&gt;made with &lt;a href=&quot;https://www.instagram.com/hachizip/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;hachizip&lt;/a&gt;&#x27;s template&lt;/p&gt;
+&lt;div class=&quot;modal&quot; id=&quot;modal&quot;&gt;
+  &lt;button class=&quot;close&quot; id=&quot;close&quot; aria-label=&quot;닫기&quot;&gt;&amp;#10005;&lt;/button&gt;
+  &lt;iframe class=&quot;player&quot; id=&quot;player&quot; title=&quot;인스타그램 게시물&quot; allow=&quot;autoplay; encrypted-media; fullscreen&quot; src=&quot;about:blank&quot;&gt;&lt;/iframe&gt;
+  &lt;a class=&quot;buy&quot; id=&quot;m-buy&quot; href=&quot;#&quot; target=&quot;_blank&quot; rel=&quot;noopener sponsored&quot;&gt;
+    &lt;span class=&quot;buy-thumb&quot;&gt;&lt;img id=&quot;m-img&quot; src=&quot;&quot; alt=&quot;&quot;&gt;&lt;/span&gt;
+    &lt;span class=&quot;buy-text&quot;&gt;&lt;span class=&quot;buy-name&quot; id=&quot;m-name&quot;&gt;&lt;/span&gt;&lt;span class=&quot;buy-price&quot;&gt;__ICON_PRICE__&lt;b id=&quot;m-price&quot;&gt;&lt;/b&gt;&lt;/span&gt;&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/div&gt;
+&lt;script&gt;__JS__&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+&quot;&quot;&quot;
+
+
+def palette(theme):
+    h = (theme.get(&quot;h&quot;, 32) % 360) / 360
+    s = max(0.0, min(0.55, float(theme.get(&quot;s&quot;, 0.45))))
+
+    def c(sat, light):
+        r, g, b = colorsys.hls_to_rgb(h, light, max(0.0, min(1.0, sat)))
+        return &quot;#%02X%02X%02X&quot; % (round(r * 255), round(g * 255), round(b * 255))
+
+    return {&quot;__BG__&quot;: c(s, .85), &quot;__CARD__&quot;: c(s * 2, .97), &quot;__TEXT2__&quot;: c(s * .4, .38), &quot;__LINE__&quot;: c(s * .77, .75),
+            &quot;__BRAND__&quot;: c(s, .46), &quot;__DEEP__&quot;: c(s * .83, .38), &quot;__TINT__&quot;: c(s * .6, .94), &quot;__CHIP__&quot;: c(s * .85, .79)}
+
+
+def local_image(url, dest):
+    &quot;&quot;&quot;Download an image next to the page. Returns a relative path, or the URL itself if that fails.&quot;&quot;&quot;
+    if dest.exists():
+        return dest.relative_to(ROOT).as_posix()
+    try:
+        data = fetch(url)
+        if not is_image(data):
+            raise ValueError
+        dest.parent.mkdir(exist_ok=True)
+        dest.write_bytes(data)
+        return dest.relative_to(ROOT).as_posix()
+    except Exception:
+        return url
+
+
+def run_build():
+    profile = load(&quot;profile.json&quot;, {})
+    user = profile.get(&quot;username&quot;, &quot;&quot;).strip().lstrip(&quot;@&quot;)
+    if not user:
+        sys.exit(&quot;profile.json needs a username&quot;)
+    saved = load(&quot;links.json&quot;, {})
+    links = saved.get(&quot;links&quot;, {})
+    products = load(&quot;products.json&quot;, {})
+    problems, tiles, seen = [], [], set()
+
+    for post in all_posts():
+        value = links.get(post[&quot;code&quot;]) or []
+        for link in ([value] if isinstance(value, str) else value):
+            link = link.strip()
+            prod = products.get(link) or {}
+            if not link or (link, post[&quot;kind&quot;]) in seen:    # one tile per product per format, newest first
+                continue
+            if not prod.get(&quot;name&quot;):
+                problems.append(&quot;NO PRODUCT INFO in products.json for link %s (post %s)&quot; % (link, post[&quot;code&quot;]))
+                continue
+            src = cover(post[&quot;code&quot;])
+            if not src:
+                problems.append(&quot;NO COVER for post %s - save one as cache/%s.jpg&quot; % (post[&quot;code&quot;], post[&quot;code&quot;]))
+                continue
+            seen.add((link, post[&quot;kind&quot;]))
+            (ROOT / &quot;covers&quot;).mkdir(exist_ok=True)
+            shutil.copyfile(src, ROOT / &quot;covers&quot; / src.name)
+            thumb = prod.get(&quot;image&quot;) or &quot;&quot;
+            if not thumb and prod.get(&quot;image_url&quot;):
+                key = re.sub(r&quot;[^A-Za-z0-9]+&quot;, &quot;-&quot;, link.split(&quot;?&quot;)[0].rstrip(&quot;/&quot;).split(&quot;/&quot;)[-1]) or post[&quot;code&quot;]
+                url = prod[&quot;image_url&quot;]
+                if &quot;ohousecdn.com&quot; in url and &quot;?&quot; not in url:
+                    url += &quot;?w=480&quot;                     # a small version is enough for the button
+                thumb = local_image(url, ROOT / &quot;products&quot; / (key + &quot;.jpg&quot;))
+            tiles.append({&quot;kind&quot;: post[&quot;kind&quot;], &quot;code&quot;: post[&quot;code&quot;], &quot;cover&quot;: &quot;covers/&quot; + src.name, &quot;link&quot;: link,
+                          &quot;name&quot;: prod[&quot;name&quot;], &quot;price&quot;: prod.get(&quot;price&quot;, &quot;&quot;), &quot;thumb&quot;: thumb,
+                          &quot;category&quot;: prod.get(&quot;category&quot;) or &quot;기타&quot;})
+
+    avatar = &quot;images/profile.jpg&quot;
+    if not (ROOT / avatar).exists() and profile.get(&quot;avatar_url&quot;):
+        local_image(profile[&quot;avatar_url&quot;], ROOT / avatar)
+    if not (ROOT / avatar).exists():
+        problems.append(&quot;NO PROFILE PHOTO - save it as images/profile.jpg&quot;)
+
+    def pick(t):
+        e = {k: escape(str(v), quote=True) for k, v in t.items()}
+        mark = &#x27;&lt;span class=&quot;play&quot;&gt;&lt;/span&gt;&#x27; if t[&quot;kind&quot;] == &quot;reel&quot; else &#x27;&lt;span class=&quot;stack&quot;&gt;&lt;/span&gt;&#x27;
+        thumb = &#x27;&lt;img src=&quot;%s&quot; alt=&quot;&quot; loading=&quot;lazy&quot;&gt;&#x27; % e[&quot;thumb&quot;] if t[&quot;thumb&quot;] else &quot;&quot;
+        return (&#x27;    &lt;article class=&quot;pick&quot; data-type=&quot;{kind}&quot; data-category=&quot;{category}&quot;&gt;\n&#x27;
+                &#x27;      &lt;button class=&quot;reel&quot; data-kind=&quot;{kind}&quot; data-code=&quot;{code}&quot; data-link=&quot;{link}&quot; data-price=&quot;{price}&quot; data-name=&quot;{name}&quot; data-thumb=&quot;{thumb}&quot; aria-label=&quot;{name}&quot;&gt;&#x27;
+                &#x27;&lt;img src=&quot;{cover}&quot; alt=&quot;&quot; loading=&quot;lazy&quot;&gt;&#x27; + mark + &#x27;&lt;/button&gt;\n&#x27;
+                &#x27;      &lt;a class=&quot;buy&quot; href=&quot;{link}&quot; target=&quot;_blank&quot; rel=&quot;noopener sponsored&quot; aria-label=&quot;{name} 오늘의집에서 보기 {price}&quot;&gt;&#x27;
+                &#x27;&lt;span class=&quot;buy-thumb&quot;&gt;&#x27; + thumb + &#x27;&lt;/span&gt;&lt;span class=&quot;buy-text&quot;&gt;&lt;span class=&quot;buy-name&quot;&gt;{name}&lt;/span&gt;&#x27;
+                &#x27;&lt;span class=&quot;buy-price&quot;&gt;&#x27; + ICON_PRICE + &#x27;&lt;b&gt;{price}&lt;/b&gt;&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;\n&#x27;
+                &#x27;    &lt;/article&gt;&#x27;).format(**e)
+
+    n_post = sum(1 for t in tiles if t[&quot;kind&quot;] == &quot;p&quot;)
+    n_reel = len(tiles) - n_post
+    first = &quot;p&quot; if n_post &gt; n_reel else &quot;reel&quot;
+
+    def type_tab(kind, icon, label, n):
+        return &#x27;&lt;button class=&quot;type%s&quot; data-type=&quot;%s&quot; aria-label=&quot;%s %d개&quot;&gt;%s&lt;span&gt;%s&lt;/span&gt;&lt;i&gt;%d&lt;/i&gt;&lt;/button&gt;&#x27; % (
+            &quot; active&quot; if kind == first else &quot;&quot;, kind, label, n, icon, label, n)
+
+    cats = {}
+    for t in tiles:
+        cats[t[&quot;category&quot;]] = cats.get(t[&quot;category&quot;], 0) + 1
+    tabs = &quot;&quot;
+    if len(tiles) &gt;= 8 and len(cats) &gt; 1:
+        tabs = &#x27;&lt;div class=&quot;tabs&quot;&gt;&lt;button class=&quot;tab active&quot; data-filter=&quot;all&quot;&gt;전체 &lt;span&gt;%d&lt;/span&gt;&lt;/button&gt;&#x27; % len(tiles)
+        tabs += &quot;&quot;.join(&#x27;&lt;button class=&quot;tab&quot; data-filter=&quot;%s&quot;&gt;%s &lt;span&gt;%d&lt;/span&gt;&lt;/button&gt;&#x27; % (escape(c, quote=True), escape(c), n)
+                        for c, n in sorted(cats.items(), key=lambda x: -x[1]))
+        tabs += &quot;&lt;/div&gt;&quot;
+
+    css = CSS
+    for key, value in palette(saved.get(&quot;theme&quot;) or DEFAULT_THEME).items():
+        css = css.replace(key, value)
+    html = PAGE
+    for key, value in {
+        &quot;__CSS__&quot;: css, &quot;__JS__&quot;: JS, &quot;__FEED__&quot;: &quot;\n&quot;.join(pick(t) for t in tiles), &quot;__TABS__&quot;: tabs,
+        &quot;__TYPES__&quot;: type_tab(&quot;p&quot;, ICON_POSTS, &quot;게시물&quot;, n_post) + type_tab(&quot;reel&quot;, ICON_REELS, &quot;릴스&quot;, n_reel),
+        &quot;__ICON_ROLE__&quot;: ICON_ROLE, &quot;__ICON_IG__&quot;: ICON_IG, &quot;__ICON_PRICE__&quot;: ICON_PRICE,
+        &quot;__COUNT__&quot;: str(len({t[&quot;link&quot;] for t in tiles})), &quot;__AVATAR__&quot;: avatar,
+        &quot;__NAME__&quot;: escape(profile.get(&quot;name&quot;, &quot;&quot;)), &quot;__USER__&quot;: escape(user, quote=True),
+    }.items():
+        html = html.replace(key, value)
+    (ROOT / &quot;index.html&quot;).write_text(html, encoding=&quot;utf-8&quot;)
+    (ROOT / &quot;.nojekyll&quot;).write_text(&quot;&quot;, encoding=&quot;utf-8&quot;)
+    (ROOT / &quot;.gitignore&quot;).write_text(&quot;cache/\n__pycache__/\n&quot;, encoding=&quot;utf-8&quot;)
+
+    print(&quot;BUILT index.html: %d tiles (%d posts, %d reels), %d products&quot; % (len(tiles), n_post, n_reel, len({t[&quot;link&quot;] for t in tiles})))
+    for line in problems:
+        print(line)
+
+
+def run_check():
+    text = Path(__file__).read_text(encoding=&quot;utf-8&quot;)
+    body = &quot;\n&quot;.join(line.rstrip() for line in text.splitlines()).strip()
+    print(&quot;FINGERPRINT &quot; + hashlib.sha1(body.encode(&quot;utf-8&quot;)).hexdigest()[:12])
+
+
+if __name__ == &quot;__main__&quot;:
+    command = sys.argv[1] if len(sys.argv) &gt; 1 else &quot;&quot;
+    if command == &quot;intake&quot;:
+        run_intake()
+    elif command == &quot;build&quot;:
+        run_build()
+    elif command == &quot;check&quot;:
+        run_check()
+    else:
+        print(__doc__)
+```
+</textarea>
+    </div>
+    <div class="box print-only"><b>프롬프트는 여기에서 복사하세요</b>sujinjung.com/ggultip1<br><span>PDF에서 복사하면 글자가 깨질 수 있어서, 웹페이지의 "프롬프트 복사" 버튼을 사용해 주세요.</span></div>
+  </section>
+
+  <section>
+    <h2>새 게시물이 생기면</h2>
+    <p>같은 대화나 같은 폴더(curator-page)에서 <span class="say">새 게시물 추가해줘</span> 라고 말하면 돼요. 새 게시물만 찾아서 링크를 물어보고 페이지를 업데이트해요.</p>
+  </section>
+
+  <section>
+    <h2>막힐 때</h2>
+    <ul class="box">
+      <li><b>AI가 크롬을 못 다룬다고 해요</b><span>크롬 확장 프로그램이 설치되어 있고, 같은 계정으로 로그인되어 있는지 확인하세요.</span></li>
+      <li><b>내 게시물이 목록에 없어요</b><span>링크 입력 화면에서 "광고 표시가 없는 게시물도 보기"를 체크하세요.</span></li>
+      <li><b>릴스가 재생되지 않아요</b><span>인스타그램 계정이 비공개면 재생되지 않아요.</span></li>
+      <li><b>중간에 멈췄어요</b><span>"이어서 해줘" 라고 말하면 돼요. 사용량 한도에 걸렸다면 한도가 풀린 뒤에 이어서 하세요.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>꼭 읽어 주세요</h2>
+    <ul class="notice">
+      <li><b>개인이 무료로 공유하는 노하우예요.</b> 이 가이드와 프롬프트는 hachizip이 직접 써 본 방법을 나누는 것이며, 오늘의집(버킷플레이스), 인스타그램(Meta), Anthropic, OpenAI, GitHub와 아무 관련이 없고 이들의 승인이나 후원을 받지 않았어요.</li>
+      <li><b>결과를 보장하지 않아요.</b> 있는 그대로 제공되며, 정상 작동, 같은 결과물, 수익, 팔로워 증가를 보장하지 않아요. 인스타그램, 오늘의집, 깃허브, AI 서비스가 바뀌면 예고 없이 작동하지 않을 수 있어요.</li>
+      <li><b>사용에 따른 책임은 사용하는 분에게 있어요.</b> 이 가이드나 프롬프트를 사용해서 생기는 계정 제한, 데이터 손실, 비용, 수익 손실, 분쟁 등 어떤 손해에 대해서도 hachizip은 책임지지 않아요.</li>
+      <li><b>각 서비스의 약관은 직접 확인하세요.</b> 인스타그램을 자동으로 읽는 것은 공식 기능이 아니에요. 인스타그램, 오늘의집 큐레이터 프로그램, 깃허브의 약관과 정책을 지키는 것은 사용하는 분의 책임이에요.</li>
+      <li><b>광고 표시는 본인의 의무예요.</b> 수수료를 받는 링크라는 표시 문구가 페이지에 기본으로 들어가요. 지우지 말고, 관련 법규와 큐레이터 가이드에 맞는지 직접 확인하세요.</li>
+      <li><b>AI에게 주는 권한을 직접 읽고 결정하세요.</b> AI가 내 컴퓨터와 크롬을 다루게 돼요. 프롬프트를 먼저 읽어 보고, 권한 요청은 내용을 확인한 뒤 허용하세요. 비밀번호는 AI에게 알려 주지 마세요.</li>
+      <li><b>공개되는 내용을 확인하세요.</b> 만들어진 페이지와 깃허브 저장소는 누구나 볼 수 있어요. 게시물 커버, 제품 이름과 가격, 내 큐레이터 링크, 게시물 문구가 포함돼요.</li>
+      <li><b>가격은 자동으로 바뀌지 않아요.</b> 만든 시점의 가격이 표시돼요. 제품 사진과 상표의 권리는 각 권리자에게 있어요.</li>
+      <li><b>비용은 본인 부담이에요.</b> AI 구독료와 사용량은 각자 부담해요.</li>
+      <li><b>hachizip은 여러분의 정보를 받지 않아요.</b> 모든 작업은 여러분의 컴퓨터와 계정에서만 이루어지고, 계정 정보나 데이터가 hachizip에게 전달되지 않아요. 만들어진 페이지 맨 아래에 "made with hachizip's template" 문구가 들어가요.</li>
+      <li><b>개별 지원은 어려워요.</b> 오류 해결이나 업데이트를 약속하지 않아요. 이 내용은 법률 자문이 아니에요.</li>
+    </ul>
+  </section>
+
+  <footer>만든 사람 <a href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener">@hachizip</a> · 2026.11.28 버전 · <a href="guide.pdf">PDF로 받기</a></footer>
+</main>
+<script>
+document.getElementById('copy').addEventListener('click', async e => {
+  const t = document.getElementById('prompt');
+  try { await navigator.clipboard.writeText(t.value); }
+  catch (err) { t.select(); document.execCommand('copy'); }
+  e.target.textContent = '복사했어요';
+  setTimeout(() => { e.target.textContent = '프롬프트 복사'; }, 2000);
+});
+</script>
+</body>
+</html>
