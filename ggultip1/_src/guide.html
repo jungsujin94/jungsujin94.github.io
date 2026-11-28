@@ -3,91 +3,187 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI로 내 큐레이터 제품 페이지 만들기 | hachizip 꿀팁 1</title>
-<meta name="description" content="프롬프트 하나를 복사해 붙여넣으면, AI가 내 인스타그램 광고 게시물을 모아 오늘의집 큐레이터 링크가 달린 제품 페이지를 만들어 줍니다.">
-<meta property="og:title" content="AI로 내 큐레이터 제품 페이지 만들기">
-<meta property="og:description" content="hachizip 꿀팁 1. 프롬프트 하나로 만드는 나만의 제품 페이지.">
-<meta property="og:image" content="https://sujinjung.com/ggultip1/example.png">
+<title>AI로 내 제품 링크 페이지 만들기 | hachizip 꿀팁 1</title>
+<meta name="description" content="프롬프트 하나를 복사해 붙여넣으면, AI가 내 인스타그램 광고 게시물을 모아 오늘의집 · 쿠팡 · 네이버 링크가 달린 제품 페이지를 만들어 줍니다.">
+<meta property="og:title" content="AI로 내 제품 링크 페이지 만들기">
+<meta property="og:description" content="hachizip 꿀팁 1. 오늘의집 · 쿠팡 · 네이버 링크를 한 페이지에.">
+<meta property="og:image" content="https://sujinjung.com/ggultip1/example-mix.jpg">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --bg: #EBDCC6; --card: #FFFAF2; --text: #1A1410; --text-2: #6B5A46; --line: #D6C2A6; --brand: #B0703C; --deep: #875A3A; --chip: #DFCDB3; }
+:root { --text: #0E1116; --text-2: #5B6470; --hair: rgba(15, 23, 42, .1);
+  --glass: rgba(255, 255, 255, .58); --glass-line: rgba(255, 255, 255, .82);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(15, 23, 42, .04), 0 10px 28px rgba(15, 23, 42, .07); }
+body[data-store="ohouse"] { --accent: #469DF5; --deep: #1F6FD6; --bg: #EAF2FD; --blob1: #BFDCFF; --blob2: #D8E6FF; }
+body[data-store="coupang"] { --accent: #E52528; --deep: #C01B1F; --bg: #FCEEEC; --blob1: #FFC9C4; --blob2: #FFE1D2; }
+body[data-store="naver"] { --accent: #03C75A; --deep: #06883F; --bg: #E9F7EE; --blob1: #B5EBCB; --blob2: #D6F3DC; }
+body[data-store="mix"] { --accent: #3A3F47; --deep: #23272E; --bg: #EEF0F3; --blob1: #D3D8E0; --blob2: #E4E6EB; }
 body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  font-size: 16px; line-height: 26px; color: var(--text); background: var(--bg); word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+  font-size: 16px; line-height: 26px; color: var(--text); background: var(--bg); word-break: keep-all; overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased; transition: background-color .35s ease; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; background:
+  radial-gradient(62vmax 62vmax at 8% -12%, var(--blob1), transparent 62%),
+  radial-gradient(52vmax 52vmax at 104% 22%, var(--blob2), transparent 60%),
+  radial-gradient(64vmax 64vmax at 38% 112%, var(--blob1), transparent 62%); }
 :focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
-main { max-width: 680px; margin: 0 auto; padding: 28px 16px 64px; }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); }
+main { max-width: 720px; margin: 0 auto; padding: 28px 16px 64px; }
 a { color: var(--deep); font-weight: 600; }
-.by { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 14px; line-height: 20px; }
+button { font: inherit; cursor: pointer; border: 0; }
+.by { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 14px; line-height: 20px; font-weight: 400; }
 .by img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #DBDFE4; }
-h1 { font-size: 34px; line-height: 42px; font-weight: 800; letter-spacing: -.01em; margin: 22px 0 12px; }
-.lead { font-size: 18px; line-height: 28px; color: var(--text-2); }
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 24px; align-items: center; margin-bottom: 8px; }
-.hero figure { border-radius: 22px; overflow: hidden; border: 5px solid #1A1410; background: #1A1410; }
-.hero figure img { display: block; width: 100%; border-radius: 16px; }
-.see { display: inline-block; margin-top: 16px; }
+h1 { font-size: 36px; line-height: 44px; font-weight: 800; letter-spacing: -.01em; margin: 22px 0 12px; }
+.lead { font-size: 18px; line-height: 28px; color: var(--text-2); max-width: 34em; }
+
+/* 스토어 탭 */
+.pickbar { position: sticky; top: 10px; z-index: 5; margin: 28px 0 16px; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 5px; border-radius: 999px; }
+.seg button { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 6px; border-radius: 999px; background: none; color: var(--text-2); font-weight: 700; transition: background .2s ease, color .2s ease; }
+.seg button[aria-selected="true"] { background: var(--deep); color: #fff; box-shadow: 0 6px 16px rgba(15, 23, 42, .18); }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
+.dot.mix { background: conic-gradient(#469DF5 0 33%, #E52528 0 66%, #03C75A 0); }
+
+.panel { display: none; grid-template-columns: minmax(0, 1fr) 210px; gap: 24px; align-items: center; padding: 22px; border-radius: 24px; }
+body[data-store="ohouse"] .panel[data-panel="ohouse"], body[data-store="coupang"] .panel[data-panel="coupang"],
+body[data-store="naver"] .panel[data-panel="naver"], body[data-store="mix"] .panel[data-panel="mix"] { display: grid; }
+.panel h2 { margin-bottom: 6px; }
+.panel dl { margin: 14px 0 18px; display: grid; gap: 10px; }
+.panel dt { font-size: 13px; line-height: 18px; font-weight: 700; color: var(--text-2); }
+.panel dd { font-size: 15px; line-height: 23px; }
+.panel code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; background: rgba(255, 255, 255, .7); border-radius: 6px; padding: 2px 7px; }
+.panel figure { border-radius: 26px; overflow: hidden; border: 5px solid #14171C; background: #14171C; box-shadow: 0 18px 40px rgba(15, 23, 42, .22); }
+.panel figure img { display: block; width: 100%; border-radius: 20px; }
+.copy { display: inline-flex; align-items: center; gap: 8px; background: var(--deep); color: #fff; font-weight: 700; padding: 13px 22px; border-radius: 999px; box-shadow: 0 8px 20px rgba(15, 23, 42, .2); }
+.peek { margin-top: 12px; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.peek summary { cursor: pointer; font-weight: 600; }
+textarea { display: block; width: 100%; height: 200px; margin-top: 8px; resize: vertical; border: 1px solid var(--hair); border-radius: 10px; padding: 12px; background: rgba(255, 255, 255, .75); color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }
+
 section { margin-top: 44px; }
 h2 { font-size: 22px; line-height: 30px; font-weight: 800; margin-bottom: 14px; }
-.box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px 18px; }
-.box li { list-style: none; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.box { border-radius: 18px; padding: 6px 18px; }
+.box li { list-style: none; padding: 12px 0; border-bottom: 1px solid var(--hair); }
 .box li:last-child { border-bottom: 0; }
 .box b { display: block; }
 .box span, .small { font-size: 14px; line-height: 22px; color: var(--text-2); }
 ol.steps { list-style: none; counter-reset: n; display: flex; flex-direction: column; gap: 18px; }
 ol.steps li { counter-increment: n; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; }
-ol.steps li::before { content: counter(n); width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+ol.steps li::before { content: counter(n); width: 34px; height: 34px; border-radius: 50%; background: var(--deep); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 ol.steps b { display: block; }
-.prompt { background: #1A1410; border-radius: 14px; padding: 16px; color: #F4EADB; }
-.prompt-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.prompt-top span { font-size: 14px; line-height: 20px; color: #C9B9A2; }
-button { font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 10px; }
-#copy { background: #fff; color: #1A1410; padding: 11px 20px; flex: none; }
-textarea { display: block; width: 100%; height: 220px; resize: vertical; border: 0; border-radius: 8px; padding: 12px; background: #2A221B; color: #E9DCC9;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }
-.say { display: inline-block; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 10px; font-weight: 600; }
+.say { display: inline-block; background: rgba(255, 255, 255, .7); border: 1px solid var(--glass-line); border-radius: 8px; padding: 2px 10px; font-weight: 600; }
 .notice { font-size: 14px; line-height: 23px; color: var(--text-2); }
 .notice li { margin: 0 0 10px 18px; }
 .notice b { color: var(--text); }
-footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; line-height: 22px; color: var(--text-2); }
+footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--hair); font-size: 14px; line-height: 22px; color: var(--text-2); }
 .print-only { display: none; }
-@media (max-width: 560px) {
-  h1 { font-size: 27px; line-height: 35px; }
+@media (max-width: 600px) {
+  h1 { font-size: 28px; line-height: 36px; }
   .lead { font-size: 16px; line-height: 26px; }
-  .hero { grid-template-columns: minmax(0, 1fr); }
-  .hero figure { max-width: 220px; }
+  .seg button { font-size: 14px; gap: 5px; padding: 9px 2px; }
+  .dot { width: 8px; height: 8px; }
+  .panel { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .panel figure { max-width: 200px; margin: 0 auto; }
 }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
   body { background: #fff; font-size: 13px; line-height: 21px; }
+  body::before, .pickbar, .copy, .peek { display: none; }
+  .glass { background: #fff; border: 1px solid #D9DEE5; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   main { max-width: none; padding: 0; }
   h1 { font-size: 26px; line-height: 34px; margin-top: 14px; }
-  section { margin-top: 26px; }
-  h2 { break-after: avoid; }
+  section { margin-top: 24px; }
+  h2 { font-size: 18px; line-height: 26px; break-after: avoid; }
+  .panel { display: grid !important; grid-template-columns: minmax(0, 1fr) 96px; padding: 14px 18px; margin-top: 12px; break-inside: avoid; }
+  .panel dl { margin: 8px 0 0; gap: 6px; }
+  .panel figure { border-width: 3px; border-radius: 14px; box-shadow: none; }
+  .panel figure img { border-radius: 10px; }
   .box li, ol.steps li, .notice li { break-inside: avoid; }
-  .hero { grid-template-columns: minmax(0, 1fr) 150px; }
-  .prompt, .see { display: none; }
+  ol.steps li::before { background: #23272E; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .print-only { display: block; }
-  .print-only.box { padding: 14px 18px; }
+  .print-only.box { padding: 14px 18px; margin-top: 12px; }
 }
 </style>
 </head>
-<body>
+<body data-store="ohouse">
 <main>
   <a class="by" href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener"><img src="profile.jpg" alt=""><span><b>hachizip</b> 꿀팁 1</span></a>
+  <h1>AI로 내 제품 링크 페이지 만들기</h1>
+  <p class="lead">프롬프트 하나를 복사해 붙여넣으면, AI가 내 인스타그램의 광고 게시물을 모아 내 수수료 링크가 달린 제품 페이지를 만들어 줘요. 내가 할 일은 로그인과 링크 붙여넣기뿐이에요.</p>
 
-  <div class="hero">
-    <div>
-      <h1>AI로 내 큐레이터 제품 페이지 만들기</h1>
-      <p class="lead">프롬프트 하나를 복사해 붙여넣으면, AI가 내 인스타그램의 광고 게시물을 모아 오늘의집 큐레이터 링크가 달린 제품 페이지를 만들어 줘요. 내가 할 일은 로그인과 링크 붙여넣기뿐이에요.</p>
-      <a class="see" href="https://sujinjung.com/hachizip/" target="_blank" rel="noopener">완성 예시 보기: sujinjung.com/hachizip</a>
+  <div class="pickbar">
+    <div class="seg glass" role="tablist" aria-label="스토어 선택">
+      <button role="tab" data-tab="ohouse" aria-selected="true"><i class="dot" style="background:#469DF5"></i>오늘의집</button>
+      <button role="tab" data-tab="coupang" aria-selected="false"><i class="dot" style="background:#E52528"></i>쿠팡</button>
+      <button role="tab" data-tab="naver" aria-selected="false"><i class="dot" style="background:#03C75A"></i>네이버</button>
+      <button role="tab" data-tab="mix" aria-selected="false"><i class="dot mix"></i>믹스</button>
     </div>
-    <figure><img src="example.png" alt="완성된 hachizip 제품 페이지 화면"></figure>
   </div>
+  <div class="box glass print-only"><b>프롬프트는 여기에서 복사하세요: sujinjung.com/ggultip1</b><span>내가 쓰는 스토어 탭을 고른 뒤 "프롬프트 복사" 버튼을 누르세요. PDF에서 복사하면 글자가 깨질 수 있어요.</span></div>
+
+  <div class="panel glass" data-panel="ohouse">
+    <div>
+      <h2>오늘의집 큐레이터</h2>
+      <p class="small">오늘의집 큐레이터 링크만 쓰는 분께. 오늘의집 블루 테마로 만들어져요.</p>
+      <dl>
+        <div><dt>붙여넣을 링크</dt><dd><code>https://ozip.me/...</code></dd></div>
+        <div><dt>페이지에 들어가는 문구</dt><dd>이 포스팅은 오늘의집 큐레이터 활동의 일환으로, 구매시 이에 따른 일정액의 수수료를 제공받습니다.</dd></div>
+      </dl>
+      <button class="copy" data-copy="ohouse">오늘의집 프롬프트 복사</button>
+      <details class="peek"><summary>프롬프트 미리 보기 (영어지만 AI는 한국어로 대화해요)</summary><textarea id="prompt-ohouse" readonly spellcheck="false" aria-label="오늘의집 프롬프트">{{PROMPT_OHOUSE}}</textarea></details>
+    </div>
+    <figure><img src="example-ohouse.jpg" alt="오늘의집 테마 예시 화면"></figure>
+  </div>
+
+  <div class="panel glass" data-panel="coupang">
+    <div>
+      <h2>쿠팡 파트너스</h2>
+      <p class="small">쿠팡 파트너스 링크만 쓰는 분께. 쿠팡 레드 테마로 만들어져요.</p>
+      <dl>
+        <div><dt>붙여넣을 링크</dt><dd><code>https://link.coupang.com/a/...</code></dd></div>
+        <div><dt>페이지에 들어가는 문구</dt><dd>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</dd></div>
+      </dl>
+      <button class="copy" data-copy="coupang">쿠팡 프롬프트 복사</button>
+      <details class="peek"><summary>프롬프트 미리 보기 (영어지만 AI는 한국어로 대화해요)</summary><textarea id="prompt-coupang" readonly spellcheck="false" aria-label="쿠팡 프롬프트">{{PROMPT_COUPANG}}</textarea></details>
+    </div>
+    <figure><img src="example-coupang.jpg" alt="쿠팡 테마 예시 화면"></figure>
+  </div>
+
+  <div class="panel glass" data-panel="naver">
+    <div>
+      <h2>네이버 쇼핑 커넥트</h2>
+      <p class="small">네이버 쇼핑 커넥트 링크만 쓰는 분께. 네이버 그린 테마로 만들어져요.</p>
+      <dl>
+        <div><dt>붙여넣을 링크</dt><dd><code>https://naver.me/...</code></dd></div>
+        <div><dt>페이지에 들어가는 문구</dt><dd>이 포스팅은 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 수수료를 제공받습니다.</dd></div>
+      </dl>
+      <button class="copy" data-copy="naver">네이버 프롬프트 복사</button>
+      <details class="peek"><summary>프롬프트 미리 보기 (영어지만 AI는 한국어로 대화해요)</summary><textarea id="prompt-naver" readonly spellcheck="false" aria-label="네이버 프롬프트">{{PROMPT_NAVER}}</textarea></details>
+    </div>
+    <figure><img src="example-naver.jpg" alt="네이버 테마 예시 화면"></figure>
+  </div>
+
+  <div class="panel glass" data-panel="mix">
+    <div>
+      <h2>믹스</h2>
+      <p class="small">여러 스토어 링크를 함께 쓰는 분께. 그레이 테마에 스토어별 색이 버튼으로 들어가요.</p>
+      <dl>
+        <div><dt>붙여넣을 링크</dt><dd>오늘의집, 쿠팡, 네이버 링크 모두. 같은 제품을 여러 스토어에서 팔면 한 카드에 스토어별 가격 버튼이 생겨요.</dd></div>
+        <div><dt>페이지에 들어가는 문구</dt><dd>링크를 넣은 스토어의 문구와 배지만 자동으로 들어가요.</dd></div>
+      </dl>
+      <button class="copy" data-copy="mix">믹스 프롬프트 복사</button>
+      <details class="peek"><summary>프롬프트 미리 보기 (영어지만 AI는 한국어로 대화해요)</summary><textarea id="prompt-mix" readonly spellcheck="false" aria-label="믹스 프롬프트">{{PROMPT_MIX}}</textarea></details>
+    </div>
+    <figure><img src="example-mix.jpg" alt="믹스 테마 예시 화면"></figure>
+  </div>
+  <p class="small" style="margin-top:10px">미리 보기는 예시 화면이에요. 실제 완성본: <a href="https://sujinjung.com/hachizip/" target="_blank" rel="noopener">sujinjung.com/hachizip</a></p>
 
   <section>
     <h2>준비물</h2>
-    <ul class="box">
+    <ul class="box glass">
       <li><b>컴퓨터와 크롬 브라우저</b><span>휴대폰만으로는 할 수 없어요. 윈도우, 맥 모두 가능해요.</span></li>
       <li><b>Claude 유료 구독과 데스크톱 앱</b><span>내 컴퓨터에서 파일을 만들 수 있는 Claude Code(코드) 모드를 사용해요. claude.ai 웹사이트 채팅만으로는 안 돼요.</span></li>
       <li><b>Claude 크롬 확장 프로그램</b><span>AI가 크롬에서 내 인스타그램을 읽고 깃허브에 올릴 수 있게 해 줘요.</span></li>
-      <li><b>크롬에 로그인해 둘 곳</b><span>인스타그램(공개 계정), 오늘의집(큐레이터 계정), 깃허브. 깃허브 계정이 없으면 github.com 에서 무료로 만들고 이메일 인증까지 해 두세요.</span></li>
+      <li><b>크롬에 로그인해 둘 곳</b><span>인스타그램(공개 계정), 깃허브, 그리고 내가 쓰는 스토어(오늘의집 큐레이터, 쿠팡 파트너스, 네이버 쇼핑 커넥트). 깃허브 계정이 없으면 github.com 에서 무료로 만들고 이메일 인증까지 해 두세요.</span></li>
       <li><b>시간 1시간 정도</b><span>게시물이 많을수록 더 걸려요.</span></li>
     </ul>
     <p class="small" style="margin-top:10px">ChatGPT 같은 다른 AI도, 내 컴퓨터의 파일과 크롬을 직접 다룰 수 있는 에이전트 기능이 있다면 같은 프롬프트로 시도할 수 있어요. 다만 이 프롬프트는 Claude에 맞춰 만들었고, Claude가 가장 안정적이에요.</p>
@@ -96,21 +192,12 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line);
   <section>
     <h2>순서</h2>
     <ol class="steps">
-      <li><div><b>프롬프트 붙여넣기</b>Claude 앱에서 새 대화를 열고, 아래 프롬프트를 통째로 붙여넣어 보내세요.</div></li>
-      <li><div><b>물어보는 것에 답하기</b>인스타그램 아이디를 알려 주고, AI가 권한을 요청하면 내용을 읽고 허용하세요. 로그인과 비밀번호 입력은 항상 내가 직접 해요.</div></li>
-      <li><div><b>큐레이터 링크 붙여넣기</b>광고 게시물이 모인 화면이 열려요. 게시물마다 오늘의집에서 평소처럼 큐레이터 링크를 만들어 붙여넣고 "웹사이트 만들기"를 누르세요. 페이지 색은 내 피드 분위기에서 자동으로 골라 줘요.</div></li>
+      <li><div><b>스토어 탭 고르고 프롬프트 복사하기</b>위에서 내가 쓰는 스토어를 고르고 "프롬프트 복사"를 누르세요.</div></li>
+      <li><div><b>Claude에 붙여넣기</b>Claude 앱에서 새 대화를 열고 통째로 붙여넣어 보내세요. 인스타그램 아이디를 알려 주고, AI가 권한을 요청하면 내용을 읽고 허용하세요. 로그인과 비밀번호 입력은 항상 내가 직접 해요.</div></li>
+      <li><div><b>내 링크 붙여넣기</b>광고 게시물이 모인 화면이 열려요. 게시물마다 평소처럼 내 링크를 만들어 붙여넣고 "웹사이트 만들기"를 누르세요.</div></li>
       <li><div><b>확인하고 공개하기</b>AI가 미리보기를 보여 주면 확인하고 공개를 허락하세요. <span class="say">내아이디.github.io</span> 주소가 만들어져요.</div></li>
       <li><div><b>인스타그램 프로필에 주소 넣기</b>끝이에요.</div></li>
     </ol>
-  </section>
-
-  <section>
-    <h2>프롬프트</h2>
-    <div class="prompt">
-      <div class="prompt-top"><span>영어로 되어 있지만 AI는 한국어로 대화해요.</span><button id="copy">프롬프트 복사</button></div>
-      <textarea id="prompt" readonly spellcheck="false" aria-label="프롬프트">{{PROMPT}}</textarea>
-    </div>
-    <div class="box print-only"><b>프롬프트는 여기에서 복사하세요</b>sujinjung.com/ggultip1<br><span>PDF에서 복사하면 글자가 깨질 수 있어서, 웹페이지의 "프롬프트 복사" 버튼을 사용해 주세요.</span></div>
   </section>
 
   <section>
@@ -120,9 +207,10 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line);
 
   <section>
     <h2>막힐 때</h2>
-    <ul class="box">
+    <ul class="box glass">
       <li><b>AI가 크롬을 못 다룬다고 해요</b><span>크롬 확장 프로그램이 설치되어 있고, 같은 계정으로 로그인되어 있는지 확인하세요.</span></li>
       <li><b>내 게시물이 목록에 없어요</b><span>링크 입력 화면에서 "광고 표시가 없는 게시물도 보기"를 체크하세요.</span></li>
+      <li><b>링크 옆에 빨간 표시가 떠요</b><span>그 탭의 스토어 링크가 아니에요. 여러 스토어를 함께 쓰려면 믹스 프롬프트로 만드세요.</span></li>
       <li><b>릴스가 재생되지 않아요</b><span>인스타그램 계정이 비공개면 재생되지 않아요.</span></li>
       <li><b>중간에 멈췄어요</b><span>"이어서 해줘" 라고 말하면 돼요. 사용량 한도에 걸렸다면 한도가 풀린 뒤에 이어서 하세요.</span></li>
     </ul>
@@ -131,14 +219,14 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line);
   <section>
     <h2>꼭 읽어 주세요</h2>
     <ul class="notice">
-      <li><b>개인이 무료로 공유하는 노하우예요.</b> 이 가이드와 프롬프트는 hachizip이 직접 써 본 방법을 나누는 것이며, 오늘의집(버킷플레이스), 인스타그램(Meta), Anthropic, OpenAI, GitHub와 아무 관련이 없고 이들의 승인이나 후원을 받지 않았어요.</li>
-      <li><b>결과를 보장하지 않아요.</b> 있는 그대로 제공되며, 정상 작동, 같은 결과물, 수익, 팔로워 증가를 보장하지 않아요. 인스타그램, 오늘의집, 깃허브, AI 서비스가 바뀌면 예고 없이 작동하지 않을 수 있어요.</li>
+      <li><b>개인이 무료로 공유하는 노하우예요.</b> 이 가이드와 프롬프트는 hachizip이 직접 써 본 방법을 나누는 것이며, 오늘의집(버킷플레이스), 쿠팡, 네이버, 인스타그램(Meta), Anthropic, OpenAI, GitHub와 아무 관련이 없고 이들의 승인이나 후원을 받지 않았어요. 각 상표의 권리는 각 회사에 있어요.</li>
+      <li><b>결과를 보장하지 않아요.</b> 있는 그대로 제공되며, 정상 작동, 같은 결과물, 수익, 팔로워 증가를 보장하지 않아요. 인스타그램, 각 스토어, 깃허브, AI 서비스가 바뀌면 예고 없이 작동하지 않을 수 있어요.</li>
       <li><b>사용에 따른 책임은 사용하는 분에게 있어요.</b> 이 가이드나 프롬프트를 사용해서 생기는 계정 제한, 데이터 손실, 비용, 수익 손실, 분쟁 등 어떤 손해에 대해서도 hachizip은 책임지지 않아요.</li>
-      <li><b>각 서비스의 약관은 직접 확인하세요.</b> 인스타그램을 자동으로 읽는 것은 공식 기능이 아니에요. 인스타그램, 오늘의집 큐레이터 프로그램, 깃허브의 약관과 정책을 지키는 것은 사용하는 분의 책임이에요.</li>
-      <li><b>광고 표시는 본인의 의무예요.</b> 수수료를 받는 링크라는 표시 문구가 페이지에 기본으로 들어가요. 지우지 말고, 관련 법규와 큐레이터 가이드에 맞는지 직접 확인하세요.</li>
+      <li><b>각 서비스의 약관은 직접 확인하세요.</b> 인스타그램을 자동으로 읽는 것은 공식 기능이 아니에요. 인스타그램, 오늘의집 큐레이터, 쿠팡 파트너스, 네이버 쇼핑 커넥트, 깃허브의 약관과 운영 정책을 지키는 것은 사용하는 분의 책임이에요.</li>
+      <li><b>수수료 표시 문구는 본인의 의무예요.</b> 스토어별 문구가 페이지에 기본으로 들어가지만, 각 프로그램이 요구하는 최신 문구와 위치, 관련 법규에 맞는지는 직접 확인하고 필요하면 고쳐 달라고 하세요. 문구를 지우지 마세요.</li>
       <li><b>AI에게 주는 권한을 직접 읽고 결정하세요.</b> AI가 내 컴퓨터와 크롬을 다루게 돼요. 프롬프트를 먼저 읽어 보고, 권한 요청은 내용을 확인한 뒤 허용하세요. 비밀번호는 AI에게 알려 주지 마세요.</li>
-      <li><b>공개되는 내용을 확인하세요.</b> 만들어진 페이지와 깃허브 저장소는 누구나 볼 수 있어요. 게시물 커버, 제품 이름과 가격, 내 큐레이터 링크, 게시물 문구가 포함돼요.</li>
-      <li><b>가격은 자동으로 바뀌지 않아요.</b> 만든 시점의 가격이 표시돼요. 제품 사진과 상표의 권리는 각 권리자에게 있어요.</li>
+      <li><b>공개되는 내용을 확인하세요.</b> 만들어진 페이지와 깃허브 저장소는 누구나 볼 수 있어요. 게시물 커버, 제품 이름과 가격, 내 링크, 게시물 문구가 포함돼요.</li>
+      <li><b>가격은 자동으로 바뀌지 않아요.</b> 만든 시점의 가격이 표시되고, AI가 가격을 잘못 읽을 수도 있으니 공개 전에 확인하세요. 제품 사진의 권리는 각 권리자에게 있어요.</li>
       <li><b>비용은 본인 부담이에요.</b> AI 구독료와 사용량은 각자 부담해요.</li>
       <li><b>hachizip은 여러분의 정보를 받지 않아요.</b> 모든 작업은 여러분의 컴퓨터와 계정에서만 이루어지고, 계정 정보나 데이터가 hachizip에게 전달되지 않아요. 만들어진 페이지 맨 아래에 "made with hachizip's template" 문구가 들어가요.</li>
       <li><b>개별 지원은 어려워요.</b> 오류 해결이나 업데이트를 약속하지 않아요. 이 내용은 법률 자문이 아니에요.</li>
@@ -148,13 +236,23 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line);
   <footer>만든 사람 <a href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener">@hachizip</a> · {{DATE}} 버전 · <a href="guide.pdf">PDF로 받기</a></footer>
 </main>
 <script>
-document.getElementById('copy').addEventListener('click', async e => {
-  const t = document.getElementById('prompt');
+const STORES = ['ohouse', 'coupang', 'naver', 'mix'];
+function pick(store, keep) {
+  if (!STORES.includes(store)) store = 'ohouse';
+  document.body.dataset.store = store;
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === store));
+  if (!keep) history.replaceState(null, '', '#' + store);
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => pick(b.dataset.tab)));
+pick(location.hash.slice(1), true);
+window.addEventListener('hashchange', () => pick(location.hash.slice(1), true));
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  const t = document.getElementById('prompt-' + b.dataset.copy), label = b.textContent;
   try { await navigator.clipboard.writeText(t.value); }
-  catch (err) { t.select(); document.execCommand('copy'); }
-  e.target.textContent = '복사했어요';
-  setTimeout(() => { e.target.textContent = '프롬프트 복사'; }, 2000);
-});
+  catch (err) { t.closest('details').open = true; t.select(); document.execCommand('copy'); }
+  b.textContent = '복사했어요';
+  setTimeout(() => { b.textContent = label; }, 2000);
+}));
 </script>
 </body>
 </html>
