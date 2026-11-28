@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI로 내 제품 링크 페이지 만들기 | hachizip 꿀팁 1</title>
+<title>AI로 나만의 제품 몰 만들기 | hachizip 꿀팁 1</title>
 <meta name="description" content="프롬프트 하나를 복사해 붙여넣으면, AI가 내 인스타그램 광고 게시물을 모아 오늘의집 · 쿠팡 · 네이버 링크가 달린 제품 페이지를 만들어 줍니다.">
-<meta property="og:title" content="AI로 내 제품 링크 페이지 만들기">
+<meta property="og:title" content="AI로 나만의 제품 몰 만들기">
 <meta property="og:description" content="hachizip 꿀팁 1. 오늘의집 · 쿠팡 · 네이버 링크를 한 페이지에.">
 <meta property="og:image" content="https://sujinjung.com/ggultip1/example-mix.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,6 +87,7 @@ section { margin-top: 40px; }
 h2 { font-size: 22px; line-height: 30px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
 .chips li { padding: 9px 16px; border-radius: 999px; font-size: 15px; line-height: 22px; font-weight: 600; }
+.ic { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-right: .3em; }
 .small { font-size: 14px; line-height: 22px; color: var(--text-2); margin-top: 12px; }
 ol.steps { list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 ol.steps li { counter-increment: n; padding: 16px; border-radius: 22px; font-weight: 600; line-height: 22px; }
@@ -130,9 +131,9 @@ footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text
 <body data-store="ohouse">
 <div class="backdrop" aria-hidden="true"><i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i></div>
 <main>
-  <a class="by glass" href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener"><img src="profile.jpg" alt=""><span><b>hachizip</b> 꿀팁 1</span></a>
-  <h1>AI로 내 제품 링크 페이지 만들기</h1>
-  <p class="lead">프롬프트를 복사해 AI에 붙여넣으면 끝.</p>
+  <a class="by glass" href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener"><img src="profile.jpg" alt=""><span><b>hachizip</b> 꿀팁 1 🍯</span></a>
+  <h1>AI로 나만의 제품 몰 만들기 🛍️</h1>
+  <p class="lead">프롬프트를 복사해 AI에 붙여넣으면 끝 ✨</p>
 
   <div class="pickbar">
     <div class="seg glass" role="tablist" aria-label="스토어 선택">
@@ -148,21 +149,21 @@ footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text
   <div class="panel glass" data-panel="ohouse">
     <h2>오늘의집 큐레이터</h2>
     <figure><img src="example-ohouse.jpg" alt="오늘의집 테마 예시 화면"></figure>
-    <button class="copy" data-copy="ohouse">프롬프트 복사</button>
+    <button class="copy" data-copy="ohouse">📋 프롬프트 복사</button>
     <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-ohouse" readonly spellcheck="false" aria-label="오늘의집 프롬프트">{{PROMPT_OHOUSE}}</textarea></details>
   </div>
 
   <div class="panel glass" data-panel="coupang">
     <h2>쿠팡 파트너스</h2>
     <figure><img src="example-coupang.jpg" alt="쿠팡 테마 예시 화면"></figure>
-    <button class="copy" data-copy="coupang">프롬프트 복사</button>
+    <button class="copy" data-copy="coupang">📋 프롬프트 복사</button>
     <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-coupang" readonly spellcheck="false" aria-label="쿠팡 프롬프트">{{PROMPT_COUPANG}}</textarea></details>
   </div>
 
   <div class="panel glass" data-panel="naver">
     <h2>네이버 쇼핑 커넥트</h2>
     <figure><img src="example-naver.jpg" alt="네이버 테마 예시 화면"></figure>
-    <button class="copy" data-copy="naver">프롬프트 복사</button>
+    <button class="copy" data-copy="naver">📋 프롬프트 복사</button>
     <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-naver" readonly spellcheck="false" aria-label="네이버 프롬프트">{{PROMPT_NAVER}}</textarea></details>
   </div>
 
@@ -170,37 +171,37 @@ footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text
     <h2>믹스</h2>
     <p>오늘의집 · 쿠팡 · 네이버 링크를 한 페이지에</p>
     <figure><img src="example-mix.jpg" alt="믹스 테마 예시 화면"></figure>
-    <button class="copy" data-copy="mix">프롬프트 복사</button>
+    <button class="copy" data-copy="mix">📋 프롬프트 복사</button>
     <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-mix" readonly spellcheck="false" aria-label="믹스 프롬프트">{{PROMPT_MIX}}</textarea></details>
   </div>
-  <p class="small">예시 화면이에요. 실제 완성본: <a href="https://sujinjung.com/hachizip/" target="_blank" rel="noopener">sujinjung.com/hachizip</a></p>
+  <p class="small">👀 예시 화면이에요. 실제 완성본: <a href="https://sujinjung.com/hachizip/" target="_blank" rel="noopener">sujinjung.com/hachizip</a></p>
 
   <section>
-    <h2>준비물</h2>
+    <h2>🎒 준비물</h2>
     <ul class="chips">
-      <li class="glass">컴퓨터 + 크롬</li>
-      <li class="glass">Claude 유료 구독 · 데스크톱 앱</li>
-      <li class="glass">Claude 크롬 확장</li>
-      <li class="glass">깃허브 계정</li>
-      <li class="glass">인스타그램 공개 계정</li>
+      <li class="glass">💻 컴퓨터 + {{ICON_googlechrome}}크롬</li>
+      <li class="glass">{{ICON_claude}}Claude 유료 구독 · 데스크톱 앱</li>
+      <li class="glass">{{ICON_claude}}Claude {{ICON_googlechrome}}크롬 확장</li>
+      <li class="glass">{{ICON_github}}깃허브 계정</li>
+      <li class="glass">{{ICON_instagram}}인스타그램 공개 계정</li>
     </ul>
-    <p class="small">크롬에 인스타그램 · 깃허브 · 내 스토어를 로그인해 두세요. ChatGPT 등 다른 AI 에이전트도 되지만 Claude가 가장 안정적이에요.</p>
+    <p class="small">🔑 크롬에 인스타그램 · 깃허브 · 내 스토어를 로그인해 두세요. {{ICON_openai}}ChatGPT 등 다른 AI 에이전트도 되지만 {{ICON_claude}}Claude가 가장 안정적이에요.</p>
   </section>
 
   <section>
-    <h2>순서</h2>
+    <h2>🚀 순서</h2>
     <ol class="steps">
-      <li class="glass">프롬프트 복사해 Claude에 붙여넣기</li>
-      <li class="glass">열리는 화면에 내 링크 붙여넣기</li>
-      <li class="glass">미리보기 확인하고 공개</li>
-      <li class="glass">프로필에 주소 넣기</li>
+      <li class="glass">프롬프트 복사해 {{ICON_claude}}Claude에 붙여넣기 📋</li>
+      <li class="glass">열리는 화면에 내 링크 붙여넣기 🔗</li>
+      <li class="glass">미리보기 확인하고 {{ICON_github}}깃허브로 공개 🌐</li>
+      <li class="glass">{{ICON_instagram}}인스타그램 프로필에 주소 넣기 🎉</li>
     </ol>
-    <p class="small">새 게시물이 생기면 같은 대화에서 <span class="say">새 게시물 추가해줘</span></p>
+    <p class="small">🆕 새 게시물이 생기면 같은 대화에서 <span class="say">새 게시물 추가해줘</span></p>
   </section>
 
   <section>
     <details class="fold glass">
-      <summary>막힐 때</summary>
+      <summary>🆘 막힐 때</summary>
       <ul>
         <li><b>AI가 크롬을 못 다뤄요.</b> 크롬 확장이 설치되어 있고 같은 계정으로 로그인되어 있는지 확인하세요.</li>
         <li><b>내 게시물이 목록에 없어요.</b> 링크 입력 화면에서 "광고 표시가 없는 게시물도 보기"를 체크하세요.</li>
@@ -213,7 +214,7 @@ footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text
   </section>
 
   <section>
-    <h2>꼭 읽어 주세요</h2>
+    <h2>📌 꼭 읽어 주세요</h2>
     <p>개인이 무료로 나누는 노하우예요. 결과를 보장하지 않으며, 사용에 따른 책임은 사용하는 분에게 있어요.</p>
     <details class="fold glass" style="margin-top:14px">
       <summary>전체 안내 보기</summary>

@@ -69,6 +69,12 @@ for store, words in VARIANTS.items():
     open(OUT / ("prompt-%s.txt" % store), "w", encoding="utf-8", newline="\n").write(prompt)
     guide = guide.replace("{{PROMPT_%s}}" % store.upper(), escape(prompt))
 
+import re
+COLORS = {"googlechrome": "#4285F4", "github": "#181717", "instagram": "#E4405F", "openai": "#0E1116", "claude": "#D97757"}
+for name, color in COLORS.items():
+    path = re.search(r'<path d="([^"]+)"', (SRC / "icons" / (name + ".svg")).read_text(encoding="utf-8")).group(1)
+    guide = guide.replace("{{ICON_%s}}" % name, '<svg class="ic" viewBox="0 0 24 24" fill="%s" aria-hidden="true"><path d="%s"/></svg>' % (color, path))
+assert "{{ICON_" not in guide
 guide = guide.replace("{{DATE}}", time.strftime("%Y.%m.%d"))
 open(OUT / "index.html", "w", encoding="utf-8", newline="\n").write(guide)
 old = OUT / "prompt.txt"
