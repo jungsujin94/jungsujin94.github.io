@@ -197,10 +197,11 @@
   .stats3>div+div{border-left:2px solid var(--line)}
   .stats3 .n{font-size:68px;color:var(--gray);letter-spacing:-1px;min-width:142px;font-variant-numeric:tabular-nums}
   .stats3 .t{color:var(--gray)}
-  .vs{grid-template-columns:576px 1fr;gap:32px;margin-top:28px}
-  .vs>div{padding:18px 16px;min-height:320px}
-  .vs p{font-size:26.5px;line-height:32px;margin-top:7px}
-  .vs .band p{margin-top:11px}
+  .vs{grid-template-columns:repeat(3,1fr);gap:32px;margin-top:22px}
+  .vs>div{padding:18px 16px;min-height:330px}
+  .vs p{font-size:24px;line-height:29px;margin-top:8px}
+  .vs p.g{margin-top:16px}
+  .vs .band p{margin-top:8px}
 
   /* ---------- 9 loop ---------- */
   .flow5{grid-template-columns:1fr 40px 1fr 40px 1fr 40px 1fr 40px 1fr;align-items:stretch}
@@ -465,21 +466,31 @@
     </div>
     <div class="cols vs">
       <div class="tile" data-a>
-        <div class="h">Shows cost, not experience</div>
-        <p>Containment rate</p><p>Cost per contact</p><p>Handle time</p>
-        <p style="margin-top:14px"><b>Guardrail</b></p>
-        <p>No market moves to the next wave if repeat contact or CSAT is worse than its human baseline.</p>
+        <div class="h">Compare before and after</div>
+        <p data-a>Each market against its own baseline, 8 weeks either side of launch</p>
+        <p data-a>Repeat contact within 7 days</p>
+        <p data-a>CSAT, and the gap between AI and human</p>
+        <p data-a>Resolution the customer confirms</p>
+        <p data-a>Cost per contact and handle time, which show cost, not experience</p>
+      </div>
+      <div class="tile" data-a>
+        <div class="h">Break the data down by</div>
+        <p data-a>Market and language</p>
+        <p data-a>Contact reason</p>
+        <p data-a>Customer type</p>
+        <p data-a>AI only, or handed to a human</p>
+        <p class="g"><b>Guardrail</b> No market moves to the next wave if repeat contact or CSAT is worse than its baseline.</p>
       </div>
       <div class="band c-green" data-a>
-        <div class="h">Shows the customer is better off</div>
-        <p data-a>Resolution the customer confirms</p>
-        <p data-a>Repeat contact within 7 days on the same issue</p>
-        <p data-a>Reaching a human when asked, without repeating details</p>
-        <p data-a>CSAT gap between AI and human, by market and language</p>
+        <div class="h">New metrics to start collecting</div>
+        <p data-a>Handoff rate, and the reason</p>
+        <p data-a>Time to reach a human when asked</p>
+        <p data-a>Details repeated after a handoff</p>
+        <p data-a>Customers who leave mid-chat unresolved</p>
         <p data-a>Wrong-outcome rate from local QA sampling</p>
       </div>
     </div>
-    <p class="fn" data-a="fade">1. Gartner, August 2024. &nbsp;2. Gartner survey of 5,728 customers, July 2024. &nbsp;3. Zendesk CX Trends 2026, APAC respondents. &nbsp;The guardrail is my proposal.</p>
+    <p class="fn" data-a="fade">1. Gartner, August 2024. &nbsp;2. Gartner, July 2024. &nbsp;3. Zendesk CX Trends 2026, APAC respondents. &nbsp;Guardrail and 8-week window are my proposals.</p>
   </div>
   <div class="foot"><div class="brand"><b>Uber</b><span>|</span>Global AI, local trust</div><div class="no">9</div></div>
 </section>
