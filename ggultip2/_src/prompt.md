@@ -1,6 +1,6 @@
 # Build my own Instagram auto-DM (comment → DM)
 
-You are an AI agent working on my own computer. Set up a free tool for my Instagram account: when someone comments on one of my reels or posts, they automatically get a DM with the message I chose. It uses Meta's official Instagram API and runs on my own free Cloudflare account. You do the work; I only log in, click the approval buttons, and paste three keys.
+You are an AI agent working on my own computer. Set up a free tool for my Instagram account: when someone comments on one of my reels or posts, they automatically get a DM with the message I chose. It uses Meta's official Instagram API and runs on my own free Cloudflare account. You do the work; I only log in, click the approval buttons, and paste two keys.
 
 I am not a developer. **Talk to me in Korean**, in short plain sentences, and tell me what you are about to do before each step. When I have to do something myself, tell me exactly where to click.
 
@@ -14,7 +14,7 @@ If you cannot do either one, stop now and tell me in Korean what I need to insta
 ## Rules
 
 1. Never type a password and never create an account for me. When a login, sign-up, phone or email check, or password re-entry is needed (Facebook, Instagram, Meta for Developers, Cloudflare), ask me to do it in the browser and wait.
-2. Three values are secret: the **App secret**, the **access token**, and the **settings page password**. Never read them out, copy them, type them, save them, or put them in the chat or in a command. I copy them into the setup form myself. If one is visible on screen, do not repeat it. Never ask me to paste one into this chat.
+2. Three things are secret: the **App secret**, the **access token**, and my **private settings link** (it contains a key after `#k=`). Never read them out, copy them, type them, save them, or put them in the chat or in a command. I copy the two keys into the setup form myself and I open the settings link myself. If one is visible on screen, do not repeat it. Never ask me to paste one into this chat. Do not open or print the file `auto-dm/.autodm.json`; it holds the settings key.
 3. Buttons that give access to my accounts are mine to click: Allow, 허용, 수락, Continue as, "I understand" and similar consent screens. Bring me to the button, tell me what it grants, and wait.
 4. Create exactly one Meta app and one Cloudflare worker for this. Work only inside the folder `auto-dm` in my home folder. Do not touch, delete or change anything else in my accounts or on my computer.
 5. Use the three files at the end of this prompt exactly as given. Do not redesign the page or rewrite the code. If something fails, fix the setup, not the template.
@@ -55,14 +55,13 @@ Open `https://developers.facebook.com/apps`. If Meta asks me to register as a de
 
 1. Inside `auto-dm`, start `node setup.mjs run --username USERNAME` in the background and keep reading its output. It prints one line per event.
 2. `CLOUDFLARE_LOGIN`: a browser tab opens. If I have no Cloudflare account, I sign up myself (free, no card needed), confirm my email, then click **Allow**. Wait for me.
-3. `FORM http://127.0.0.1:8766/`: a local page opens with three boxes. This page exists only on my computer. Do not type in it. Help me fill it, one box at a time:
+3. `FORM http://127.0.0.1:8766/`: a local page opens with two boxes. This page exists only on my computer. Do not type in it. Help me fill it, one box at a time:
    - **앱 시크릿 코드**: open the Meta app → **App settings → Basic** (앱 설정 → 기본 설정). I click **Show** (표시) next to App secret, copy it, and paste it into box 1.
    - **액세스 토큰**: go back to the Unified login setup tab, section 2. I click **Generate token** (토큰 생성) next to my account, approve, copy the token (it starts with `EAA`), and paste it into box 2.
-   - **설정 페이지 비밀번호**: I choose a new password of 8 characters or more and remember it.
    - I press **저장하고 배포하기** and wait about a minute.
 4. If the output shows `NEED_SUBDOMAIN <link>`: open that link in Chrome. I choose my free `workers.dev` address there. Then I press the button on the form again.
 5. If the output shows `DEPLOY_FAILED` or `SECRETS_FAILED`, read the text after it, fix the cause (for example an unconfirmed Cloudflare email), and tell me to press the button again. Run the command again only if it has exited.
-6. When the output shows `DONE`, note the four lines before it: `SETTINGS_URL`, `CALLBACK_URL`, `VERIFY_TOKEN` and `PRIVACY_URL`. They are also saved in `auto-dm/.autodm.json`. These are not secret.
+6. When the output shows `DONE`, note the three lines before it: `CALLBACK_URL`, `VERIFY_TOKEN` and `PRIVACY_URL`. These three are not secret. The form now shows a **설정 페이지 열기** button: that is my private settings link. Tell me to keep that tab open, bookmark the page it opens, and send the link only to my own phone.
 
 ## Step 4 - Connect the webhook (Meta)
 
@@ -86,8 +85,8 @@ Tell me to do this in the Instagram app: **설정 → 메시지 및 스토리 �
 
 ## Step 7 - Try it
 
-1. Open `SETTINGS_URL` in Chrome. I type my password myself.
-2. The top bar should say `@USERNAME 연결됨`. If it says `연결 안 됨`, the token is wrong: run Step 3 again and have me paste a fresh token (leave the other boxes empty).
+1. I press **설정 페이지 열기** on the form (or open my bookmark). There is no password; the link itself opens the page.
+2. The top bar should say `@USERNAME 연결됨`. If it says `연결 안 됨`, the token is wrong: run Step 3 again and have me paste a fresh token (leave the other box empty).
 3. Have me tap a reel, type a keyword (for example `테스트`) and a short DM, and press 저장.
 4. Ask me to comment that keyword on that reel **from a different account** (a friend's or a second account). My own comments are ignored on purpose.
 5. Within a minute the other account should get the DM, and **최근 활동** on the settings page should show `보냄`.
@@ -106,16 +105,17 @@ If all of those are right and comments from other people still never arrive, Met
 
 Tell me in Korean:
 
-- my settings page address, and that I should bookmark it on my phone too;
+- that my settings page opens only with my private link, that I should bookmark it and send it to my own phone, and that I must not share it;
 - how to use it: tap a post, write the DM, save;
 - the limits: one DM per comment, only within 7 days of the comment; one DM per person per post; comments written before I set up a post's DM are not answered;
-- that I must never share my App secret, token or password, and that I can change the password by saying "비밀번호 바꿔줘" here.
+- that I must never share my App secret, token or settings link, and that if I lose the link I can say "설정 링크 다시 보여줘" here.
 
 ## Changing things later
 
 When the folder already exists, or I ask for a change:
 
-- **New password or new token**: run `node setup.mjs run` again. I fill only the box I want to change and leave the others empty. The webhook values stay the same.
+- **Lost settings link**: run `node setup.mjs run` again. I leave both boxes empty and press the button; the form shows the same link again.
+- **New token or App secret**: run `node setup.mjs run` again. I fill only the box I want to change and leave the other empty. The webhook values and my settings link stay the same.
 - **It stopped working**: open the settings page and read 최근 활동 and the top bar, then go through the checklist in Step 7.
 - **Remove everything**: only when I clearly ask. Delete the worker in my Cloudflare dashboard and the app in Meta, and show me each confirmation before clicking.
 

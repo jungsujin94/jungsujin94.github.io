@@ -143,7 +143,7 @@ footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text
     <button class="copy" data-copy="autodm">📋 프롬프트 복사</button>
     <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-autodm" readonly spellcheck="false" aria-label="자동 DM 프롬프트"># Build my own Instagram auto-DM (comment → DM)
 
-You are an AI agent working on my own computer. Set up a free tool for my Instagram account: when someone comments on one of my reels or posts, they automatically get a DM with the message I chose. It uses Meta&#x27;s official Instagram API and runs on my own free Cloudflare account. You do the work; I only log in, click the approval buttons, and paste three keys.
+You are an AI agent working on my own computer. Set up a free tool for my Instagram account: when someone comments on one of my reels or posts, they automatically get a DM with the message I chose. It uses Meta&#x27;s official Instagram API and runs on my own free Cloudflare account. You do the work; I only log in, click the approval buttons, and paste two keys.
 
 I am not a developer. **Talk to me in Korean**, in short plain sentences, and tell me what you are about to do before each step. When I have to do something myself, tell me exactly where to click.
 
@@ -157,7 +157,7 @@ If you cannot do either one, stop now and tell me in Korean what I need to insta
 ## Rules
 
 1. Never type a password and never create an account for me. When a login, sign-up, phone or email check, or password re-entry is needed (Facebook, Instagram, Meta for Developers, Cloudflare), ask me to do it in the browser and wait.
-2. Three values are secret: the **App secret**, the **access token**, and the **settings page password**. Never read them out, copy them, type them, save them, or put them in the chat or in a command. I copy them into the setup form myself. If one is visible on screen, do not repeat it. Never ask me to paste one into this chat.
+2. Three things are secret: the **App secret**, the **access token**, and my **private settings link** (it contains a key after `#k=`). Never read them out, copy them, type them, save them, or put them in the chat or in a command. I copy the two keys into the setup form myself and I open the settings link myself. If one is visible on screen, do not repeat it. Never ask me to paste one into this chat. Do not open or print the file `auto-dm/.autodm.json`; it holds the settings key.
 3. Buttons that give access to my accounts are mine to click: Allow, 허용, 수락, Continue as, &quot;I understand&quot; and similar consent screens. Bring me to the button, tell me what it grants, and wait.
 4. Create exactly one Meta app and one Cloudflare worker for this. Work only inside the folder `auto-dm` in my home folder. Do not touch, delete or change anything else in my accounts or on my computer.
 5. Use the three files at the end of this prompt exactly as given. Do not redesign the page or rewrite the code. If something fails, fix the setup, not the template.
@@ -180,10 +180,10 @@ If the folder `auto-dm` already exists in my home folder and contains `.autodm.j
 1. Check for Node.js 18 or newer (`node --version`). If it is missing, install it (Windows: `winget install OpenJS.NodeJS.LTS`; Mac: `brew install node` or the installer from nodejs.org) and tell me when I need to approve something. Open a new shell afterwards so `node` is found.
 2. Create the folder `auto-dm` in my home folder, with a subfolder `src`.
 3. Save the three files from the end of this prompt, in UTF-8, character for character: `setup.mjs`, `src/index.js`, `src/page.html`.
-4. Run `node setup.mjs check` inside `auto-dm`. The last line must be `FINGERPRINT 3e13dcab8a94`. If it differs, a file was not copied exactly. The lines above it show a short code per file; the correct ones are:
-   - `setup.mjs 7065b180`
+4. Run `node setup.mjs check` inside `auto-dm`. The last line must be `FINGERPRINT a3116e7fd345`. If it differs, a file was not copied exactly. The lines above it show a short code per file; the correct ones are:
+   - `setup.mjs 20bc70cf`
    - `src/index.js e2213c4c`
-   - `src/page.html d7dfd5dd`
+   - `src/page.html 41f4701d`
    Rewrite the file whose code differs and check again. If a file still differs after two tries, download that file instead from `https://sujinjung.com/ggultip2/files/NAME` (for example `curl -o src/index.js https://sujinjung.com/ggultip2/files/src/index.js`) and check again.
 
 ## Step 2 - Meta app (in Chrome)
@@ -200,14 +200,13 @@ Open `https://developers.facebook.com/apps`. If Meta asks me to register as a de
 
 1. Inside `auto-dm`, start `node setup.mjs run --username USERNAME` in the background and keep reading its output. It prints one line per event.
 2. `CLOUDFLARE_LOGIN`: a browser tab opens. If I have no Cloudflare account, I sign up myself (free, no card needed), confirm my email, then click **Allow**. Wait for me.
-3. `FORM http://127.0.0.1:8766/`: a local page opens with three boxes. This page exists only on my computer. Do not type in it. Help me fill it, one box at a time:
+3. `FORM http://127.0.0.1:8766/`: a local page opens with two boxes. This page exists only on my computer. Do not type in it. Help me fill it, one box at a time:
    - **앱 시크릿 코드**: open the Meta app → **App settings → Basic** (앱 설정 → 기본 설정). I click **Show** (표시) next to App secret, copy it, and paste it into box 1.
    - **액세스 토큰**: go back to the Unified login setup tab, section 2. I click **Generate token** (토큰 생성) next to my account, approve, copy the token (it starts with `EAA`), and paste it into box 2.
-   - **설정 페이지 비밀번호**: I choose a new password of 8 characters or more and remember it.
    - I press **저장하고 배포하기** and wait about a minute.
 4. If the output shows `NEED_SUBDOMAIN &lt;link&gt;`: open that link in Chrome. I choose my free `workers.dev` address there. Then I press the button on the form again.
 5. If the output shows `DEPLOY_FAILED` or `SECRETS_FAILED`, read the text after it, fix the cause (for example an unconfirmed Cloudflare email), and tell me to press the button again. Run the command again only if it has exited.
-6. When the output shows `DONE`, note the four lines before it: `SETTINGS_URL`, `CALLBACK_URL`, `VERIFY_TOKEN` and `PRIVACY_URL`. They are also saved in `auto-dm/.autodm.json`. These are not secret.
+6. When the output shows `DONE`, note the three lines before it: `CALLBACK_URL`, `VERIFY_TOKEN` and `PRIVACY_URL`. These three are not secret. The form now shows a **설정 페이지 열기** button: that is my private settings link. Tell me to keep that tab open, bookmark the page it opens, and send the link only to my own phone.
 
 ## Step 4 - Connect the webhook (Meta)
 
@@ -231,8 +230,8 @@ Tell me to do this in the Instagram app: **설정 → 메시지 및 스토리 �
 
 ## Step 7 - Try it
 
-1. Open `SETTINGS_URL` in Chrome. I type my password myself.
-2. The top bar should say `@USERNAME 연결됨`. If it says `연결 안 됨`, the token is wrong: run Step 3 again and have me paste a fresh token (leave the other boxes empty).
+1. I press **설정 페이지 열기** on the form (or open my bookmark). There is no password; the link itself opens the page.
+2. The top bar should say `@USERNAME 연결됨`. If it says `연결 안 됨`, the token is wrong: run Step 3 again and have me paste a fresh token (leave the other box empty).
 3. Have me tap a reel, type a keyword (for example `테스트`) and a short DM, and press 저장.
 4. Ask me to comment that keyword on that reel **from a different account** (a friend&#x27;s or a second account). My own comments are ignored on purpose.
 5. Within a minute the other account should get the DM, and **최근 활동** on the settings page should show `보냄`.
@@ -251,16 +250,17 @@ If all of those are right and comments from other people still never arrive, Met
 
 Tell me in Korean:
 
-- my settings page address, and that I should bookmark it on my phone too;
+- that my settings page opens only with my private link, that I should bookmark it and send it to my own phone, and that I must not share it;
 - how to use it: tap a post, write the DM, save;
 - the limits: one DM per comment, only within 7 days of the comment; one DM per person per post; comments written before I set up a post&#x27;s DM are not answered;
-- that I must never share my App secret, token or password, and that I can change the password by saying &quot;비밀번호 바꿔줘&quot; here.
+- that I must never share my App secret, token or settings link, and that if I lose the link I can say &quot;설정 링크 다시 보여줘&quot; here.
 
 ## Changing things later
 
 When the folder already exists, or I ask for a change:
 
-- **New password or new token**: run `node setup.mjs run` again. I fill only the box I want to change and leave the others empty. The webhook values stay the same.
+- **Lost settings link**: run `node setup.mjs run` again. I leave both boxes empty and press the button; the form shows the same link again.
+- **New token or App secret**: run `node setup.mjs run` again. I fill only the box I want to change and leave the other empty. The webhook values and my settings link stay the same.
 - **It stopped working**: open the settings page and read 최근 활동 and the top bar, then go through the checklist in Step 7.
 - **Remove everything**: only when I clearly ask. Delete the worker in my Cloudflare dashboard and the app in Meta, and show me each confirmation before clicking.
 
@@ -272,7 +272,7 @@ When the folder already exists, or I ask for a change:
 #!/usr/bin/env node
 // Instagram auto-DM: setup helper (hachizip template).
 //   node setup.mjs check                  prints FINGERPRINT of the three template files
-//   node setup.mjs run --username NAME    Cloudflare login, storage, a local form for the keys, deploy
+//   node setup.mjs run --username NAME    Cloudflare login, storage, a local form for the two keys, deploy
 // Safe to run again: storage, the verify token and earlier keys are kept.
 
 import { spawnSync, spawn } from &quot;node:child_process&quot;;
@@ -367,27 +367,27 @@ button:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:8px;align-items:center;margin-top:6px}
 .row code{flex:1;min-width:0;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:20px;background:#fff;border:1px solid #E7D9CB;border-radius:12px;padding:9px 12px}
 .row button{padding:8px 14px;font-size:13px;flex:none}
+.row a{flex:1}.row a button{width:100%;padding:12px}
 [hidden]{display:none}
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;
 &lt;form id=&quot;f&quot;&gt;
   &lt;h1&gt;자동 DM 설정 💌&lt;/h1&gt;
-  &lt;p&gt;세 가지만 붙여넣으면 돼요. 입력한 값은 내 Cloudflare 계정에만 저장돼요.&lt;/p&gt;
+  &lt;p&gt;두 가지만 붙여넣으면 돼요. 입력한 값은 내 Cloudflare 계정에만 저장돼요.&lt;/p&gt;
   &lt;label for=&quot;s&quot;&gt;1. 앱 시크릿 코드&lt;/label&gt;
   &lt;div class=&quot;hint&quot;&gt;Meta 앱 → 앱 설정 → 기본 설정 → 앱 시크릿 코드 → 표시&lt;/div&gt;
   &lt;input id=&quot;s&quot; type=&quot;password&quot; autocomplete=&quot;off&quot; placeholder=&quot;__KEEP__&quot;&gt;
   &lt;label for=&quot;t&quot;&gt;2. 액세스 토큰&lt;/label&gt;
   &lt;div class=&quot;hint&quot;&gt;Meta 앱 → Instagram API 설정(통합 로그인) → 2번 액세스 토큰 생성 → 토큰 생성. EAA로 시작해요.&lt;/div&gt;
   &lt;input id=&quot;t&quot; type=&quot;password&quot; autocomplete=&quot;off&quot; placeholder=&quot;__KEEP__&quot;&gt;
-  &lt;label for=&quot;p&quot;&gt;3. 설정 페이지 비밀번호&lt;/label&gt;
-  &lt;div class=&quot;hint&quot;&gt;내가 새로 정하는 비밀번호예요. 8자 이상.&lt;/div&gt;
-  &lt;input id=&quot;p&quot; type=&quot;password&quot; autocomplete=&quot;new-password&quot; placeholder=&quot;__KEEP__&quot;&gt;
   &lt;button id=&quot;go&quot; type=&quot;submit&quot;&gt;저장하고 배포하기&lt;/button&gt;
   &lt;div class=&quot;err&quot; id=&quot;e&quot;&gt;&lt;/div&gt;
 &lt;/form&gt;
 &lt;div id=&quot;done&quot; hidden&gt;
   &lt;h1&gt;완료됐어요 ✅&lt;/h1&gt;
-  &lt;p&gt;Claude 대화로 돌아가서 &quot;다 했어&quot;라고 말해 주세요.&lt;/p&gt;
-  &lt;label&gt;내 설정 페이지&lt;/label&gt;&lt;div class=&quot;row&quot;&gt;&lt;code id=&quot;u&quot;&gt;&lt;/code&gt;&lt;button type=&quot;button&quot; data-c=&quot;u&quot;&gt;복사&lt;/button&gt;&lt;/div&gt;
+  &lt;p&gt;아래 버튼으로 내 설정 페이지를 열고, Claude 대화로 돌아가서 &quot;다 했어&quot;라고 말해 주세요.&lt;/p&gt;
+  &lt;label&gt;내 설정 페이지 (나만 아는 링크)&lt;/label&gt;
+  &lt;div class=&quot;hint&quot;&gt;이 링크를 아는 사람은 내 자동 DM을 바꿀 수 있어요. 공유하지 말고, 즐겨찾기에 넣거나 내 휴대폰으로만 보내 두세요.&lt;/div&gt;
+  &lt;div class=&quot;row&quot;&gt;&lt;a id=&quot;open&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;button type=&quot;button&quot;&gt;설정 페이지 열기&lt;/button&gt;&lt;/a&gt;&lt;button type=&quot;button&quot; id=&quot;copyLink&quot;&gt;링크 복사&lt;/button&gt;&lt;/div&gt;
   &lt;label&gt;콜백 URL&lt;/label&gt;&lt;div class=&quot;row&quot;&gt;&lt;code id=&quot;c&quot;&gt;&lt;/code&gt;&lt;button type=&quot;button&quot; data-c=&quot;c&quot;&gt;복사&lt;/button&gt;&lt;/div&gt;
   &lt;label&gt;인증 토큰&lt;/label&gt;&lt;div class=&quot;row&quot;&gt;&lt;code id=&quot;v&quot;&gt;&lt;/code&gt;&lt;button type=&quot;button&quot; data-c=&quot;v&quot;&gt;복사&lt;/button&gt;&lt;/div&gt;
 &lt;/div&gt;
@@ -400,11 +400,12 @@ $(&quot;f&quot;).addEventListener(&quot;submit&quot;, function (ev) {
   $(&quot;go&quot;).disabled = true;
   $(&quot;go&quot;).textContent = &quot;배포하는 중… (1분쯤 걸려요)&quot;;
   fetch(&quot;/submit&quot;, { method: &quot;POST&quot;, headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
-    body: JSON.stringify({ appSecret: $(&quot;s&quot;).value.trim(), token: $(&quot;t&quot;).value.trim(), password: $(&quot;p&quot;).value }) })
+    body: JSON.stringify({ appSecret: $(&quot;s&quot;).value.trim(), token: $(&quot;t&quot;).value.trim() }) })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (d.error) throw new Error(d.error);
-      $(&quot;u&quot;).textContent = d.settingsUrl; $(&quot;c&quot;).textContent = d.callbackUrl; $(&quot;v&quot;).textContent = d.verifyToken;
+      $(&quot;open&quot;).href = d.settingsLink; $(&quot;c&quot;).textContent = d.callbackUrl; $(&quot;v&quot;).textContent = d.verifyToken;
+      $(&quot;copyLink&quot;).onclick = function () { navigator.clipboard.writeText(d.settingsLink); $(&quot;copyLink&quot;).textContent = &quot;복사됨&quot;; };
       $(&quot;f&quot;).hidden = true; $(&quot;done&quot;).hidden = false;
     })
     .catch(function (err) {
@@ -427,9 +428,6 @@ function validate(v, again) {
   if (!again || v.token) {
     if (!v.token.startsWith(&quot;EAA&quot;)) return &quot;액세스 토큰은 EAA로 시작해야 해요. 통합 로그인 설정 2번의 &#x27;토큰 생성&#x27;에서 복사해 주세요.&quot;;
     if (/\s/.test(v.token)) return &quot;액세스 토큰에 공백이 들어 있어요.&quot;;
-  }
-  if (!again || v.password) {
-    if (v.password.length &lt; 8) return &quot;비밀번호는 8자 이상으로 정해 주세요.&quot;;
   }
   return &quot;&quot;;
 }
@@ -482,8 +480,10 @@ async function main() {
     if (!kvId) fail(&quot;Could not create storage:\n&quot; + r.out.slice(-1500));
   }
   const verifyToken = state.verifyToken || randomBytes(12).toString(&quot;hex&quot;);
+  // The settings page opens with a private link that carries this key, so there is no password to remember.
+  const adminKey = state.adminKey || randomBytes(16).toString(&quot;hex&quot;);
   writeFileSync(at(&quot;wrangler.toml&quot;), tomlFor(name, username, kvId));
-  const save = (extra) =&gt; writeFileSync(statePath, JSON.stringify({ username, kvId, verifyToken, ...extra }, null, 2) + &quot;\n&quot;);
+  const save = (extra) =&gt; writeFileSync(statePath, JSON.stringify({ username, kvId, verifyToken, adminKey, ...extra }, null, 2) + &quot;\n&quot;);
   save({ url: state.url, deployed: !!state.deployed });
 
   // 4. Keys: typed by the account owner into a page that only this computer can open
@@ -507,7 +507,7 @@ async function main() {
         if (busy) return reply({ error: &quot;이미 배포하는 중이에요. 잠시만 기다려 주세요.&quot; });
         let v;
         try { v = JSON.parse(raw); } catch { return reply({ error: &quot;다시 시도해 주세요.&quot; }); }
-        v = { appSecret: String(v.appSecret || &quot;&quot;), token: String(v.token || &quot;&quot;), password: String(v.password || &quot;&quot;) };
+        v = { appSecret: String(v.appSecret || &quot;&quot;), token: String(v.token || &quot;&quot;) };
         const problem = validate(v, again);
         if (problem) return reply({ error: problem });
         busy = true;
@@ -522,10 +522,9 @@ async function main() {
           return reply({ error: &quot;배포에 실패했어요. Claude 대화로 돌아가서 알려 주세요.&quot; });
         }
         const url = (d.out.match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i) || [])[0] || state.url;
-        const secrets = { VERIFY_TOKEN: verifyToken };
+        const secrets = { VERIFY_TOKEN: verifyToken, ADMIN_PASSWORD: adminKey };
         if (v.appSecret) secrets.IG_APP_SECRET = v.appSecret;
         if (v.token) secrets.IG_TOKEN = v.token;
-        if (v.password) secrets.ADMIN_PASSWORD = v.password;
         const s = wrangler([&quot;secret&quot;, &quot;bulk&quot;], { input: JSON.stringify(secrets) });
         if (!s.ok || !url) {
           busy = false;
@@ -533,8 +532,7 @@ async function main() {
           return reply({ error: &quot;키를 저장하지 못했어요. Claude 대화로 돌아가서 알려 주세요.&quot; });
         }
         save({ url, deployed: true });
-        reply({ settingsUrl: url + &quot;/&quot;, callbackUrl: url + &quot;/webhook&quot;, verifyToken });
-        say(&quot;SETTINGS_URL &quot; + url + &quot;/&quot;);
+        reply({ settingsLink: url + &quot;/#k=&quot; + adminKey, callbackUrl: url + &quot;/webhook&quot;, verifyToken });
         say(&quot;CALLBACK_URL &quot; + url + &quot;/webhook&quot;);
         say(&quot;VERIFY_TOKEN &quot; + verifyToken);
         say(&quot;PRIVACY_URL &quot; + url + &quot;/privacy&quot;);
@@ -1144,10 +1142,10 @@ section h3 { font-family: var(--display); font-size: 24px; line-height: 30px; fo
   &lt;form class=&quot;login-card glass&quot; id=&quot;loginForm&quot;&gt;
     &lt;div class=&quot;mark&quot; aria-hidden=&quot;true&quot;&gt;💌&lt;/div&gt;
     &lt;h1&gt;자동 DM&lt;/h1&gt;
-    &lt;p&gt;@__IG_USERNAME__ 설정&lt;/p&gt;
-    &lt;input type=&quot;password&quot; id=&quot;pw&quot; placeholder=&quot;비밀번호&quot; autocomplete=&quot;current-password&quot; required&gt;
+    &lt;p&gt;@__IG_USERNAME__ 설정&lt;br&gt;내 설정 링크로 열어 주세요.&lt;/p&gt;
+    &lt;input type=&quot;password&quot; id=&quot;pw&quot; placeholder=&quot;설정 키&quot; autocomplete=&quot;off&quot; required&gt;
     &lt;div class=&quot;error&quot; id=&quot;loginErr&quot;&gt;&lt;/div&gt;
-    &lt;button class=&quot;btn full&quot; type=&quot;submit&quot;&gt;로그인&lt;/button&gt;
+    &lt;button class=&quot;btn full&quot; type=&quot;submit&quot;&gt;열기&lt;/button&gt;
   &lt;/form&gt;
 &lt;/div&gt;
 
@@ -1156,7 +1154,7 @@ section h3 { font-family: var(--display); font-size: 24px; line-height: 30px; fo
     &lt;div class=&quot;bar glass&quot;&gt;
       &lt;h1&gt;&lt;span&gt;__IG_USERNAME__&lt;/span&gt; 자동 DM&lt;/h1&gt;
       &lt;div class=&quot;status&quot; title=&quot;&quot;&gt;&lt;span class=&quot;dot&quot; id=&quot;dot&quot;&gt;&lt;/span&gt;&lt;span id=&quot;statusText&quot;&gt;확인 중…&lt;/span&gt;&lt;/div&gt;
-      &lt;button class=&quot;btn ghost small&quot; id=&quot;logout&quot;&gt;로그아웃&lt;/button&gt;
+      &lt;button class=&quot;btn ghost small&quot; id=&quot;logout&quot;&gt;잠그기&lt;/button&gt;
     &lt;/div&gt;
   &lt;/header&gt;
 
@@ -1242,8 +1240,11 @@ section h3 { font-family: var(--display); font-size: 24px; line-height: 30px; fo
 const API = location.origin;
 
 const $ = (id) =&gt; document.getElementById(id);
-const KO = { &quot;Wrong password&quot;: &quot;비밀번호가 달라요&quot;, &quot;Too many attempts. Try again in 15 minutes.&quot;: &quot;시도가 너무 많아요. 15분 뒤에 다시 해 주세요.&quot; };
+const KO = { &quot;Wrong password&quot;: &quot;설정 키가 달라요. 내 설정 링크로 다시 열어 주세요.&quot;, &quot;Too many attempts. Try again in 15 minutes.&quot;: &quot;시도가 너무 많아요. 15분 뒤에 다시 해 주세요.&quot; };
 let token = localStorage.getItem(&quot;dm_token&quot;);
+// The private settings link carries the key after &quot;#k=&quot;. Keep it on this device and take it out of the address bar.
+const linkKey = new URLSearchParams(location.hash.slice(1)).get(&quot;k&quot;);
+if (linkKey) { localStorage.setItem(&quot;dm_key&quot;, linkKey); token = null; history.replaceState(null, &quot;&quot;, location.pathname); }
 let rules = [];
 let media = [];
 let nextCursor = null;
@@ -1264,30 +1265,37 @@ async function call(path, opts = {}) {
     ...opts,
     headers: { &quot;Content-Type&quot;: &quot;application/json&quot;, ...(token ? { Authorization: &quot;Bearer &quot; + token } : {}) },
   });
-  if (res.status === 401 &amp;&amp; path !== &quot;/login&quot;) { logout(); throw new Error(&quot;다시 로그인해 주세요&quot;); }
+  if (res.status === 401 &amp;&amp; path !== &quot;/login&quot;) {
+    if (!opts.retried &amp;&amp; (await signIn(localStorage.getItem(&quot;dm_key&quot;)))) return call(path, { ...opts, retried: true });
+    logout(); throw new Error(&quot;내 설정 링크로 다시 열어 주세요&quot;);
+  }
   const data = await res.json().catch(() =&gt; ({}));
   if (!res.ok) throw new Error(KO[data.error] || data.error || &quot;요청에 실패했어요&quot;);
   return data;
 }
 
 /* ---- Login ---- */
+async function signIn(key) {
+  if (!key) return false;
+  const res = await fetch(API + &quot;/api/login&quot;, { method: &quot;POST&quot;, headers: { &quot;Content-Type&quot;: &quot;application/json&quot; }, body: JSON.stringify({ password: key }) });
+  const data = await res.json().catch(() =&gt; ({}));
+  if (!res.ok) { signIn.error = KO[data.error] || data.error || &quot;열 수 없어요&quot;; return false; }
+  token = data.token;
+  localStorage.setItem(&quot;dm_token&quot;, token);
+  localStorage.setItem(&quot;dm_key&quot;, key);
+  return true;
+}
 $(&quot;loginForm&quot;).addEventListener(&quot;submit&quot;, async (e) =&gt; {
   e.preventDefault();
   $(&quot;loginErr&quot;).textContent = &quot;&quot;;
-  try {
-    const r = await call(&quot;/login&quot;, { method: &quot;POST&quot;, body: JSON.stringify({ password: $(&quot;pw&quot;).value }) });
-    token = r.token;
-    localStorage.setItem(&quot;dm_token&quot;, token);
-    $(&quot;pw&quot;).value = &quot;&quot;;
-    start();
-  } catch (err) {
-    $(&quot;loginErr&quot;).textContent = err.message;
-  }
+  if (await signIn($(&quot;pw&quot;).value.trim())) { $(&quot;pw&quot;).value = &quot;&quot;; start(); }
+  else $(&quot;loginErr&quot;).textContent = signIn.error;
 });
 
 function logout() {
   token = null;
   localStorage.removeItem(&quot;dm_token&quot;);
+  localStorage.removeItem(&quot;dm_key&quot;);
   $(&quot;app&quot;).hidden = true;
   $(&quot;login&quot;).hidden = false;
 }
@@ -1473,6 +1481,7 @@ function toast(msg) {
 }
 
 if (token) start();
+else signIn(localStorage.getItem(&quot;dm_key&quot;)).then((ok) =&gt; { if (ok) start(); else if (signIn.error) $(&quot;loginErr&quot;).textContent = signIn.error; });
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
@@ -1499,10 +1508,10 @@ if (token) start();
     <ol class="steps">
       <li class="glass">프롬프트 복사해 <svg class="ic" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude에 붙여넣기 📋</li>
       <li class="glass"><svg class="ic" viewBox="0 0 24 24" fill="#0467DF" aria-hidden="true"><path d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"/></svg>Meta · <svg class="ic" viewBox="0 0 24 24" fill="#F38020" aria-hidden="true"><path d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></svg>Cloudflare 로그인하고 허용 누르기 ✅</li>
-      <li class="glass">열리는 화면에 키 3개 붙여넣기 🔑</li>
+      <li class="glass">열리는 화면에 키 2개 붙여넣기 🔑</li>
       <li class="glass">게시물 고르고 DM 내용 쓰기 💌</li>
     </ol>
-    <p class="small">⏱️ 20~30분쯤 걸려요. 나중에 바꿀 땐 같은 대화에서 <span class="say">비밀번호 바꿔줘</span></p>
+    <p class="small">⏱️ 20~30분쯤 걸려요. 설정 링크를 잃어버리면 같은 대화에서 <span class="say">설정 링크 다시 보여줘</span></p>
   </section>
 
   <section>
@@ -1511,7 +1520,7 @@ if (token) start();
       <li class="glass"><b>🎯</b>게시물마다 키워드와 DM 내용을 따로 정해요. 키워드를 비우면 모든 댓글에 보내요.</li>
       <li class="glass"><b>1️⃣</b>한 분께는 게시물당 DM 한 번만 보내요. 내 댓글에는 보내지 않아요.</li>
       <li class="glass"><b>💬</b>"DM으로 보내드렸어요" 같은 공개 답글도 자동으로 달 수 있어요.</li>
-      <li class="glass"><b>📱</b>설정 페이지는 비밀번호로 잠겨 있고, 휴대폰에서도 열려요.</li>
+      <li class="glass"><b>📱</b>설정 페이지는 나만 아는 링크로 열려요. 비밀번호가 없고, 휴대폰에서도 열려요.</li>
     </ul>
   </section>
 
@@ -1525,7 +1534,7 @@ if (token) start();
         <li><b>댓글을 달았는데 DM이 안 와요.</b> 내 계정으로 단 댓글은 무시돼요. 다른 계정으로 시험하세요. 그래도 안 되면 Meta 앱이 "라이브" 상태인지, 인스타그램 앱의 "메시지 액세스 허용"이 켜져 있는지 확인하세요.</li>
         <li><b>예전 댓글에는 DM이 안 가요.</b> 자동 DM을 켜기 전에 달린 댓글에는 보내지 않아요. 이미 직접 답한 분께 또 보내지 않기 위해서예요.</li>
         <li><b>중간에 멈췄어요.</b> "이어서 해줘"라고 말하세요. 사용량 한도에 걸렸다면 풀린 뒤에 이어서 하세요.</li>
-        <li><b>로그인, 비밀번호, 키 3개</b>는 항상 내가 직접 입력해요. AI에게 알려 주거나 채팅창에 붙여넣지 마세요.</li>
+        <li><b>로그인, 비밀번호, 키 2개</b>는 항상 내가 직접 입력해요. AI에게 알려 주거나 채팅창에 붙여넣지 마세요.</li>
       </ul>
     </details>
   </section>
@@ -1542,7 +1551,7 @@ if (token) start();
         <li><b>인스타그램의 제한을 따라요.</b> 댓글 하나에 DM은 한 번, 댓글이 달린 뒤 7일 안에만 보낼 수 있어요. 받는 분이 팔로워가 아니면 DM이 메시지 요청함으로 들어가요.</li>
         <li><b>무료 범위에는 한도가 있어요.</b> Cloudflare 무료 요금제 기준으로 하루에 처리할 수 있는 댓글은 대략 300개 안팎이에요. 그보다 많으면 그날은 일부 댓글에 DM이 가지 않을 수 있어요.</li>
         <li><b>인스타그램 규정을 지키는 것은 본인의 책임이에요.</b> 받는 분이 원하지 않는 광고성 DM, 팔로우를 해야만 링크를 주는 조건, 참여 수를 늘리려는 댓글 유도는 인스타그램 스팸 규정에 어긋날 수 있어요. 광고나 수수료 링크를 보낸다면 표시 의무도 직접 확인하세요.</li>
-        <li><b>키 3개는 절대 공유하지 마세요.</b> 앱 시크릿 코드, 액세스 토큰, 설정 페이지 비밀번호를 아는 사람은 내 계정으로 DM을 보낼 수 있어요. AI 채팅창, 캡처 화면, 릴스에 노출되지 않게 하세요. 노출됐다면 Meta에서 다시 발급하세요.</li>
+        <li><b>키 2개와 설정 링크는 절대 공유하지 마세요.</b> 앱 시크릿 코드, 액세스 토큰, 내 설정 링크를 아는 사람은 내 계정으로 DM을 보낼 수 있어요. AI 채팅창, 캡처 화면, 릴스에 노출되지 않게 하세요. 노출됐다면 Meta에서 다시 발급하세요.</li>
         <li><b>AI에게 주는 권한을 직접 읽고 결정하세요.</b> AI가 내 컴퓨터와 크롬을 다루게 돼요. 프롬프트를 먼저 읽어 보고, 권한 요청은 내용을 확인한 뒤 허용하세요.</li>
         <li><b>댓글 단 분의 정보를 다루게 돼요.</b> 댓글 내용과 사용자 이름이 내 Cloudflare 계정에 최근 100건까지 기록돼요. 설정 과정에서 만들어지는 개인정보 처리방침 페이지에 이 내용이 적혀 있어요.</li>
         <li><b>비용은 본인 부담이에요.</b> AI 구독료와 사용량은 각자 부담해요. 무료 범위를 넘겨 유료 요금제를 쓰게 되면 그 비용도 본인 부담이에요.</li>

@@ -206,10 +206,10 @@ section h3 { font-family: var(--display); font-size: 24px; line-height: 30px; fo
   <form class="login-card glass" id="loginForm">
     <div class="mark" aria-hidden="true">💌</div>
     <h1>자동 DM</h1>
-    <p>@__IG_USERNAME__ 설정</p>
-    <input type="password" id="pw" placeholder="비밀번호" autocomplete="current-password" required>
+    <p>@__IG_USERNAME__ 설정<br>내 설정 링크로 열어 주세요.</p>
+    <input type="password" id="pw" placeholder="설정 키" autocomplete="off" required>
     <div class="error" id="loginErr"></div>
-    <button class="btn full" type="submit">로그인</button>
+    <button class="btn full" type="submit">열기</button>
   </form>
 </div>
 
@@ -218,7 +218,7 @@ section h3 { font-family: var(--display); font-size: 24px; line-height: 30px; fo
     <div class="bar glass">
       <h1><span>__IG_USERNAME__</span> 자동 DM</h1>
       <div class="status" title=""><span class="dot" id="dot"></span><span id="statusText">확인 중…</span></div>
-      <button class="btn ghost small" id="logout">로그아웃</button>
+      <button class="btn ghost small" id="logout">잠그기</button>
     </div>
   </header>
 
@@ -304,8 +304,11 @@ section h3 { font-family: var(--display); font-size: 24px; line-height: 30px; fo
 const API = location.origin;
 
 const $ = (id) => document.getElementById(id);
-const KO = { "Wrong password": "비밀번호가 달라요", "Too many attempts. Try again in 15 minutes.": "시도가 너무 많아요. 15분 뒤에 다시 해 주세요." };
+const KO = { "Wrong password": "설정 키가 달라요. 내 설정 링크로 다시 열어 주세요.", "Too many attempts. Try again in 15 minutes.": "시도가 너무 많아요. 15분 뒤에 다시 해 주세요." };
 let token = localStorage.getItem("dm_token");
+// The private settings link carries the key after "#k=". Keep it on this device and take it out of the address bar.
+const linkKey = new URLSearchParams(location.hash.slice(1)).get("k");
+if (linkKey) { localStorage.setItem("dm_key", linkKey); token = null; history.replaceState(null, "", location.pathname); }
 let rules = [];
 let media = [];
 let nextCursor = null;
@@ -326,30 +329,37 @@ async function call(path, opts = {}) {
     ...opts,
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
   });
-  if (res.status === 401 && path !== "/login") { logout(); throw new Error("다시 로그인해 주세요"); }
+  if (res.status === 401 && path !== "/login") {
+    if (!opts.retried && (await signIn(localStorage.getItem("dm_key")))) return call(path, { ...opts, retried: true });
+    logout(); throw new Error("내 설정 링크로 다시 열어 주세요");
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(KO[data.error] || data.error || "요청에 실패했어요");
   return data;
 }
 
 /* ---- Login ---- */
+async function signIn(key) {
+  if (!key) return false;
+  const res = await fetch(API + "/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: key }) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { signIn.error = KO[data.error] || data.error || "열 수 없어요"; return false; }
+  token = data.token;
+  localStorage.setItem("dm_token", token);
+  localStorage.setItem("dm_key", key);
+  return true;
+}
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("loginErr").textContent = "";
-  try {
-    const r = await call("/login", { method: "POST", body: JSON.stringify({ password: $("pw").value }) });
-    token = r.token;
-    localStorage.setItem("dm_token", token);
-    $("pw").value = "";
-    start();
-  } catch (err) {
-    $("loginErr").textContent = err.message;
-  }
+  if (await signIn($("pw").value.trim())) { $("pw").value = ""; start(); }
+  else $("loginErr").textContent = signIn.error;
 });
 
 function logout() {
   token = null;
   localStorage.removeItem("dm_token");
+  localStorage.removeItem("dm_key");
   $("app").hidden = true;
   $("login").hidden = false;
 }
@@ -535,6 +545,7 @@ function toast(msg) {
 }
 
 if (token) start();
+else signIn(localStorage.getItem("dm_key")).then((ok) => { if (ok) start(); else if (signIn.error) $("loginErr").textContent = signIn.error; });
 </script>
 </body>
 </html>

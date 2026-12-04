@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Instagram auto-DM: setup helper (hachizip template).
 //   node setup.mjs check                  prints FINGERPRINT of the three template files
-//   node setup.mjs run --username NAME    Cloudflare login, storage, a local form for the keys, deploy
+//   node setup.mjs run --username NAME    Cloudflare login, storage, a local form for the two keys, deploy
 // Safe to run again: storage, the verify token and earlier keys are kept.
 
 import { spawnSync, spawn } from "node:child_process";
@@ -96,27 +96,27 @@ button:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:8px;align-items:center;margin-top:6px}
 .row code{flex:1;min-width:0;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:20px;background:#fff;border:1px solid #E7D9CB;border-radius:12px;padding:9px 12px}
 .row button{padding:8px 14px;font-size:13px;flex:none}
+.row a{flex:1}.row a button{width:100%;padding:12px}
 [hidden]{display:none}
 </style></head><body><main>
 <form id="f">
   <h1>자동 DM 설정 💌</h1>
-  <p>세 가지만 붙여넣으면 돼요. 입력한 값은 내 Cloudflare 계정에만 저장돼요.</p>
+  <p>두 가지만 붙여넣으면 돼요. 입력한 값은 내 Cloudflare 계정에만 저장돼요.</p>
   <label for="s">1. 앱 시크릿 코드</label>
   <div class="hint">Meta 앱 → 앱 설정 → 기본 설정 → 앱 시크릿 코드 → 표시</div>
   <input id="s" type="password" autocomplete="off" placeholder="__KEEP__">
   <label for="t">2. 액세스 토큰</label>
   <div class="hint">Meta 앱 → Instagram API 설정(통합 로그인) → 2번 액세스 토큰 생성 → 토큰 생성. EAA로 시작해요.</div>
   <input id="t" type="password" autocomplete="off" placeholder="__KEEP__">
-  <label for="p">3. 설정 페이지 비밀번호</label>
-  <div class="hint">내가 새로 정하는 비밀번호예요. 8자 이상.</div>
-  <input id="p" type="password" autocomplete="new-password" placeholder="__KEEP__">
   <button id="go" type="submit">저장하고 배포하기</button>
   <div class="err" id="e"></div>
 </form>
 <div id="done" hidden>
   <h1>완료됐어요 ✅</h1>
-  <p>Claude 대화로 돌아가서 "다 했어"라고 말해 주세요.</p>
-  <label>내 설정 페이지</label><div class="row"><code id="u"></code><button type="button" data-c="u">복사</button></div>
+  <p>아래 버튼으로 내 설정 페이지를 열고, Claude 대화로 돌아가서 "다 했어"라고 말해 주세요.</p>
+  <label>내 설정 페이지 (나만 아는 링크)</label>
+  <div class="hint">이 링크를 아는 사람은 내 자동 DM을 바꿀 수 있어요. 공유하지 말고, 즐겨찾기에 넣거나 내 휴대폰으로만 보내 두세요.</div>
+  <div class="row"><a id="open" target="_blank" rel="noopener"><button type="button">설정 페이지 열기</button></a><button type="button" id="copyLink">링크 복사</button></div>
   <label>콜백 URL</label><div class="row"><code id="c"></code><button type="button" data-c="c">복사</button></div>
   <label>인증 토큰</label><div class="row"><code id="v"></code><button type="button" data-c="v">복사</button></div>
 </div>
@@ -129,11 +129,12 @@ $("f").addEventListener("submit", function (ev) {
   $("go").disabled = true;
   $("go").textContent = "배포하는 중… (1분쯤 걸려요)";
   fetch("/submit", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ appSecret: $("s").value.trim(), token: $("t").value.trim(), password: $("p").value }) })
+    body: JSON.stringify({ appSecret: $("s").value.trim(), token: $("t").value.trim() }) })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (d.error) throw new Error(d.error);
-      $("u").textContent = d.settingsUrl; $("c").textContent = d.callbackUrl; $("v").textContent = d.verifyToken;
+      $("open").href = d.settingsLink; $("c").textContent = d.callbackUrl; $("v").textContent = d.verifyToken;
+      $("copyLink").onclick = function () { navigator.clipboard.writeText(d.settingsLink); $("copyLink").textContent = "복사됨"; };
       $("f").hidden = true; $("done").hidden = false;
     })
     .catch(function (err) {
@@ -156,9 +157,6 @@ function validate(v, again) {
   if (!again || v.token) {
     if (!v.token.startsWith("EAA")) return "액세스 토큰은 EAA로 시작해야 해요. 통합 로그인 설정 2번의 '토큰 생성'에서 복사해 주세요.";
     if (/\s/.test(v.token)) return "액세스 토큰에 공백이 들어 있어요.";
-  }
-  if (!again || v.password) {
-    if (v.password.length < 8) return "비밀번호는 8자 이상으로 정해 주세요.";
   }
   return "";
 }
@@ -211,8 +209,10 @@ async function main() {
     if (!kvId) fail("Could not create storage:\n" + r.out.slice(-1500));
   }
   const verifyToken = state.verifyToken || randomBytes(12).toString("hex");
+  // The settings page opens with a private link that carries this key, so there is no password to remember.
+  const adminKey = state.adminKey || randomBytes(16).toString("hex");
   writeFileSync(at("wrangler.toml"), tomlFor(name, username, kvId));
-  const save = (extra) => writeFileSync(statePath, JSON.stringify({ username, kvId, verifyToken, ...extra }, null, 2) + "\n");
+  const save = (extra) => writeFileSync(statePath, JSON.stringify({ username, kvId, verifyToken, adminKey, ...extra }, null, 2) + "\n");
   save({ url: state.url, deployed: !!state.deployed });
 
   // 4. Keys: typed by the account owner into a page that only this computer can open
@@ -236,7 +236,7 @@ async function main() {
         if (busy) return reply({ error: "이미 배포하는 중이에요. 잠시만 기다려 주세요." });
         let v;
         try { v = JSON.parse(raw); } catch { return reply({ error: "다시 시도해 주세요." }); }
-        v = { appSecret: String(v.appSecret || ""), token: String(v.token || ""), password: String(v.password || "") };
+        v = { appSecret: String(v.appSecret || ""), token: String(v.token || "") };
         const problem = validate(v, again);
         if (problem) return reply({ error: problem });
         busy = true;
@@ -251,10 +251,9 @@ async function main() {
           return reply({ error: "배포에 실패했어요. Claude 대화로 돌아가서 알려 주세요." });
         }
         const url = (d.out.match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i) || [])[0] || state.url;
-        const secrets = { VERIFY_TOKEN: verifyToken };
+        const secrets = { VERIFY_TOKEN: verifyToken, ADMIN_PASSWORD: adminKey };
         if (v.appSecret) secrets.IG_APP_SECRET = v.appSecret;
         if (v.token) secrets.IG_TOKEN = v.token;
-        if (v.password) secrets.ADMIN_PASSWORD = v.password;
         const s = wrangler(["secret", "bulk"], { input: JSON.stringify(secrets) });
         if (!s.ok || !url) {
           busy = false;
@@ -262,8 +261,7 @@ async function main() {
           return reply({ error: "키를 저장하지 못했어요. Claude 대화로 돌아가서 알려 주세요." });
         }
         save({ url, deployed: true });
-        reply({ settingsUrl: url + "/", callbackUrl: url + "/webhook", verifyToken });
-        say("SETTINGS_URL " + url + "/");
+        reply({ settingsLink: url + "/#k=" + adminKey, callbackUrl: url + "/webhook", verifyToken });
         say("CALLBACK_URL " + url + "/webhook");
         say("VERIFY_TOKEN " + verifyToken);
         say("PRIVACY_URL " + url + "/privacy");
