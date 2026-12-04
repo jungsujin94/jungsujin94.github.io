@@ -13,7 +13,10 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 
     try {
-      if (url.pathname === "/webhook") {
+      if (url.pathname.startsWith("/webhook")) {
+        // The address itself is the key: only Meta is given the full callback URL.
+        const want = env.WEBHOOK_KEY ? "/webhook/" + env.WEBHOOK_KEY : "/webhook";
+        if (!safeEqual(url.pathname, want)) return new Response("Not found", { status: 404 });
         if (req.method === "GET") return verifyWebhook(url, env);
         if (req.method === "POST") return receiveWebhook(req, env, ctx);
       }
@@ -65,9 +68,17 @@ function verifyWebhook(url, env) {
 
 async function receiveWebhook(req, env, ctx) {
   const raw = await req.text();
-  const sig = req.headers.get("x-hub-signature-256") || "";
-  const expected = "sha256=" + toHex(await hmac(env.IG_APP_SECRET, raw));
-  if (!safeEqual(sig, expected)) return new Response("Bad signature", { status: 401 });
+  // Optional extra check, used only when an App secret was saved.
+  const secret = (env.IG_APP_SECRET || "").trim();
+  if (secret) {
+    const sig = req.headers.get("x-hub-signature-256") || "";
+    const expected = "sha256=" + toHex(await hmac(secret, raw));
+    if (!safeEqual(sig, expected)) {
+      // Shown in the activity list so a wrong App secret does not fail silently.
+      ctx.waitUntil(log(env, { type: "error", detail: "Meta's signature didn't match. Re-save the App secret." }));
+      return new Response("Bad signature", { status: 401 });
+    }
+  }
 
   const body = JSON.parse(raw);
   // Answer Meta right away; do the work in the background.
@@ -246,8 +257,8 @@ async function checkSession(req, env) {
     return false;
   }
 }
-// Changing the password logs out every session.
-const sessionKey = (env) => `${env.ADMIN_PASSWORD}:${env.IG_APP_SECRET}`;
+// Changing the settings key logs out every session.
+const sessionKey = (env) => `${env.ADMIN_PASSWORD}:${env.WEBHOOK_KEY || env.IG_APP_SECRET || ""}`;
 
 /* ---------------- Instagram token ---------------- */
 

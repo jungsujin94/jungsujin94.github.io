@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Instagram auto-DM: setup helper (hachizip template).
 //   node setup.mjs check                  prints FINGERPRINT of the three template files
-//   node setup.mjs run --username NAME    Cloudflare login, storage, a local form for the two keys, deploy
+//   node setup.mjs run --username NAME    Cloudflare login, storage, a local form for the access token, deploy
 // Safe to run again: storage, the verify token and earlier keys are kept.
 
 import { spawnSync, spawn } from "node:child_process";
@@ -101,11 +101,8 @@ button:disabled{opacity:.5;cursor:default}
 </style></head><body><main>
 <form id="f">
   <h1>자동 DM 설정 💌</h1>
-  <p>두 가지만 붙여넣으면 돼요. 입력한 값은 내 Cloudflare 계정에만 저장돼요.</p>
-  <label for="s">1. 앱 시크릿 코드</label>
-  <div class="hint">Meta 앱 → 앱 설정 → 기본 설정 → 앱 시크릿 코드 → 표시</div>
-  <input id="s" type="password" autocomplete="off" placeholder="__KEEP__">
-  <label for="t">2. 액세스 토큰</label>
+  <p>토큰 하나만 붙여넣으면 돼요. 입력한 값은 내 Cloudflare 계정에만 저장돼요.</p>
+  <label for="t">액세스 토큰</label>
   <div class="hint">Meta 앱 → Instagram API 설정(통합 로그인) → 2번 액세스 토큰 생성 → 토큰 생성. EAA로 시작해요.</div>
   <input id="t" type="password" autocomplete="off" placeholder="__KEEP__">
   <button id="go" type="submit">저장하고 배포하기</button>
@@ -129,7 +126,7 @@ $("f").addEventListener("submit", function (ev) {
   $("go").disabled = true;
   $("go").textContent = "배포하는 중… (1분쯤 걸려요)";
   fetch("/submit", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ appSecret: $("s").value.trim(), token: $("t").value.trim() }) })
+    body: JSON.stringify({ token: $("t").value.trim() }) })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (d.error) throw new Error(d.error);
@@ -151,9 +148,6 @@ document.querySelectorAll("[data-c]").forEach(function (b) {
 </script></body></html>`;
 
 function validate(v, again) {
-  if (!again || v.appSecret) {
-    if (!/^[0-9a-zA-Z]{16,64}$/.test(v.appSecret)) return "앱 시크릿 코드를 다시 확인해 주세요. 공백 없이 붙여넣어야 해요.";
-  }
   if (!again || v.token) {
     if (!v.token.startsWith("EAA")) return "액세스 토큰은 EAA로 시작해야 해요. 통합 로그인 설정 2번의 '토큰 생성'에서 복사해 주세요.";
     if (/\s/.test(v.token)) return "액세스 토큰에 공백이 들어 있어요.";
@@ -211,8 +205,10 @@ async function main() {
   const verifyToken = state.verifyToken || randomBytes(12).toString("hex");
   // The settings page opens with a private link that carries this key, so there is no password to remember.
   const adminKey = state.adminKey || randomBytes(16).toString("hex");
+  // Meta sends comments to an address that ends in this key, so nobody else can post to it.
+  const hookKey = state.hookKey || randomBytes(16).toString("hex");
   writeFileSync(at("wrangler.toml"), tomlFor(name, username, kvId));
-  const save = (extra) => writeFileSync(statePath, JSON.stringify({ username, kvId, verifyToken, adminKey, ...extra }, null, 2) + "\n");
+  const save = (extra) => writeFileSync(statePath, JSON.stringify({ username, kvId, verifyToken, adminKey, hookKey, ...extra }, null, 2) + "\n");
   save({ url: state.url, deployed: !!state.deployed });
 
   // 4. Keys: typed by the account owner into a page that only this computer can open
@@ -236,7 +232,7 @@ async function main() {
         if (busy) return reply({ error: "이미 배포하는 중이에요. 잠시만 기다려 주세요." });
         let v;
         try { v = JSON.parse(raw); } catch { return reply({ error: "다시 시도해 주세요." }); }
-        v = { appSecret: String(v.appSecret || ""), token: String(v.token || "") };
+        v = { token: String(v.token || "") };
         const problem = validate(v, again);
         if (problem) return reply({ error: problem });
         busy = true;
@@ -251,8 +247,7 @@ async function main() {
           return reply({ error: "배포에 실패했어요. Claude 대화로 돌아가서 알려 주세요." });
         }
         const url = (d.out.match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i) || [])[0] || state.url;
-        const secrets = { VERIFY_TOKEN: verifyToken, ADMIN_PASSWORD: adminKey };
-        if (v.appSecret) secrets.IG_APP_SECRET = v.appSecret;
+        const secrets = { VERIFY_TOKEN: verifyToken, ADMIN_PASSWORD: adminKey, WEBHOOK_KEY: hookKey };
         if (v.token) secrets.IG_TOKEN = v.token;
         const s = wrangler(["secret", "bulk"], { input: JSON.stringify(secrets) });
         if (!s.ok || !url) {
@@ -261,8 +256,8 @@ async function main() {
           return reply({ error: "키를 저장하지 못했어요. Claude 대화로 돌아가서 알려 주세요." });
         }
         save({ url, deployed: true });
-        reply({ settingsLink: url + "/#k=" + adminKey, callbackUrl: url + "/webhook", verifyToken });
-        say("CALLBACK_URL " + url + "/webhook");
+        reply({ settingsLink: url + "/#k=" + adminKey, callbackUrl: url + "/webhook/" + hookKey, verifyToken });
+        say("CALLBACK_URL " + url + "/webhook/" + hookKey);
         say("VERIFY_TOKEN " + verifyToken);
         say("PRIVACY_URL " + url + "/privacy");
         say("DONE");

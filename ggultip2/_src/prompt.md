@@ -1,6 +1,6 @@
 # Build my own Instagram auto-DM (comment → DM)
 
-You are an AI agent working on my own computer. Set up a free tool for my Instagram account: when someone comments on one of my reels or posts, they automatically get a DM with the message I chose. It uses Meta's official Instagram API and runs on my own free Cloudflare account. You do the work; I only log in, click the approval buttons, and paste two keys.
+You are an AI agent working on my own computer. Set up a free tool for my Instagram account: when someone comments on one of my reels or posts, they automatically get a DM with the message I chose. It uses Meta's official Instagram API and runs on my own free Cloudflare account. You do the work; I only log in, click the approval buttons, and paste one token.
 
 I am not a developer. **Talk to me in Korean**, in short plain sentences, and tell me what you are about to do before each step. When I have to do something myself, tell me exactly where to click.
 
@@ -14,7 +14,7 @@ If you cannot do either one, stop now and tell me in Korean what I need to insta
 ## Rules
 
 1. Never type a password and never create an account for me. When a login, sign-up, phone or email check, or password re-entry is needed (Facebook, Instagram, Meta for Developers, Cloudflare), ask me to do it in the browser and wait.
-2. Three things are secret: the **App secret**, the **access token**, and my **private settings link** (it contains a key after `#k=`). Never read them out, copy them, type them, save them, or put them in the chat or in a command. I copy the two keys into the setup form myself and I open the settings link myself. If one is visible on screen, do not repeat it. Never ask me to paste one into this chat. Do not open or print the file `auto-dm/.autodm.json`; it holds the settings key.
+2. Two things are secret: the **access token** and my **private settings link** (it contains a key after `#k=`). Never read them out, copy them, type them, save them, or put them in the chat or in a command. I paste the token into the setup form myself and I open the settings link myself. If one is visible on screen, do not repeat it. Never ask me to paste one into this chat. Do not open or print the file `auto-dm/.autodm.json`; it holds the settings key.
 3. Buttons that give access to my accounts are mine to click: Allow, 허용, 수락, Continue as, "I understand" and similar consent screens. Bring me to the button, tell me what it grants, and wait.
 4. Create exactly one Meta app and one Cloudflare worker for this. Work only inside the folder `auto-dm` in my home folder. Do not touch, delete or change anything else in my accounts or on my computer.
 5. Use the three files at the end of this prompt exactly as given. Do not redesign the page or rewrite the code. If something fails, fix the setup, not the template.
@@ -46,38 +46,36 @@ If the folder `auto-dm` already exists in my home folder and contains `.autodm.j
 Open `https://developers.facebook.com/apps`. If Meta asks me to register as a developer, I do that myself (it is free and may ask for a phone check).
 
 1. **Create app** (앱 만들기). App name: `USERNAME-dm`. Use case: **Manage messaging & content on Instagram** (Instagram에서 메시지 및 콘텐츠 관리). When it asks for a business portfolio (비즈니스 포트폴리오), choose mine or let me create one. Finish creating the app. If Facebook asks for my password, I type it.
-2. **App roles → Roles** (앱 역할 → 역할) → **Add people** (사람 추가) → **Instagram Tester** (Instagram 테스터) → enter my Instagram username.
-3. Open `https://www.instagram.com/accounts/manage_access/` → **Tester invites** (테스터 초대). I click **Accept** (수락).
-4. Back in the app: **Use cases** (이용 사례) → Instagram → **API setup with Unified login** (통합 로그인으로 API 설정). In section 2, **Generate access token** (액세스 토큰 생성), click **Add account** (계정 추가). I log in to Instagram and approve.
-5. Keep this tab open.
+2. In the app: **Use cases** (이용 사례) → Instagram → **API setup with Unified login** (통합 로그인으로 API 설정). In section 2, **Generate access token** (액세스 토큰 생성), click **Add account** (계정 추가). I log in to Instagram and approve.
+3. Only if my account cannot be added in section 2 (it does not appear, or Meta says it has no access): go to **App roles → Roles** (앱 역할 → 역할) → **Add people** (사람 추가) → **Instagram Tester** (Instagram 테스터) and enter my Instagram username. Then open `https://www.instagram.com/accounts/manage_access/` → **Tester invites** (테스터 초대), where I click **Accept** (수락). Then repeat step 2.
+4. Keep this tab open.
 
 ## Step 3 - Cloudflare and deploy
 
 1. Inside `auto-dm`, start `node setup.mjs run --username USERNAME` in the background and keep reading its output. It prints one line per event.
 2. `CLOUDFLARE_LOGIN`: a browser tab opens. If I have no Cloudflare account, I sign up myself (free, no card needed), confirm my email, then click **Allow**. Wait for me.
-3. `FORM http://127.0.0.1:8766/`: a local page opens with two boxes. This page exists only on my computer. Do not type in it. Help me fill it, one box at a time:
-   - **앱 시크릿 코드**: open the Meta app → **App settings → Basic** (앱 설정 → 기본 설정). I click **Show** (표시) next to App secret, copy it, and paste it into box 1.
-   - **액세스 토큰**: go back to the Unified login setup tab, section 2. I click **Generate token** (토큰 생성) next to my account, approve, copy the token (it starts with `EAA`), and paste it into box 2.
+3. `FORM http://127.0.0.1:8766/`: a local page opens with one box. This page exists only on my computer. Do not type in it. Help me fill it:
+   - **액세스 토큰**: go back to the Unified login setup tab, section 2. I click **Generate token** (토큰 생성) next to my account, approve, and press the copy button (the token starts with `EAA`). I paste it into the box.
    - I press **저장하고 배포하기** and wait about a minute.
 4. If the output shows `NEED_SUBDOMAIN <link>`: open that link in Chrome. I choose my free `workers.dev` address there. Then I press the button on the form again.
 5. If the output shows `DEPLOY_FAILED` or `SECRETS_FAILED`, read the text after it, fix the cause (for example an unconfirmed Cloudflare email), and tell me to press the button again. Run the command again only if it has exited.
-6. When the output shows `DONE`, note the three lines before it: `CALLBACK_URL`, `VERIFY_TOKEN` and `PRIVACY_URL`. These three are not secret. The form now shows a **설정 페이지 열기** button: that is my private settings link. Tell me to keep that tab open, bookmark the page it opens, and send the link only to my own phone.
+6. When the output shows `DONE`, note the three lines before it: `CALLBACK_URL`, `VERIFY_TOKEN` and `PRIVACY_URL`. Use `CALLBACK_URL` and `VERIFY_TOKEN` only in Meta's webhook form in Step 4; do not post them anywhere else. The form now shows a **설정 페이지 열기** button: that is my private settings link. Tell me to keep that tab open, bookmark the page it opens, and send the link only to my own phone.
 
 ## Step 4 - Connect the webhook (Meta)
 
 In the Unified login setup tab, section 3, **Configure webhooks** (Webhooks 구성):
 
-1. Paste `CALLBACK_URL` into Callback URL (콜백 URL) and `VERIFY_TOKEN` into Verify token (인증 토큰).
+1. Paste `CALLBACK_URL` into Callback URL (콜백 URL) and `VERIFY_TOKEN` into Verify token (인증 토큰). Copy both in full; the callback URL ends with a long key.
 2. Click **Verify and save** (확인 및 저장). If it fails, check that both values are exact and try once more.
 3. Turn on **Subscribe** (구독) for the **comments** field only.
 
-## Step 5 - Make the app Live
+## Step 5 - Make the app Live (required)
 
-Meta only delivers real comments to apps that are Live.
+While the app is in development mode, Meta sends no comments from ordinary accounts at all, so nothing would happen.
 
-1. In **App settings → Basic**, put `PRIVACY_URL` into **Privacy policy URL** (개인정보처리방침 URL) and save. Pick a category if it asks.
-2. Switch the app from Development to **Live** (**Publish** / 게시). Show me the confirmation and let me click it.
-3. If Meta refuses or asks for something else (for example business verification), stop and tell me exactly what it says. Do not submit anything for review without my "yes".
+1. **App settings → Basic** (앱 설정 → 기본 설정) → **Privacy policy URL** (개인정보처리방침 URL): paste `PRIVACY_URL`, then **Save changes** (변경 사항 저장). Pick a category if it asks.
+2. In the sidebar, **Publish** (게시) → **Publish**. Show me the confirmation and let me click it. Afterwards the sidebar shows **Published** (게시됨).
+3. No App Review is needed for this: the app only serves my own account. If Meta refuses or asks for something else (for example business verification), stop and tell me exactly what it says. Do not submit anything for review without my "yes".
 
 ## Step 6 - One switch on my phone
 
@@ -86,36 +84,38 @@ Tell me to do this in the Instagram app: **설정 → 메시지 및 스토리 �
 ## Step 7 - Try it
 
 1. I press **설정 페이지 열기** on the form (or open my bookmark). There is no password; the link itself opens the page.
-2. The top bar should say `@USERNAME 연결됨`. If it says `연결 안 됨`, the token is wrong: run Step 3 again and have me paste a fresh token (leave the other box empty).
-3. Have me tap a reel, type a keyword (for example `테스트`) and a short DM, and press 저장.
-4. Ask me to comment that keyword on that reel **from a different account** (a friend's or a second account). My own comments are ignored on purpose.
+2. The top bar should say `@USERNAME 연결됨`. If it says `연결 안 됨`, the token is wrong: run Step 3 again and have me paste a fresh token.
+3. Have me tap a reel, type a keyword (for example `테스트`) and a short DM, and press **실행**.
+4. Ask me to comment that keyword on that reel **from a different account** (a friend's or a second account), **after** the app went Live. My own comments are ignored on purpose, and comments written before the app was Live are never delivered.
 5. Within a minute the other account should get the DM, and **최근 활동** on the settings page should show `보냄`.
 
 If nothing shows up after two minutes, check in this order and tell me what you find:
 
-- Is the app **Live**?
-- Is **comments** subscribed in section 3, and did Verify and save succeed?
+- Is the app **Live** (sidebar shows 게시됨)? Was the test comment written after that?
+- Was the comment from a different account, and did it contain the keyword?
+- Is **comments** subscribed in section 3, and did Verify and save succeed with the full `CALLBACK_URL`?
 - Is the "메시지 액세스 허용" switch on?
 - Is my account public and Professional?
 - Does 최근 활동 show `오류`? Read the message to me.
+- To watch requests arrive, run `npx wrangler tail` inside `auto-dm` while I comment again. A `POST /webhook/...` with 200 means Meta delivered it; no request at all means Meta did not send it (not Live, not subscribed, or my own comment).
 
-If all of those are right and comments from other people still never arrive, Meta may be requiring **Advanced Access** (App Review) for comment notifications on my app. Tell me that plainly, show me the **App Review** (앱 검수) page, and let me decide. Do not try to get around it.
+If all of those are right and comments still never arrive, tell me plainly that Meta is not delivering them and show me what the dashboard says. Do not try to get around it.
 
 ## Finish
 
 Tell me in Korean:
 
 - that my settings page opens only with my private link, that I should bookmark it and send it to my own phone, and that I must not share it;
-- how to use it: tap a post, write the DM, save;
+- how to use it: tap a post, write the DM, press 실행;
 - the limits: one DM per comment, only within 7 days of the comment; one DM per person per post; comments written before I set up a post's DM are not answered;
-- that I must never share my App secret, token or settings link, and that if I lose the link I can say "설정 링크 다시 보여줘" here.
+- that I must never share my token or settings link, and that if I lose the link I can say "설정 링크 다시 보여줘" here.
 
 ## Changing things later
 
 When the folder already exists, or I ask for a change:
 
-- **Lost settings link**: run `node setup.mjs run` again. I leave both boxes empty and press the button; the form shows the same link again.
-- **New token or App secret**: run `node setup.mjs run` again. I fill only the box I want to change and leave the other empty. The webhook values and my settings link stay the same.
+- **Lost settings link**: run `node setup.mjs run` again. I leave the box empty and press the button; the form shows the same link again.
+- **New token**: run `node setup.mjs run` again and I paste the new token. The webhook values and my settings link stay the same.
 - **It stopped working**: open the settings page and read 최근 활동 and the top bar, then go through the checklist in Step 7.
 - **Remove everything**: only when I clearly ask. Delete the worker in my Cloudflare dashboard and the app in Meta, and show me each confirmation before clicking.
 

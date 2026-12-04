@@ -266,33 +266,34 @@ section h3 { font-family: var(--display); font-size: 24px; line-height: 30px; fo
   </div>
 
   <div class="field">
-    <label class="switch"><input type="checkbox" id="edEnabled"><span class="track"></span> 이 게시물에 자동 DM 켜기</label>
+    <label class="switch"><input type="checkbox" id="edEnabled"><span class="track"></span> 이 게시물 자동 DM 켜기</label>
   </div>
 
   <div class="field">
-    <label for="edKeywords">키워드</label>
+    <label for="edKeywords">반응할 키워드</label>
     <input type="text" id="edKeywords" placeholder="예: 링크, 가이드, 정보">
-    <div class="hint">쉼표로 구분해요. 비워 두면 댓글을 단 <b>모든 분</b>께 보내요.</div>
+    <div class="hint">쉼표(,)로 구분해요. 비워두면 댓글 단 <b>모든 사람</b>에게 DM이 가요.</div>
   </div>
 
   <div class="field">
-    <label for="edMessage">DM 내용 <span class="count" id="edCount">0 / 1000</span></label>
+    <label for="edMessage">보낼 DM 메시지 <span class="count" id="edCount">0 / 1000</span></label>
     <textarea id="edMessage" maxlength="1000" placeholder="안녕하세요! 요청하신 링크예요 👉 https://..." required></textarea>
-    <div class="hint">DM 안의 링크는 눌러서 바로 열 수 있어요.</div>
+    <div class="hint">메시지 속 링크는 인스타 DM에서 바로 누를 수 있어요.</div>
   </div>
 
   <div class="field">
-    <label for="edReply">댓글에 다는 공개 답글 <span class="opt">(선택)</span></label>
+    <label for="edReply">댓글에 공개 답글 <span class="opt">(선택)</span></label>
     <input type="text" id="edReply" maxlength="300" placeholder="DM으로 보내드렸어요 💌">
+    <div class="hint">회색 글씨는 예시예요. 빈칸에서 <b>Tab</b>을 누르면 그대로 채워져요.</div>
   </div>
 
   <div class="preview">
-    <div class="who"><i></i>__IG_USERNAME__ · 받는 분에게 보이는 DM</div>
+    <div class="who"><i></i>__IG_USERNAME__ · 받는 사람에게 이렇게 보여요</div>
     <div class="bubble" id="edPreview"></div>
   </div>
 
   <div class="sheet-actions">
-    <button class="btn" type="submit" id="saveBtn">저장</button>
+    <button class="btn" type="submit" id="saveBtn">실행</button>
     <button class="btn danger" type="button" id="deleteBtn">삭제</button>
   </div>
 </form>
@@ -490,9 +491,21 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeEdito
 function updatePreview() {
   const v = $("edMessage").value;
   $("edCount").textContent = v.length + " / 1000";
-  $("edPreview").textContent = v || "여기에 DM 내용이 보여요.";
+  $("edPreview").textContent = v || "여기에 메시지가 미리 보여요.";
 }
 $("edMessage").addEventListener("input", updatePreview);
+
+// Tab in an empty box fills in the grey example text (Tab again moves on as usual).
+["edKeywords", "edMessage", "edReply"].forEach((id) => {
+  const el = $(id);
+  el.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab" || e.shiftKey || e.isComposing || el.value) return;
+    e.preventDefault();
+    el.value = el.placeholder.replace(/^(e\.g\.|예:)\s*/, "");
+    el.setSelectionRange(el.value.length, el.value.length);
+    el.dispatchEvent(new Event("input"));
+  });
+});
 
 $("sheet").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -508,7 +521,7 @@ $("sheet").addEventListener("submit", async (e) => {
     enabled: $("edEnabled").checked,
     createdAt: prev?.createdAt, // keep the original start time; older comments are never DMed
   };
-  await saveRules(rules.filter((r) => r.mediaId !== editing.id).concat(rule), "저장했어요 ✓");
+  await saveRules(rules.filter((r) => r.mediaId !== editing.id).concat(rule), rule.enabled ? "자동 DM 실행 중이에요 ✓" : "저장했어요 (꺼짐)");
 });
 
 $("deleteBtn").onclick = async () => {
