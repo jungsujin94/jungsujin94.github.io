@@ -108,6 +108,8 @@ Tell me in Korean:
 - that my settings page opens only with my private link, that I should bookmark it and send it to my own phone, and that I must not share it;
 - how to use it: tap a post, write the DM, press 실행;
 - the limits: one DM per comment, only within 7 days of the comment; one DM per person per post; comments written before I set up a post's DM are not answered;
+- that the free daily capacity is only an estimate (roughly 300 DMs a day, never measured), so on a very busy day some comments may get no DM;
+- that following the rules is my responsibility: if a DM contains an affiliate link or an ad, I should say so inside the DM (for example "구매 시 수수료를 받을 수 있어요"); I should only send what the commenter asked for; unwanted promotional DMs can break Instagram's spam rules and Korean law on advertising messages, and Instagram can restrict my account. Say this is not legal advice;
 - that I must never share my token or settings link, and that if I lose the link I can say "설정 링크 다시 보여줘" here.
 
 ## Changing things later
