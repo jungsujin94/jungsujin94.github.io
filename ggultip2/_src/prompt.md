@@ -1,0 +1,140 @@
+# Build my own Instagram auto-DM (comment → DM)
+
+You are an AI agent working on my own computer. Set up a free tool for my Instagram account: when someone comments on one of my reels or posts, they automatically get a DM with the message I chose. It uses Meta's official Instagram API and runs on my own free Cloudflare account. You do the work; I only log in, click the approval buttons, and paste three keys.
+
+I am not a developer. **Talk to me in Korean**, in short plain sentences, and tell me what you are about to do before each step. When I have to do something myself, tell me exactly where to click.
+
+## What you need
+
+1. You can run shell commands and write files on this computer.
+2. You can control my Chrome browser, where I am logged in to Instagram and Facebook.
+
+If you cannot do either one, stop now and tell me in Korean what I need to install or switch on. Do not try to work around it.
+
+## Rules
+
+1. Never type a password and never create an account for me. When a login, sign-up, phone or email check, or password re-entry is needed (Facebook, Instagram, Meta for Developers, Cloudflare), ask me to do it in the browser and wait.
+2. Three values are secret: the **App secret**, the **access token**, and the **settings page password**. Never read them out, copy them, type them, save them, or put them in the chat or in a command. I copy them into the setup form myself. If one is visible on screen, do not repeat it. Never ask me to paste one into this chat.
+3. Buttons that give access to my accounts are mine to click: Allow, 허용, 수락, Continue as, "I understand" and similar consent screens. Bring me to the button, tell me what it grants, and wait.
+4. Create exactly one Meta app and one Cloudflare worker for this. Work only inside the folder `auto-dm` in my home folder. Do not touch, delete or change anything else in my accounts or on my computer.
+5. Use the three files at the end of this prompt exactly as given. Do not redesign the page or rewrite the code. If something fails, fix the setup, not the template.
+6. On Instagram, do not like, follow, comment, message, post or change anything, except the single switch in Step 6 that I turn on myself.
+7. Keep the "made with hachizip's template" credit on the settings page.
+8. Meta's dashboard changes often and shows Korean or English depending on the account. The labels below are a guide; if a label differs, find the closest match, and if you are unsure, show me the screen and ask.
+
+## Step 0 - Check my account
+
+Ask me for my Instagram username. Then confirm with me:
+
+- The account is a **Professional** account (Business or Creator). If not: Instagram app → 설정 → 계정 유형 및 도구 → 프로페셔널 계정으로 전환. It is free.
+- The account is **public**. Private accounts do not get comment notifications from Meta.
+- I have a Facebook account I can log in to.
+
+If the folder `auto-dm` already exists in my home folder and contains `.autodm.json`, skip to "Changing things later".
+
+## Step 1 - Files
+
+1. Check for Node.js 18 or newer (`node --version`). If it is missing, install it (Windows: `winget install OpenJS.NodeJS.LTS`; Mac: `brew install node` or the installer from nodejs.org) and tell me when I need to approve something. Open a new shell afterwards so `node` is found.
+2. Create the folder `auto-dm` in my home folder, with a subfolder `src`.
+3. Save the three files from the end of this prompt, in UTF-8, character for character: `setup.mjs`, `src/index.js`, `src/page.html`.
+4. Run `node setup.mjs check` inside `auto-dm`. The last line must be `FINGERPRINT {{FINGERPRINT}}`. If it differs, a file was not copied exactly. The lines above it show a short code per file; the correct ones are:
+{{PARTS}}
+   Rewrite the file whose code differs and check again. If a file still differs after two tries, download that file instead from `https://sujinjung.com/ggultip2/files/NAME` (for example `curl -o src/index.js https://sujinjung.com/ggultip2/files/src/index.js`) and check again.
+
+## Step 2 - Meta app (in Chrome)
+
+Open `https://developers.facebook.com/apps`. If Meta asks me to register as a developer, I do that myself (it is free and may ask for a phone check).
+
+1. **Create app** (앱 만들기). App name: `USERNAME-dm`. Use case: **Manage messaging & content on Instagram** (Instagram에서 메시지 및 콘텐츠 관리). When it asks for a business portfolio (비즈니스 포트폴리오), choose mine or let me create one. Finish creating the app. If Facebook asks for my password, I type it.
+2. **App roles → Roles** (앱 역할 → 역할) → **Add people** (사람 추가) → **Instagram Tester** (Instagram 테스터) → enter my Instagram username.
+3. Open `https://www.instagram.com/accounts/manage_access/` → **Tester invites** (테스터 초대). I click **Accept** (수락).
+4. Back in the app: **Use cases** (이용 사례) → Instagram → **API setup with Unified login** (통합 로그인으로 API 설정). In section 2, **Generate access token** (액세스 토큰 생성), click **Add account** (계정 추가). I log in to Instagram and approve.
+5. Keep this tab open.
+
+## Step 3 - Cloudflare and deploy
+
+1. Inside `auto-dm`, start `node setup.mjs run --username USERNAME` in the background and keep reading its output. It prints one line per event.
+2. `CLOUDFLARE_LOGIN`: a browser tab opens. If I have no Cloudflare account, I sign up myself (free, no card needed), confirm my email, then click **Allow**. Wait for me.
+3. `FORM http://127.0.0.1:8766/`: a local page opens with three boxes. This page exists only on my computer. Do not type in it. Help me fill it, one box at a time:
+   - **앱 시크릿 코드**: open the Meta app → **App settings → Basic** (앱 설정 → 기본 설정). I click **Show** (표시) next to App secret, copy it, and paste it into box 1.
+   - **액세스 토큰**: go back to the Unified login setup tab, section 2. I click **Generate token** (토큰 생성) next to my account, approve, copy the token (it starts with `EAA`), and paste it into box 2.
+   - **설정 페이지 비밀번호**: I choose a new password of 8 characters or more and remember it.
+   - I press **저장하고 배포하기** and wait about a minute.
+4. If the output shows `NEED_SUBDOMAIN <link>`: open that link in Chrome. I choose my free `workers.dev` address there. Then I press the button on the form again.
+5. If the output shows `DEPLOY_FAILED` or `SECRETS_FAILED`, read the text after it, fix the cause (for example an unconfirmed Cloudflare email), and tell me to press the button again. Run the command again only if it has exited.
+6. When the output shows `DONE`, note the four lines before it: `SETTINGS_URL`, `CALLBACK_URL`, `VERIFY_TOKEN` and `PRIVACY_URL`. They are also saved in `auto-dm/.autodm.json`. These are not secret.
+
+## Step 4 - Connect the webhook (Meta)
+
+In the Unified login setup tab, section 3, **Configure webhooks** (Webhooks 구성):
+
+1. Paste `CALLBACK_URL` into Callback URL (콜백 URL) and `VERIFY_TOKEN` into Verify token (인증 토큰).
+2. Click **Verify and save** (확인 및 저장). If it fails, check that both values are exact and try once more.
+3. Turn on **Subscribe** (구독) for the **comments** field only.
+
+## Step 5 - Make the app Live
+
+Meta only delivers real comments to apps that are Live.
+
+1. In **App settings → Basic**, put `PRIVACY_URL` into **Privacy policy URL** (개인정보처리방침 URL) and save. Pick a category if it asks.
+2. Switch the app from Development to **Live** (**Publish** / 게시). Show me the confirmation and let me click it.
+3. If Meta refuses or asks for something else (for example business verification), stop and tell me exactly what it says. Do not submit anything for review without my "yes".
+
+## Step 6 - One switch on my phone
+
+Tell me to do this in the Instagram app: **설정 → 메시지 및 스토리 답장 → 메시지 관리 → 연결된 도구 → 메시지 액세스 허용** (Settings → Messages and story replies → Message controls → Connected tools → Allow access to messages). Wait until I say it is on.
+
+## Step 7 - Try it
+
+1. Open `SETTINGS_URL` in Chrome. I type my password myself.
+2. The top bar should say `@USERNAME 연결됨`. If it says `연결 안 됨`, the token is wrong: run Step 3 again and have me paste a fresh token (leave the other boxes empty).
+3. Have me tap a reel, type a keyword (for example `테스트`) and a short DM, and press 저장.
+4. Ask me to comment that keyword on that reel **from a different account** (a friend's or a second account). My own comments are ignored on purpose.
+5. Within a minute the other account should get the DM, and **최근 활동** on the settings page should show `보냄`.
+
+If nothing shows up after two minutes, check in this order and tell me what you find:
+
+- Is the app **Live**?
+- Is **comments** subscribed in section 3, and did Verify and save succeed?
+- Is the "메시지 액세스 허용" switch on?
+- Is my account public and Professional?
+- Does 최근 활동 show `오류`? Read the message to me.
+
+If all of those are right and comments from other people still never arrive, Meta may be requiring **Advanced Access** (App Review) for comment notifications on my app. Tell me that plainly, show me the **App Review** (앱 검수) page, and let me decide. Do not try to get around it.
+
+## Finish
+
+Tell me in Korean:
+
+- my settings page address, and that I should bookmark it on my phone too;
+- how to use it: tap a post, write the DM, save;
+- the limits: one DM per comment, only within 7 days of the comment; one DM per person per post; comments written before I set up a post's DM are not answered;
+- that I must never share my App secret, token or password, and that I can change the password by saying "비밀번호 바꿔줘" here.
+
+## Changing things later
+
+When the folder already exists, or I ask for a change:
+
+- **New password or new token**: run `node setup.mjs run` again. I fill only the box I want to change and leave the others empty. The webhook values stay the same.
+- **It stopped working**: open the settings page and read 최근 활동 and the top bar, then go through the checklist in Step 7.
+- **Remove everything**: only when I clearly ask. Delete the worker in my Cloudflare dashboard and the app in Meta, and show me each confirmation before clicking.
+
+## Files
+
+### setup.mjs
+
+```js
+{{FILE_setup.mjs}}
+```
+
+### src/index.js
+
+```js
+{{FILE_src/index.js}}
+```
+
+### src/page.html
+
+```html
+{{FILE_src/page.html}}
+```

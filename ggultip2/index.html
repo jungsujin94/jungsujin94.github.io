@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI로 나만의 자동 DM 만들기 | hachizip 꿀팁 2</title>
+<meta name="description" content="프롬프트 하나를 복사해 붙여넣으면, AI가 내 인스타그램 계정에 댓글 자동 DM을 만들어 줍니다. 월 구독료 없이, 내 계정에 직접.">
+<meta property="og:title" content="AI로 나만의 자동 DM 만들기">
+<meta property="og:description" content="hachizip 꿀팁 2. 댓글이 달리면 DM이 자동으로.">
+<meta property="og:image" content="https://sujinjung.com/ggultip2/example-editor.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --text: #0E1116; --text-2: #5B6470; --hair: rgba(15, 23, 42, .1); --ease: cubic-bezier(.22, 1, .36, 1);
+  --display: 'Bricolage Grotesque', 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+body { --accent: #C98A55; --deep: #9E5F2C; --bg: #F7EEE4; --blob1: #F2CFAE; --blob2: #F6DCD0; }
+body { font-family: var(--body); font-size: 16px; line-height: 26px; color: var(--text); background: var(--bg); word-break: keep-all; overflow-wrap: break-word;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased; transition: background-color .5s ease; }
+/* soft drifting light for the glass to refract */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .85; will-change: transform; transition: background-color .6s ease; }
+.orb-a { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; background: var(--blob1); animation: drift-a 26s ease-in-out infinite alternate; }
+.orb-b { width: 40vmax; height: 40vmax; right: -10vmax; top: 10vmax; background: var(--blob2); animation: drift-b 32s ease-in-out infinite alternate; }
+.orb-c { width: 38vmax; height: 38vmax; left: 20vmax; bottom: -16vmax; background: var(--blob1); opacity: .6; animation: drift-c 30s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate3d(9vmax, 7vmax, 0) scale(1.12); } }
+@keyframes drift-b { to { transform: translate3d(-8vmax, 10vmax, 0) scale(.92); } }
+@keyframes drift-c { to { transform: translate3d(10vmax, -8vmax, 0) scale(1.1); } }
+:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+/* liquid glass */
+.glass { position: relative; background: linear-gradient(135deg, rgba(255, 255, 255, .68) 0%, rgba(255, 255, 255, .38) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(255, 255, 255, .74);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(255, 255, 255, .3), inset 1px 0 0 rgba(255, 255, 255, .35), 0 1px 2px rgba(15, 23, 42, .04), 0 22px 44px -22px rgba(15, 23, 42, .22); }
+.glass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .55), transparent 55%); }
+.glass:hover::after { opacity: 1; }
+.glass > * { position: relative; z-index: 1; }
+main { max-width: 720px; margin: 0 auto; padding: 28px 16px 64px; }
+a { color: var(--deep); font-weight: 600; }
+button { font: inherit; cursor: pointer; border: 0; }
+.by { display: inline-flex; align-items: center; gap: 10px; padding: 5px 16px 5px 5px; border-radius: 999px; color: var(--text); text-decoration: none; font-size: 14px; line-height: 20px; font-weight: 400; }
+.by img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+h1 { font-family: var(--display); font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -.035em; margin: 26px 0 12px; }
+.lead { font-size: 18px; line-height: 28px; color: var(--text-2); }
+
+.panel { display: flex; margin-top: 28px; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 28px 24px 22px; border-radius: 30px; }
+.shots { display: flex; gap: 18px; justify-content: center; align-items: flex-start; }
+.shots figure:nth-child(2) { animation-delay: -3.5s; }
+.flow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-weight: 700; }
+.flow span { background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .85); border-radius: 999px; padding: 5px 14px; }
+.flow i { font-style: normal; color: var(--deep); }
+.panel h2 { font-family: var(--display); font-size: 28px; line-height: 34px; letter-spacing: -.03em; margin: 0; }
+.panel p { color: var(--text-2); margin-top: -10px; }
+.panel code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; color: var(--text); background: rgba(255, 255, 255, .7); border-radius: 6px; padding: 2px 7px; }
+.panel figure { width: 210px; margin: 4px 0 6px; border-radius: 26px; overflow: hidden; border: 5px solid #14171C; background: #14171C; box-shadow: 0 30px 50px -24px rgba(15, 23, 42, .5); animation: bob 7s ease-in-out infinite alternate; }
+.panel figure img { display: block; width: 100%; border-radius: 20px; }
+@keyframes bob { from { transform: translateY(-4px); } to { transform: translateY(6px); } }
+.copy { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; padding: 14px 24px; border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), var(--deep)); border: 1px solid rgba(255, 255, 255, .25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 12px 24px -10px var(--deep); transition: transform .4s var(--ease); }
+.copy:hover { transform: translateY(-2px); }
+.copy:active { transform: scale(.98); }
+details { font-size: 14px; line-height: 22px; color: var(--text-2); }
+summary { cursor: pointer; font-weight: 600; }
+.peek { width: 100%; }
+.peek summary { display: inline-block; }
+.peek textarea { text-align: left; }
+textarea { display: block; width: 100%; height: 200px; margin-top: 8px; resize: vertical; border: 1px solid var(--hair); border-radius: 12px; padding: 12px; background: rgba(255, 255, 255, .75); color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }
+
+section { margin-top: 40px; }
+h2 { font-size: 22px; line-height: 30px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 14px; }
+.needs { display: grid; gap: 8px; list-style: none; }
+.needs li { padding: 13px 18px; border-radius: 18px; }
+.needs b { display: block; font-size: 16px; line-height: 24px; }
+.fee { float: right; margin-left: 10px; font-style: normal; font-size: 12px; line-height: 18px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.fee.free { color: #0B6B3A; background: rgba(3, 199, 90, .16); }
+.fee.paid { color: #8A4B00; background: rgba(255, 170, 0, .22); }
+.needs span { display: block; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.ic { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-right: .3em; }
+.small { font-size: 14px; line-height: 22px; color: var(--text-2); margin-top: 12px; }
+ol.steps { list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+ol.steps li { counter-increment: n; padding: 16px; border-radius: 22px; font-weight: 600; line-height: 22px; }
+ol.steps li::before { content: counter(n); display: block; font-family: var(--display); font-size: 26px; line-height: 30px; font-weight: 800; color: var(--deep); margin-bottom: 8px; }
+.say { display: inline-block; background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .85); border-radius: 8px; padding: 1px 9px; font-weight: 600; color: var(--text); }
+.fold { border-radius: 22px; padding: 16px 20px; }
+.fold summary { font-size: 16px; line-height: 24px; color: var(--text); font-weight: 700; }
+.fold ul { margin-top: 12px; }
+.fold li { margin: 0 0 10px 18px; }
+.fold b { color: var(--text); }
+footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.print-only { display: none; }
+@media (max-width: 600px) {
+  h1 { font-size: 32px; line-height: 38px; }
+  .lead { font-size: 16px; line-height: 26px; }
+  .panel { padding: 24px 18px 18px; }
+  .panel figure { width: 46%; border-width: 4px; border-radius: 20px; }
+  .panel figure img { border-radius: 15px; }
+  .shots { gap: 10px; width: 100%; }
+  .flow { font-size: 14px; gap: 5px; }
+  .flow span { padding: 4px 10px; }
+  ol.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }
+@media print {
+  body { background: #fff; font-size: 13px; line-height: 21px; }
+  .backdrop, .copy, .peek { display: none; }
+  .glass { background: #fff; border: 1px solid #D9DEE5; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  main { max-width: none; padding: 0; }
+  h1 { font-size: 28px; line-height: 34px; margin-top: 14px; }
+  section { margin-top: 22px; }
+  h2 { font-size: 18px; line-height: 26px; break-after: avoid; }
+  .panel { padding: 16px 18px; margin-top: 14px; border-radius: 16px; break-inside: avoid; }
+  .panel figure { width: 120px; margin: 0; border-width: 3px; border-radius: 14px; box-shadow: none; animation: none; }
+  .panel figure img { border-radius: 10px; }
+  ol.steps li, .fold li, .needs li { break-inside: avoid; }
+  .needs li { padding: 8px 14px; }
+  .print-only { display: block; padding: 12px 18px; border-radius: 16px; margin-top: 16px; }
+}
+.how { display: grid; gap: 8px; list-style: none; }
+.how li { padding: 12px 18px; border-radius: 18px; font-size: 15px; line-height: 24px; }
+.how b { margin-right: 6px; }
+@media print { .how li { break-inside: avoid; padding: 8px 14px; } }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i></div>
+<main>
+  <a class="by glass" href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener"><img src="profile.jpg" alt=""><span><b>hachizip</b> 꿀팁 2 🍯</span></a>
+  <h1>AI로 나만의 자동 DM 만들기 💌</h1>
+  <p class="lead">댓글이 달리면 DM이 자동으로. 월 구독료 없이 ✨</p>
+  <div class="glass print-only"><b>프롬프트 복사: sujinjung.com/ggultip2</b></div>
+
+  <div class="panel glass">
+    <div class="flow"><span>💬 댓글 "가이드"</span><i>→</i><span>💌 DM 자동 발송</span></div>
+    <div class="shots">
+      <figure><img src="example-settings.jpg" alt="자동 DM 설정 페이지 예시 화면"></figure>
+      <figure><img src="example-editor.jpg" alt="게시물별 DM 작성 예시 화면"></figure>
+    </div>
+    <button class="copy" data-copy="autodm">📋 프롬프트 복사</button>
+    <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-autodm" readonly spellcheck="false" aria-label="자동 DM 프롬프트"># Build my own Instagram auto-DM (comment → DM)
+
+You are an AI agent working on my own computer. Set up a free tool for my Instagram account: when someone comments on one of my reels or posts, they automatically get a DM with the message I chose. It uses Meta&#x27;s official Instagram API and runs on my own free Cloudflare account. You do the work; I only log in, click the approval buttons, and paste three keys.
+
+I am not a developer. **Talk to me in Korean**, in short plain sentences, and tell me what you are about to do before each step. When I have to do something myself, tell me exactly where to click.
+
+## What you need
+
+1. You can run shell commands and write files on this computer.
+2. You can control my Chrome browser, where I am logged in to Instagram and Facebook.
+
+If you cannot do either one, stop now and tell me in Korean what I need to install or switch on. Do not try to work around it.
+
+## Rules
+
+1. Never type a password and never create an account for me. When a login, sign-up, phone or email check, or password re-entry is needed (Facebook, Instagram, Meta for Developers, Cloudflare), ask me to do it in the browser and wait.
+2. Three values are secret: the **App secret**, the **access token**, and the **settings page password**. Never read them out, copy them, type them, save them, or put them in the chat or in a command. I copy them into the setup form myself. If one is visible on screen, do not repeat it. Never ask me to paste one into this chat.
+3. Buttons that give access to my accounts are mine to click: Allow, 허용, 수락, Continue as, &quot;I understand&quot; and similar consent screens. Bring me to the button, tell me what it grants, and wait.
+4. Create exactly one Meta app and one Cloudflare worker for this. Work only inside the folder `auto-dm` in my home folder. Do not touch, delete or change anything else in my accounts or on my computer.
+5. Use the three files at the end of this prompt exactly as given. Do not redesign the page or rewrite the code. If something fails, fix the setup, not the template.
+6. On Instagram, do not like, follow, comment, message, post or change anything, except the single switch in Step 6 that I turn on myself.
+7. Keep the &quot;made with hachizip&#x27;s template&quot; credit on the settings page.
+8. Meta&#x27;s dashboard changes often and shows Korean or English depending on the account. The labels below are a guide; if a label differs, find the closest match, and if you are unsure, show me the screen and ask.
+
+## Step 0 - Check my account
+
+Ask me for my Instagram username. Then confirm with me:
+
+- The account is a **Professional** account (Business or Creator). If not: Instagram app → 설정 → 계정 유형 및 도구 → 프로페셔널 계정으로 전환. It is free.
+- The account is **public**. Private accounts do not get comment notifications from Meta.
+- I have a Facebook account I can log in to.
+
+If the folder `auto-dm` already exists in my home folder and contains `.autodm.json`, skip to &quot;Changing things later&quot;.
+
+## Step 1 - Files
+
+1. Check for Node.js 18 or newer (`node --version`). If it is missing, install it (Windows: `winget install OpenJS.NodeJS.LTS`; Mac: `brew install node` or the installer from nodejs.org) and tell me when I need to approve something. Open a new shell afterwards so `node` is found.
+2. Create the folder `auto-dm` in my home folder, with a subfolder `src`.
+3. Save the three files from the end of this prompt, in UTF-8, character for character: `setup.mjs`, `src/index.js`, `src/page.html`.
+4. Run `node setup.mjs check` inside `auto-dm`. The last line must be `FINGERPRINT 3e13dcab8a94`. If it differs, a file was not copied exactly. The lines above it show a short code per file; the correct ones are:
+   - `setup.mjs 7065b180`
+   - `src/index.js e2213c4c`
+   - `src/page.html d7dfd5dd`
+   Rewrite the file whose code differs and check again. If a file still differs after two tries, download that file instead from `https://sujinjung.com/ggultip2/files/NAME` (for example `curl -o src/index.js https://sujinjung.com/ggultip2/files/src/index.js`) and check again.
+
+## Step 2 - Meta app (in Chrome)
+
+Open `https://developers.facebook.com/apps`. If Meta asks me to register as a developer, I do that myself (it is free and may ask for a phone check).
+
+1. **Create app** (앱 만들기). App name: `USERNAME-dm`. Use case: **Manage messaging &amp; content on Instagram** (Instagram에서 메시지 및 콘텐츠 관리). When it asks for a business portfolio (비즈니스 포트폴리오), choose mine or let me create one. Finish creating the app. If Facebook asks for my password, I type it.
+2. **App roles → Roles** (앱 역할 → 역할) → **Add people** (사람 추가) → **Instagram Tester** (Instagram 테스터) → enter my Instagram username.
+3. Open `https://www.instagram.com/accounts/manage_access/` → **Tester invites** (테스터 초대). I click **Accept** (수락).
+4. Back in the app: **Use cases** (이용 사례) → Instagram → **API setup with Unified login** (통합 로그인으로 API 설정). In section 2, **Generate access token** (액세스 토큰 생성), click **Add account** (계정 추가). I log in to Instagram and approve.
+5. Keep this tab open.
+
+## Step 3 - Cloudflare and deploy
+
+1. Inside `auto-dm`, start `node setup.mjs run --username USERNAME` in the background and keep reading its output. It prints one line per event.
+2. `CLOUDFLARE_LOGIN`: a browser tab opens. If I have no Cloudflare account, I sign up myself (free, no card needed), confirm my email, then click **Allow**. Wait for me.
+3. `FORM http://127.0.0.1:8766/`: a local page opens with three boxes. This page exists only on my computer. Do not type in it. Help me fill it, one box at a time:
+   - **앱 시크릿 코드**: open the Meta app → **App settings → Basic** (앱 설정 → 기본 설정). I click **Show** (표시) next to App secret, copy it, and paste it into box 1.
+   - **액세스 토큰**: go back to the Unified login setup tab, section 2. I click **Generate token** (토큰 생성) next to my account, approve, copy the token (it starts with `EAA`), and paste it into box 2.
+   - **설정 페이지 비밀번호**: I choose a new password of 8 characters or more and remember it.
+   - I press **저장하고 배포하기** and wait about a minute.
+4. If the output shows `NEED_SUBDOMAIN &lt;link&gt;`: open that link in Chrome. I choose my free `workers.dev` address there. Then I press the button on the form again.
+5. If the output shows `DEPLOY_FAILED` or `SECRETS_FAILED`, read the text after it, fix the cause (for example an unconfirmed Cloudflare email), and tell me to press the button again. Run the command again only if it has exited.
+6. When the output shows `DONE`, note the four lines before it: `SETTINGS_URL`, `CALLBACK_URL`, `VERIFY_TOKEN` and `PRIVACY_URL`. They are also saved in `auto-dm/.autodm.json`. These are not secret.
+
+## Step 4 - Connect the webhook (Meta)
+
+In the Unified login setup tab, section 3, **Configure webhooks** (Webhooks 구성):
+
+1. Paste `CALLBACK_URL` into Callback URL (콜백 URL) and `VERIFY_TOKEN` into Verify token (인증 토큰).
+2. Click **Verify and save** (확인 및 저장). If it fails, check that both values are exact and try once more.
+3. Turn on **Subscribe** (구독) for the **comments** field only.
+
+## Step 5 - Make the app Live
+
+Meta only delivers real comments to apps that are Live.
+
+1. In **App settings → Basic**, put `PRIVACY_URL` into **Privacy policy URL** (개인정보처리방침 URL) and save. Pick a category if it asks.
+2. Switch the app from Development to **Live** (**Publish** / 게시). Show me the confirmation and let me click it.
+3. If Meta refuses or asks for something else (for example business verification), stop and tell me exactly what it says. Do not submit anything for review without my &quot;yes&quot;.
+
+## Step 6 - One switch on my phone
+
+Tell me to do this in the Instagram app: **설정 → 메시지 및 스토리 답장 → 메시지 관리 → 연결된 도구 → 메시지 액세스 허용** (Settings → Messages and story replies → Message controls → Connected tools → Allow access to messages). Wait until I say it is on.
+
+## Step 7 - Try it
+
+1. Open `SETTINGS_URL` in Chrome. I type my password myself.
+2. The top bar should say `@USERNAME 연결됨`. If it says `연결 안 됨`, the token is wrong: run Step 3 again and have me paste a fresh token (leave the other boxes empty).
+3. Have me tap a reel, type a keyword (for example `테스트`) and a short DM, and press 저장.
+4. Ask me to comment that keyword on that reel **from a different account** (a friend&#x27;s or a second account). My own comments are ignored on purpose.
+5. Within a minute the other account should get the DM, and **최근 활동** on the settings page should show `보냄`.
+
+If nothing shows up after two minutes, check in this order and tell me what you find:
+
+- Is the app **Live**?
+- Is **comments** subscribed in section 3, and did Verify and save succeed?
+- Is the &quot;메시지 액세스 허용&quot; switch on?
+- Is my account public and Professional?
+- Does 최근 활동 show `오류`? Read the message to me.
+
+If all of those are right and comments from other people still never arrive, Meta may be requiring **Advanced Access** (App Review) for comment notifications on my app. Tell me that plainly, show me the **App Review** (앱 검수) page, and let me decide. Do not try to get around it.
+
+## Finish
+
+Tell me in Korean:
+
+- my settings page address, and that I should bookmark it on my phone too;
+- how to use it: tap a post, write the DM, save;
+- the limits: one DM per comment, only within 7 days of the comment; one DM per person per post; comments written before I set up a post&#x27;s DM are not answered;
+- that I must never share my App secret, token or password, and that I can change the password by saying &quot;비밀번호 바꿔줘&quot; here.
+
+## Changing things later
+
+When the folder already exists, or I ask for a change:
+
+- **New password or new token**: run `node setup.mjs run` again. I fill only the box I want to change and leave the others empty. The webhook values stay the same.
+- **It stopped working**: open the settings page and read 최근 활동 and the top bar, then go through the checklist in Step 7.
+- **Remove everything**: only when I clearly ask. Delete the worker in my Cloudflare dashboard and the app in Meta, and show me each confirmation before clicking.
+
+## Files
+
+### setup.mjs
+
+```js
+#!/usr/bin/env node
+// Instagram auto-DM: setup helper (hachizip template).
+//   node setup.mjs check                  prints FINGERPRINT of the three template files
+//   node setup.mjs run --username NAME    Cloudflare login, storage, a local form for the keys, deploy
+// Safe to run again: storage, the verify token and earlier keys are kept.
+
+import { spawnSync, spawn } from &quot;node:child_process&quot;;
+import { readFileSync, writeFileSync, existsSync } from &quot;node:fs&quot;;
+import { createHash, randomBytes } from &quot;node:crypto&quot;;
+import { fileURLToPath } from &quot;node:url&quot;;
+import http from &quot;node:http&quot;;
+
+const ROOT = fileURLToPath(new URL(&quot;.&quot;, import.meta.url));
+const at = (p) =&gt; ROOT + p;
+const FILES = [&quot;setup.mjs&quot;, &quot;src/index.js&quot;, &quot;src/page.html&quot;];
+const PORT = 8766;
+const isWin = process.platform === &quot;win32&quot;;
+
+/* ---------------- check ---------------- */
+
+function fingerprint() {
+  const h = createHash(&quot;sha1&quot;);
+  const parts = [];
+  for (const f of FILES) {
+    if (!existsSync(at(f))) { parts.push(f + &quot; MISSING&quot;); continue; }
+    const body = readFileSync(at(f), &quot;utf8&quot;).replace(/^﻿/, &quot;&quot;).split(/\r?\n/).map((l) =&gt; l.trimEnd()).join(&quot;\n&quot;).trim();
+    h.update(f + &quot;\n&quot; + body + &quot;\n&quot;);
+    parts.push(f + &quot; &quot; + createHash(&quot;sha1&quot;).update(body).digest(&quot;hex&quot;).slice(0, 8));
+  }
+  return { all: h.digest(&quot;hex&quot;).slice(0, 12), parts };
+}
+
+/* ---------------- helpers ---------------- */
+
+function say(line) { process.stdout.write(line + &quot;\n&quot;); }
+function fail(msg) { say(&quot;FAILED &quot; + msg); process.exit(1); }
+
+function run(cmd, args, { input, quiet } = {}) {
+  const r = spawnSync(isWin ? cmd + &quot;.cmd&quot; : cmd, args, {
+    cwd: ROOT, input, encoding: &quot;utf8&quot;, shell: isWin,
+    stdio: quiet || input !== undefined ? [&quot;pipe&quot;, &quot;pipe&quot;, &quot;pipe&quot;] : &quot;inherit&quot;,
+  });
+  return { ok: r.status === 0, out: (r.stdout || &quot;&quot;) + (r.stderr || &quot;&quot;) };
+}
+const wrangler = (args, opts) =&gt; run(&quot;npx&quot;, [&quot;wrangler&quot;, ...args], opts);
+
+function openBrowser(url) {
+  const c = isWin ? [&quot;cmd&quot;, [&quot;/c&quot;, &quot;start&quot;, &quot;&quot;, url]] : process.platform === &quot;darwin&quot; ? [&quot;open&quot;, [url]] : [&quot;xdg-open&quot;, [url]];
+  try { spawn(c[0], c[1], { stdio: &quot;ignore&quot;, detached: true }).unref(); } catch {}
+}
+
+const PACKAGE = {
+  name: &quot;auto-dm&quot;, private: true, type: &quot;module&quot;,
+  scripts: { setup: &quot;node setup.mjs run&quot;, deploy: &quot;wrangler deploy&quot; },
+  devDependencies: { wrangler: &quot;^4.0.0&quot; },
+};
+
+const tomlFor = (name, username, kvId) =&gt; `name = &quot;${name}&quot;
+main = &quot;src/index.js&quot;
+compatibility_date = &quot;2026-11-01&quot;
+
+[vars]
+IG_USERNAME = &quot;${username}&quot;
+GRAPH_VERSION = &quot;v27.0&quot;
+GRAPH_HOST = &quot;graph.facebook.com&quot;
+
+[[kv_namespaces]]
+binding = &quot;KV&quot;
+id = &quot;${kvId}&quot;
+
+# The settings page (src/page.html) is bundled into the worker as text.
+[[rules]]
+type = &quot;Text&quot;
+globs = [&quot;**/*.html&quot;]
+fallthrough = true
+`;
+
+/* ---------------- the local form ---------------- */
+
+const FORM = `&lt;!DOCTYPE html&gt;&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;자동 DM 설정&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,&#x27;Apple SD Gothic Neo&#x27;,&#x27;Malgun Gothic&#x27;,sans-serif;font-size:15px;line-height:24px;color:#1A1410;background:#F7EEE4;word-break:keep-all;padding:32px 16px}
+main{max-width:520px;margin:0 auto;background:rgba(255,255,255,.8);border:1px solid #fff;border-radius:28px;padding:30px 26px;box-shadow:0 22px 44px -22px rgba(60,35,15,.3)}
+h1{font-size:26px;line-height:34px;letter-spacing:-.03em;margin-bottom:6px}
+p{color:#6E6158}
+label{display:block;font-weight:700;margin:22px 0 4px}
+.hint{font-size:13px;line-height:20px;color:#6E6158;margin-bottom:8px}
+input{width:100%;font:inherit;border:1px solid #E7D9CB;border-radius:14px;padding:12px 14px;background:#fff}
+input:focus{outline:none;border-color:#C98A55;box-shadow:0 0 0 4px rgba(201,138,85,.18)}
+button{font:inherit;font-weight:700;color:#fff;border:0;border-radius:999px;padding:13px 22px;cursor:pointer;background:linear-gradient(180deg,#C98A55,#9E5F2C)}
+button:disabled{opacity:.5;cursor:default}
+#go{width:100%;margin-top:26px}
+.err{color:#C4372B;font-size:14px;margin-top:12px;min-height:22px;white-space:pre-wrap}
+.row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.row code{flex:1;min-width:0;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:20px;background:#fff;border:1px solid #E7D9CB;border-radius:12px;padding:9px 12px}
+.row button{padding:8px 14px;font-size:13px;flex:none}
+[hidden]{display:none}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;
+&lt;form id=&quot;f&quot;&gt;
+  &lt;h1&gt;자동 DM 설정 💌&lt;/h1&gt;
+  &lt;p&gt;세 가지만 붙여넣으면 돼요. 입력한 값은 내 Cloudflare 계정에만 저장돼요.&lt;/p&gt;
+  &lt;label for=&quot;s&quot;&gt;1. 앱 시크릿 코드&lt;/label&gt;
+  &lt;div class=&quot;hint&quot;&gt;Meta 앱 → 앱 설정 → 기본 설정 → 앱 시크릿 코드 → 표시&lt;/div&gt;
+  &lt;input id=&quot;s&quot; type=&quot;password&quot; autocomplete=&quot;off&quot; placeholder=&quot;__KEEP__&quot;&gt;
+  &lt;label for=&quot;t&quot;&gt;2. 액세스 토큰&lt;/label&gt;
+  &lt;div class=&quot;hint&quot;&gt;Meta 앱 → Instagram API 설정(통합 로그인) → 2번 액세스 토큰 생성 → 토큰 생성. EAA로 시작해요.&lt;/div&gt;
+  &lt;input id=&quot;t&quot; type=&quot;password&quot; autocomplete=&quot;off&quot; placeholder=&quot;__KEEP__&quot;&gt;
+  &lt;label for=&quot;p&quot;&gt;3. 설정 페이지 비밀번호&lt;/label&gt;
+  &lt;div class=&quot;hint&quot;&gt;내가 새로 정하는 비밀번호예요. 8자 이상.&lt;/div&gt;
+  &lt;input id=&quot;p&quot; type=&quot;password&quot; autocomplete=&quot;new-password&quot; placeholder=&quot;__KEEP__&quot;&gt;
+  &lt;button id=&quot;go&quot; type=&quot;submit&quot;&gt;저장하고 배포하기&lt;/button&gt;
+  &lt;div class=&quot;err&quot; id=&quot;e&quot;&gt;&lt;/div&gt;
+&lt;/form&gt;
+&lt;div id=&quot;done&quot; hidden&gt;
+  &lt;h1&gt;완료됐어요 ✅&lt;/h1&gt;
+  &lt;p&gt;Claude 대화로 돌아가서 &quot;다 했어&quot;라고 말해 주세요.&lt;/p&gt;
+  &lt;label&gt;내 설정 페이지&lt;/label&gt;&lt;div class=&quot;row&quot;&gt;&lt;code id=&quot;u&quot;&gt;&lt;/code&gt;&lt;button type=&quot;button&quot; data-c=&quot;u&quot;&gt;복사&lt;/button&gt;&lt;/div&gt;
+  &lt;label&gt;콜백 URL&lt;/label&gt;&lt;div class=&quot;row&quot;&gt;&lt;code id=&quot;c&quot;&gt;&lt;/code&gt;&lt;button type=&quot;button&quot; data-c=&quot;c&quot;&gt;복사&lt;/button&gt;&lt;/div&gt;
+  &lt;label&gt;인증 토큰&lt;/label&gt;&lt;div class=&quot;row&quot;&gt;&lt;code id=&quot;v&quot;&gt;&lt;/code&gt;&lt;button type=&quot;button&quot; data-c=&quot;v&quot;&gt;복사&lt;/button&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/main&gt;
+&lt;script&gt;
+var $ = function (id) { return document.getElementById(id); };
+$(&quot;f&quot;).addEventListener(&quot;submit&quot;, function (ev) {
+  ev.preventDefault();
+  $(&quot;e&quot;).textContent = &quot;&quot;;
+  $(&quot;go&quot;).disabled = true;
+  $(&quot;go&quot;).textContent = &quot;배포하는 중… (1분쯤 걸려요)&quot;;
+  fetch(&quot;/submit&quot;, { method: &quot;POST&quot;, headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+    body: JSON.stringify({ appSecret: $(&quot;s&quot;).value.trim(), token: $(&quot;t&quot;).value.trim(), password: $(&quot;p&quot;).value }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.error) throw new Error(d.error);
+      $(&quot;u&quot;).textContent = d.settingsUrl; $(&quot;c&quot;).textContent = d.callbackUrl; $(&quot;v&quot;).textContent = d.verifyToken;
+      $(&quot;f&quot;).hidden = true; $(&quot;done&quot;).hidden = false;
+    })
+    .catch(function (err) {
+      $(&quot;e&quot;).textContent = err.message || &quot;실패했어요. 다시 시도해 주세요.&quot;;
+      $(&quot;go&quot;).disabled = false; $(&quot;go&quot;).textContent = &quot;저장하고 배포하기&quot;;
+    });
+});
+document.querySelectorAll(&quot;[data-c]&quot;).forEach(function (b) {
+  b.addEventListener(&quot;click&quot;, function () {
+    navigator.clipboard.writeText($(b.dataset.c).textContent);
+    b.textContent = &quot;복사됨&quot;; setTimeout(function () { b.textContent = &quot;복사&quot;; }, 1500);
+  });
+});
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;`;
+
+function validate(v, again) {
+  if (!again || v.appSecret) {
+    if (!/^[0-9a-zA-Z]{16,64}$/.test(v.appSecret)) return &quot;앱 시크릿 코드를 다시 확인해 주세요. 공백 없이 붙여넣어야 해요.&quot;;
+  }
+  if (!again || v.token) {
+    if (!v.token.startsWith(&quot;EAA&quot;)) return &quot;액세스 토큰은 EAA로 시작해야 해요. 통합 로그인 설정 2번의 &#x27;토큰 생성&#x27;에서 복사해 주세요.&quot;;
+    if (/\s/.test(v.token)) return &quot;액세스 토큰에 공백이 들어 있어요.&quot;;
+  }
+  if (!again || v.password) {
+    if (v.password.length &lt; 8) return &quot;비밀번호는 8자 이상으로 정해 주세요.&quot;;
+  }
+  return &quot;&quot;;
+}
+
+/* ---------------- run ---------------- */
+
+async function main() {
+  const [cmd, ...rest] = process.argv.slice(2);
+
+  if (cmd === &quot;check&quot;) {
+    const f = fingerprint();
+    for (const p of f.parts) say(p);
+    say(&quot;FINGERPRINT &quot; + f.all);
+    return;
+  }
+  if (cmd !== &quot;run&quot;) { say(&quot;Usage: node setup.mjs check | node setup.mjs run --username NAME&quot;); process.exit(1); }
+
+  const statePath = at(&quot;.autodm.json&quot;);
+  const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, &quot;utf8&quot;)) : {};
+  const i = rest.indexOf(&quot;--username&quot;);
+  const username = String(i &gt;= 0 ? rest[i + 1] || &quot;&quot; : state.username || &quot;&quot;).replace(/^@/, &quot;&quot;).toLowerCase();
+  if (!/^[a-z0-9._]{1,30}$/.test(username)) fail(&quot;Pass the Instagram username: node setup.mjs run --username NAME&quot;);
+  const name = (username.replace(/[^a-z0-9]+/g, &quot;-&quot;).replace(/^-+|-+$/g, &quot;&quot;) || &quot;my&quot;) + &quot;-dm&quot;;
+
+  // 1. Tools
+  say(&quot;STEP 1/5 tools&quot;);
+  if (!existsSync(at(&quot;package.json&quot;))) writeFileSync(at(&quot;package.json&quot;), JSON.stringify(PACKAGE, null, 2) + &quot;\n&quot;);
+  if (!existsSync(at(&quot;node_modules/wrangler&quot;))) {
+    if (!run(&quot;npm&quot;, [&quot;install&quot;, &quot;--no-fund&quot;, &quot;--no-audit&quot;]).ok) fail(&quot;npm install failed. Check the internet connection and Node.js 18+.&quot;);
+  }
+
+  // 2. Cloudflare login (the browser opens; the account owner clicks Allow)
+  say(&quot;STEP 2/5 cloudflare&quot;);
+  const loggedIn = () =&gt; /You are logged in/i.test(wrangler([&quot;whoami&quot;], { quiet: true }).out);
+  if (!loggedIn()) {
+    say(&quot;CLOUDFLARE_LOGIN a browser window is opening: sign up or log in, then click Allow&quot;);
+    wrangler([&quot;login&quot;]);
+    if (!loggedIn()) fail(&quot;Cloudflare login did not finish. Run the same command again.&quot;);
+  }
+
+  // 3. Storage
+  say(&quot;STEP 3/5 storage&quot;);
+  let spaces = [];
+  const list = wrangler([&quot;kv&quot;, &quot;namespace&quot;, &quot;list&quot;], { quiet: true }).out;
+  try { spaces = JSON.parse(list.slice(list.indexOf(&quot;[&quot;), list.lastIndexOf(&quot;]&quot;) + 1)); } catch {}
+  let kvId = spaces.some((n) =&gt; n.id === state.kvId) ? state.kvId : (spaces.find((n) =&gt; n.title === name + &quot;-kv&quot;) || {}).id;
+  if (!kvId) {
+    const r = wrangler([&quot;kv&quot;, &quot;namespace&quot;, &quot;create&quot;, name + &quot;-kv&quot;], { quiet: true });
+    kvId = (r.out.match(/&quot;?id&quot;?\s*[:=]\s*&quot;([0-9a-f]{32})&quot;/) || [])[1];
+    if (!kvId) fail(&quot;Could not create storage:\n&quot; + r.out.slice(-1500));
+  }
+  const verifyToken = state.verifyToken || randomBytes(12).toString(&quot;hex&quot;);
+  writeFileSync(at(&quot;wrangler.toml&quot;), tomlFor(name, username, kvId));
+  const save = (extra) =&gt; writeFileSync(statePath, JSON.stringify({ username, kvId, verifyToken, ...extra }, null, 2) + &quot;\n&quot;);
+  save({ url: state.url, deployed: !!state.deployed });
+
+  // 4. Keys: typed by the account owner into a page that only this computer can open
+  say(&quot;STEP 4/5 keys&quot;);
+  const again = !!state.deployed;
+  const page = FORM.replaceAll(&quot;__KEEP__&quot;, again ? &quot;비워 두면 전에 넣은 값을 그대로 써요&quot; : &quot;&quot;);
+  let busy = false;
+
+  const server = http.createServer((req, res) =&gt; {
+    const host = String(req.headers.host || &quot;&quot;);
+    if (host !== &quot;127.0.0.1:&quot; + PORT &amp;&amp; host !== &quot;localhost:&quot; + PORT) { res.writeHead(403); return res.end(); }
+    if (req.method === &quot;GET&quot; &amp;&amp; req.url === &quot;/&quot;) {
+      res.writeHead(200, { &quot;Content-Type&quot;: &quot;text/html; charset=utf-8&quot;, &quot;Cache-Control&quot;: &quot;no-store&quot; });
+      return res.end(page);
+    }
+    if (req.method === &quot;POST&quot; &amp;&amp; req.url === &quot;/submit&quot; &amp;&amp; /application\/json/.test(req.headers[&quot;content-type&quot;] || &quot;&quot;)) {
+      let raw = &quot;&quot;;
+      req.on(&quot;data&quot;, (c) =&gt; { raw += c; if (raw.length &gt; 20000) req.destroy(); });
+      req.on(&quot;end&quot;, () =&gt; {
+        const reply = (obj) =&gt; { res.writeHead(200, { &quot;Content-Type&quot;: &quot;application/json&quot; }); res.end(JSON.stringify(obj)); };
+        if (busy) return reply({ error: &quot;이미 배포하는 중이에요. 잠시만 기다려 주세요.&quot; });
+        let v;
+        try { v = JSON.parse(raw); } catch { return reply({ error: &quot;다시 시도해 주세요.&quot; }); }
+        v = { appSecret: String(v.appSecret || &quot;&quot;), token: String(v.token || &quot;&quot;), password: String(v.password || &quot;&quot;) };
+        const problem = validate(v, again);
+        if (problem) return reply({ error: problem });
+        busy = true;
+        // 5. Deploy, then attach the keys (the worker must exist first)
+        say(&quot;STEP 5/5 deploy&quot;);
+        const d = wrangler([&quot;deploy&quot;], { quiet: true });
+        if (!d.ok) {
+          busy = false;
+          const link = (d.out.match(/https:\/\/dash\.cloudflare\.com\/[^\s&quot;&#x27;]*workers\/onboarding/) || [])[0];
+          if (link) { say(&quot;NEED_SUBDOMAIN &quot; + link); return reply({ error: &quot;Cloudflare에서 workers.dev 주소를 먼저 정해야 해요. Claude가 열어 주는 페이지에서 주소를 정한 뒤, 이 버튼을 다시 눌러 주세요.&quot; }); }
+          say(&quot;DEPLOY_FAILED\n&quot; + d.out.slice(-2000));
+          return reply({ error: &quot;배포에 실패했어요. Claude 대화로 돌아가서 알려 주세요.&quot; });
+        }
+        const url = (d.out.match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i) || [])[0] || state.url;
+        const secrets = { VERIFY_TOKEN: verifyToken };
+        if (v.appSecret) secrets.IG_APP_SECRET = v.appSecret;
+        if (v.token) secrets.IG_TOKEN = v.token;
+        if (v.password) secrets.ADMIN_PASSWORD = v.password;
+        const s = wrangler([&quot;secret&quot;, &quot;bulk&quot;], { input: JSON.stringify(secrets) });
+        if (!s.ok || !url) {
+          busy = false;
+          say(&quot;SECRETS_FAILED\n&quot; + s.out.replace(/EAA[0-9A-Za-z]+/g, &quot;EAA…&quot;).slice(-1500));
+          return reply({ error: &quot;키를 저장하지 못했어요. Claude 대화로 돌아가서 알려 주세요.&quot; });
+        }
+        save({ url, deployed: true });
+        reply({ settingsUrl: url + &quot;/&quot;, callbackUrl: url + &quot;/webhook&quot;, verifyToken });
+        say(&quot;SETTINGS_URL &quot; + url + &quot;/&quot;);
+        say(&quot;CALLBACK_URL &quot; + url + &quot;/webhook&quot;);
+        say(&quot;VERIFY_TOKEN &quot; + verifyToken);
+        say(&quot;PRIVACY_URL &quot; + url + &quot;/privacy&quot;);
+        say(&quot;DONE&quot;);
+        setTimeout(() =&gt; process.exit(0), 1500);
+      });
+      return;
+    }
+    res.writeHead(404); res.end();
+  });
+  server.on(&quot;error&quot;, (err) =&gt; fail(&quot;Could not open the form on port &quot; + PORT + &quot;: &quot; + err.message));
+  server.listen(PORT, &quot;127.0.0.1&quot;, () =&gt; {
+    const url = &quot;http://127.0.0.1:&quot; + PORT + &quot;/&quot;;
+    say(&quot;FORM &quot; + url);
+    if (!process.env.AUTODM_NO_BROWSER) openBrowser(url);
+  });
+}
+
+main();
+```
+
+### src/index.js
+
+```js
+// Instagram auto-DM: Cloudflare Worker (hachizip template)
+// Receives Instagram comment webhooks, sends a private-reply DM per the rules
+// you set on the settings page, and serves the password-protected settings API.
+
+import PAGE from &quot;./page.html&quot;;
+
+const enc = new TextEncoder();
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    const cors = corsHeaders(req, env);
+    if (req.method === &quot;OPTIONS&quot;) return new Response(null, { status: 204, headers: cors });
+
+    try {
+      if (url.pathname === &quot;/webhook&quot;) {
+        if (req.method === &quot;GET&quot;) return verifyWebhook(url, env);
+        if (req.method === &quot;POST&quot;) return receiveWebhook(req, env, ctx);
+      }
+      if (url.pathname.startsWith(&quot;/api/&quot;)) {
+        const res = await api(req, url, env);
+        for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+        return res;
+      }
+      // The settings page itself (same origin as the API, so no CORS or extra hosting needed).
+      if (url.pathname === &quot;/&quot; &amp;&amp; req.method === &quot;GET&quot;) {
+        return new Response(PAGE.replaceAll(&quot;__IG_USERNAME__&quot;, esc(env.IG_USERNAME || &quot;&quot;)), {
+          headers: {
+            &quot;Content-Type&quot;: &quot;text/html; charset=utf-8&quot;,
+            &quot;X-Frame-Options&quot;: &quot;DENY&quot;,
+            &quot;X-Robots-Tag&quot;: &quot;noindex, nofollow&quot;,
+            &quot;Referrer-Policy&quot;: &quot;no-referrer&quot;,
+            &quot;Cache-Control&quot;: &quot;no-cache&quot;,
+          },
+        });
+      }
+      // Public privacy notice. Meta asks for one when the app is switched to Live.
+      if (url.pathname === &quot;/privacy&quot; &amp;&amp; req.method === &quot;GET&quot;) {
+        return new Response(privacyPage(env), { headers: { &quot;Content-Type&quot;: &quot;text/html; charset=utf-8&quot; } });
+      }
+      return new Response(&quot;Not found&quot;, { status: 404 });
+    } catch (err) {
+      console.error(err);
+      return json({ error: &quot;Server error&quot; }, 500, cors);
+    }
+  },
+
+  // Daily: refresh the token only for the older Instagram-Login token type.
+  // Unified Login system-user tokens don&#x27;t use this refresh endpoint.
+  async scheduled(_event, env) {
+    if (env.TOKEN_TYPE === &quot;instagram_login&quot;) await refreshToken(env);
+  },
+};
+
+/* ---------------- Webhook ---------------- */
+
+function verifyWebhook(url, env) {
+  const ok =
+    url.searchParams.get(&quot;hub.mode&quot;) === &quot;subscribe&quot; &amp;&amp;
+    url.searchParams.get(&quot;hub.verify_token&quot;) === env.VERIFY_TOKEN;
+  return ok
+    ? new Response(url.searchParams.get(&quot;hub.challenge&quot;))
+    : new Response(&quot;Forbidden&quot;, { status: 403 });
+}
+
+async function receiveWebhook(req, env, ctx) {
+  const raw = await req.text();
+  const sig = req.headers.get(&quot;x-hub-signature-256&quot;) || &quot;&quot;;
+  const expected = &quot;sha256=&quot; + toHex(await hmac(env.IG_APP_SECRET, raw));
+  if (!safeEqual(sig, expected)) return new Response(&quot;Bad signature&quot;, { status: 401 });
+
+  const body = JSON.parse(raw);
+  // Answer Meta right away; do the work in the background.
+  ctx.waitUntil(handleEvents(body, env));
+  return new Response(&quot;EVENT_RECEIVED&quot;);
+}
+
+async function handleEvents(body, env) {
+  const rules = await getRules(env);
+  for (const entry of body.entry || []) {
+    for (const change of entry.changes || []) {
+      if (change.field !== &quot;comments&quot;) continue;
+      try {
+        await handleComment(change.value, entry.id, rules, env, entry.time);
+      } catch (err) {
+        const v = change.value || {};
+        await log(env, {
+          type: &quot;error&quot;, user: v.from?.username, mediaId: v.media?.id, text: v.text,
+          detail: String(err.message || err),
+        });
+      }
+    }
+  }
+}
+
+async function handleComment(c, ownerId, rules, env, time) {
+  const commentId = c.id;
+  const from = c.from || {};
+  const mediaId = c.media &amp;&amp; c.media.id;
+  if (!commentId || !mediaId) return;
+  if (from.id === ownerId || from.username === env.IG_USERNAME) return; // our own comments
+
+  const rule = rules.find((r) =&gt; r.mediaId === mediaId &amp;&amp; r.enabled);
+  if (!rule) return;
+  // Never DM comments written before this auto-DM was set up.
+  const at = time ? (time &gt; 1e12 ? time : time * 1000) : Date.now();
+  if (rule.createdAt &amp;&amp; at &lt; rule.createdAt) return;
+
+  const text = c.text || &quot;&quot;;
+  if (!matchesKeywords(text, rule.keywords)) {
+    await log(env, { type: &quot;skipped&quot;, reason: &quot;no keyword&quot;, user: from.username, mediaId, text });
+    return;
+  }
+
+  // Each comment only once, and each person only once per reel.
+  if (await env.KV.get(`done:${commentId}`)) return;
+  const personKey = `sent:${mediaId}:${from.id}`;
+  if (from.id &amp;&amp; (await env.KV.get(personKey))) {
+    await log(env, { type: &quot;skipped&quot;, reason: &quot;already sent to this person&quot;, user: from.username, mediaId, text });
+    return;
+  }
+  await env.KV.put(`done:${commentId}`, &quot;1&quot;, { expirationTtl: 60 * 60 * 24 * 30 });
+
+  const token = await getToken(env);
+  const igId = await getIgUserId(env, token);
+
+  const dm = await graph(env, `${igId}/messages`, token, {
+    method: &quot;POST&quot;,
+    body: { recipient: { comment_id: commentId }, message: { text: rule.message } },
+  });
+  if (dm.error) {
+    await log(env, { type: &quot;error&quot;, user: from.username, mediaId, text, detail: dm.error.message });
+    return;
+  }
+  if (from.id) await env.KV.put(personKey, &quot;1&quot;, { expirationTtl: 60 * 60 * 24 * 365 });
+
+  let replied = false;
+  if (rule.publicReply &amp;&amp; rule.publicReply.trim()) {
+    const r = await graph(env, `${commentId}/replies?message=${encodeURIComponent(rule.publicReply.trim())}`, token, {
+      method: &quot;POST&quot;,
+    });
+    replied = !r.error;
+  }
+  await log(env, { type: &quot;sent&quot;, user: from.username, mediaId, text, replied });
+}
+
+function matchesKeywords(text, keywords) {
+  const list = (keywords || []).map((k) =&gt; norm(k)).filter(Boolean);
+  if (!list.length) return true; // no keywords = any comment
+  const t = norm(text);
+  return list.some((k) =&gt; t.includes(k));
+}
+const norm = (s) =&gt; String(s || &quot;&quot;).toLowerCase().replace(/\s+/g, &quot;&quot;);
+
+/* ---------------- Settings API ---------------- */
+
+async function api(req, url, env) {
+  const path = url.pathname.slice(4); // strip &quot;/api&quot;
+
+  if (path === &quot;/login&quot; &amp;&amp; req.method === &quot;POST&quot;) return login(req, env);
+
+  if (!(await checkSession(req, env))) return json({ error: &quot;Not logged in&quot; }, 401);
+
+  if (path === &quot;/rules&quot; &amp;&amp; req.method === &quot;GET&quot;) return json(await getRules(env));
+  if (path === &quot;/rules&quot; &amp;&amp; req.method === &quot;PUT&quot;) {
+    const rules = sanitizeRules(await req.json());
+    await env.KV.put(&quot;rules&quot;, JSON.stringify(rules));
+    return json(rules);
+  }
+  if (path === &quot;/media&quot; &amp;&amp; req.method === &quot;GET&quot;) {
+    const token = await getToken(env);
+    const igId = await getIgUserId(env, token);
+    const fields = &quot;id,caption,media_type,media_product_type,permalink,thumbnail_url,media_url,timestamp&quot;;
+    const after = url.searchParams.get(&quot;after&quot;);
+    const r = await graph(env, `${igId}/media?fields=${fields}&amp;limit=24${after ? `&amp;after=${encodeURIComponent(after)}` : &quot;&quot;}`, token);
+    if (r.error) return json({ error: r.error.message }, 502);
+    return json({ items: r.data || [], next: r.paging?.cursors?.after &amp;&amp; r.paging?.next ? r.paging.cursors.after : null });
+  }
+  if (path === &quot;/status&quot; &amp;&amp; req.method === &quot;GET&quot;) {
+    try {
+      const token = await getToken(env);
+      const account = await getIgAccount(env, token);
+      // Make sure the account sends us comment webhooks (safe to repeat).
+      let subscribed = (await env.KV.get(&quot;subscribed&quot;)) === &quot;1&quot;;
+      if (!subscribed) {
+        const s = await graph(env, `${account.id}/subscribed_apps?subscribed_fields=comments`, token, { method: &quot;POST&quot; });
+        subscribed = !!s.success;
+        if (subscribed) await env.KV.put(&quot;subscribed&quot;, &quot;1&quot;);
+        else await log(env, { type: &quot;error&quot;, detail: &quot;Webhook subscribe failed: &quot; + (s.error?.message || &quot;unknown&quot;) });
+      }
+      return json({ connected: true, username: account.username, subscribed });
+    } catch (err) {
+      return json({ connected: false, username: null, error: String(err.message || err) });
+    }
+  }
+  if (path === &quot;/log&quot; &amp;&amp; req.method === &quot;GET&quot;) {
+    return json(JSON.parse((await env.KV.get(&quot;log&quot;)) || &quot;[]&quot;));
+  }
+  return json({ error: &quot;Not found&quot; }, 404);
+}
+
+function sanitizeRules(input) {
+  if (!Array.isArray(input)) return [];
+  return input.slice(0, 200).map((r) =&gt; ({
+    mediaId: String(r.mediaId || &quot;&quot;),
+    permalink: String(r.permalink || &quot;&quot;),
+    caption: String(r.caption || &quot;&quot;).slice(0, 200),
+    keywords: (Array.isArray(r.keywords) ? r.keywords : []).map((k) =&gt; String(k).trim()).filter(Boolean).slice(0, 20),
+    message: String(r.message || &quot;&quot;).slice(0, 1000),
+    publicReply: String(r.publicReply || &quot;&quot;).slice(0, 300),
+    enabled: !!r.enabled,
+    createdAt: Number(r.createdAt) &gt; 0 ? Number(r.createdAt) : Date.now(),
+  })).filter((r) =&gt; r.mediaId &amp;&amp; r.message);
+}
+
+/* ---------------- Login / sessions ---------------- */
+
+const SESSION_DAYS = 30;
+
+async function login(req, env) {
+  const ip = req.headers.get(&quot;cf-connecting-ip&quot;) || &quot;unknown&quot;;
+  const key = `login:${ip}`;
+  const tries = parseInt((await env.KV.get(key)) || &quot;0&quot;, 10);
+  if (tries &gt;= 10) return json({ error: &quot;Too many attempts. Try again in 15 minutes.&quot; }, 429);
+
+  const { password } = await req.json().catch(() =&gt; ({}));
+  const ok = typeof password === &quot;string&quot; &amp;&amp;
+    safeEqual(toHex(await hmac(&quot;pw&quot;, password)), toHex(await hmac(&quot;pw&quot;, env.ADMIN_PASSWORD)));
+  if (!ok) {
+    await env.KV.put(key, String(tries + 1), { expirationTtl: 15 * 60 });
+    return json({ error: &quot;Wrong password&quot; }, 401);
+  }
+  const payload = b64url(JSON.stringify({ exp: Date.now() + SESSION_DAYS * 864e5 }));
+  const sig = b64url(await hmac(sessionKey(env), payload));
+  return json({ token: `${payload}.${sig}` });
+}
+
+async function checkSession(req, env) {
+  const auth = req.headers.get(&quot;authorization&quot;) || &quot;&quot;;
+  const [payload, sig] = auth.replace(/^Bearer\s+/i, &quot;&quot;).split(&quot;.&quot;);
+  if (!payload || !sig) return false;
+  if (!safeEqual(sig, b64url(await hmac(sessionKey(env), payload)))) return false;
+  try {
+    return JSON.parse(atob(payload.replace(/-/g, &quot;+&quot;).replace(/_/g, &quot;/&quot;))).exp &gt; Date.now();
+  } catch {
+    return false;
+  }
+}
+// Changing the password logs out every session.
+const sessionKey = (env) =&gt; `${env.ADMIN_PASSWORD}:${env.IG_APP_SECRET}`;
+
+/* ---------------- Instagram token ---------------- */
+
+async function getToken(env) {
+  const stored = JSON.parse((await env.KV.get(&quot;token&quot;)) || &quot;null&quot;);
+  if (stored?.token) return stored.token;
+  await env.KV.put(&quot;token&quot;, JSON.stringify({ token: env.IG_TOKEN, refreshedAt: new Date().toISOString() }));
+  return env.IG_TOKEN;
+}
+
+async function refreshToken(env) {
+  const token = await getToken(env);
+  const r = await fetch(
+    `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&amp;access_token=${encodeURIComponent(token)}`
+  ).then((res) =&gt; res.json());
+  if (r.access_token) {
+    await env.KV.put(&quot;token&quot;, JSON.stringify({ token: r.access_token, refreshedAt: new Date().toISOString() }));
+  } else {
+    await log(env, { type: &quot;error&quot;, detail: &quot;Token refresh failed: &quot; + (r.error?.message || &quot;unknown&quot;) });
+  }
+}
+
+// The Instagram professional account this token manages (Unified Login: a system user token).
+async function getIgAccount(env, token) {
+  const cached = JSON.parse((await env.KV.get(&quot;ig_account&quot;)) || &quot;null&quot;);
+  if (cached?.id) return cached;
+  const r = await graph(env, &quot;me/assigned_instagram_accounts?fields=id,username&quot;, token);
+  if (r.error) throw new Error(r.error.message);
+  const list = r.data || [];
+  const account = list.find((a) =&gt; a.username === env.IG_USERNAME) || list[0];
+  if (!account) throw new Error(&quot;No Instagram account is connected to this token&quot;);
+  await env.KV.put(&quot;ig_account&quot;, JSON.stringify(account));
+  return account;
+}
+async function getIgUserId(env, token) {
+  return (await getIgAccount(env, token)).id;
+}
+
+async function graph(env, path, token, { method = &quot;GET&quot;, body } = {}) {
+  const v = env.GRAPH_VERSION || &quot;v27.0&quot;;
+  const host = env.GRAPH_HOST || &quot;graph.facebook.com&quot;;
+  const res = await fetch(`https://${host}/${v}/${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${token}`, ...(body ? { &quot;Content-Type&quot;: &quot;application/json&quot; } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return res.json().catch(() =&gt; ({ error: { message: `HTTP ${res.status}` } }));
+}
+
+/* ---------------- Activity log ---------------- */
+
+async function log(env, item) {
+  const list = JSON.parse((await env.KV.get(&quot;log&quot;)) || &quot;[]&quot;);
+  list.unshift({ at: new Date().toISOString(), ...item, text: item.text ? String(item.text).slice(0, 200) : undefined });
+  await env.KV.put(&quot;log&quot;, JSON.stringify(list.slice(0, 100)));
+}
+
+async function getRules(env) {
+  return JSON.parse((await env.KV.get(&quot;rules&quot;)) || &quot;[]&quot;);
+}
+
+/* ---------------- Helpers ---------------- */
+
+function corsHeaders(req, env) {
+  const origin = req.headers.get(&quot;origin&quot;) || &quot;&quot;;
+  const allowed = (env.ALLOWED_ORIGINS || &quot;&quot;).split(&quot;,&quot;).map((s) =&gt; s.trim());
+  return allowed.includes(origin)
+    ? {
+        &quot;Access-Control-Allow-Origin&quot;: origin,
+        &quot;Access-Control-Allow-Methods&quot;: &quot;GET, PUT, POST, OPTIONS&quot;,
+        &quot;Access-Control-Allow-Headers&quot;: &quot;Authorization, Content-Type&quot;,
+        Vary: &quot;Origin&quot;,
+      }
+    : {};
+}
+
+const esc = (s) =&gt; String(s).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, (c) =&gt; ({ &quot;&amp;&quot;: &quot;&amp;amp;&quot;, &quot;&lt;&quot;: &quot;&amp;lt;&quot;, &quot;&gt;&quot;: &quot;&amp;gt;&quot;, &#x27;&quot;&#x27;: &quot;&amp;quot;&quot;, &quot;&#x27;&quot;: &quot;&amp;#39;&quot; }[c]));
+
+function privacyPage(env) {
+  const u = esc(env.IG_USERNAME || &quot;&quot;);
+  return `&lt;!DOCTYPE html&gt;&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;Privacy Policy&lt;/title&gt;&lt;style&gt;body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.7;color:#1a1410}h1{font-size:22px}h2{font-size:16px;margin-top:28px}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;h1&gt;개인정보 처리방침 · Privacy Policy&lt;/h1&gt;
+&lt;p&gt;이 앱은 인스타그램 계정 @${u} 의 소유자가 자신의 계정에서만 사용하는 댓글 자동 답장 도구입니다.&lt;/p&gt;
+&lt;h2&gt;수집하는 정보&lt;/h2&gt;
+&lt;p&gt;@${u} 의 게시물에 댓글을 남기면, 인스타그램이 전달하는 댓글 내용, 댓글 ID, 작성자의 사용자 이름과 계정 ID를 받습니다. 그 외의 정보는 수집하지 않습니다.&lt;/p&gt;
+&lt;h2&gt;이용 목적과 보관&lt;/h2&gt;
+&lt;p&gt;댓글에 대한 DM 답장을 한 번 보내고, 같은 분께 중복으로 보내지 않기 위해서만 사용합니다. 최근 처리 기록 100건과 중복 방지 기록(최대 1년)만 보관하며, 제3자에게 제공하거나 판매하지 않습니다.&lt;/p&gt;
+&lt;h2&gt;삭제 요청&lt;/h2&gt;
+&lt;p&gt;기록 삭제를 원하면 인스타그램에서 @${u} 에게 DM으로 요청해 주세요.&lt;/p&gt;
+&lt;h2&gt;English&lt;/h2&gt;
+&lt;p&gt;This app is used only by the owner of the Instagram account @${u}, on that account. When you comment on a post by @${u}, the app receives the comment text, comment ID, and your username and account ID from Instagram. It uses them only to send one direct-message reply and to avoid sending duplicates. It keeps the last 100 activity records and de-duplication records for up to one year, and never shares or sells them. To request deletion, send a DM to @${u} on Instagram.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;`;
+}
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { &quot;Content-Type&quot;: &quot;application/json&quot;, ...headers },
+  });
+}
+
+async function hmac(secret, data) {
+  const key = await crypto.subtle.importKey(&quot;raw&quot;, enc.encode(secret), { name: &quot;HMAC&quot;, hash: &quot;SHA-256&quot; }, false, [&quot;sign&quot;]);
+  return new Uint8Array(await crypto.subtle.sign(&quot;HMAC&quot;, key, enc.encode(data)));
+}
+
+const toHex = (buf) =&gt; [...buf].map((b) =&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+
+function b64url(input) {
+  const bytes = typeof input === &quot;string&quot; ? enc.encode(input) : input;
+  let s = &quot;&quot;;
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, &quot;-&quot;).replace(/\//g, &quot;_&quot;).replace(/=+$/, &quot;&quot;);
+}
+
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i &lt; a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+```
+
+### src/page.html
+
+```html
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;noindex, nofollow&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#F7EEE4&quot;&gt;
+&lt;title&gt;@__IG_USERNAME__ · 자동 DM&lt;/title&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css&quot;&gt;
+&lt;style&gt;
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --text: #1A1410; --text-2: #6E6158; --hair: rgba(60, 35, 15, .1);
+  --accent: #C98A55; --deep: #9E5F2C; --bg: #F7EEE4;
+  --blob1: #F2CFAE; --blob2: #F6DCD0; --blob3: #EADBC4;
+  --ok: #1F8A4C; --err: #C4372B;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --display: &#x27;Bricolage Grotesque&#x27;, &#x27;Pretendard Variable&#x27;, Pretendard, system-ui, sans-serif;
+  --body: &#x27;Pretendard Variable&#x27;, Pretendard, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, sans-serif;
+}
+body { font-family: var(--body); font-size: 15px; line-height: 24px; color: var(--text); background: var(--bg);
+  word-break: keep-all; overflow-wrap: break-word; overflow-x: hidden; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* drifting light behind the glass */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .85; will-change: transform; }
+.orb-a { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; background: var(--blob1); animation: drift-a 26s ease-in-out infinite alternate; }
+.orb-b { width: 40vmax; height: 40vmax; right: -10vmax; top: 10vmax; background: var(--blob2); animation: drift-b 32s ease-in-out infinite alternate; }
+.orb-c { width: 38vmax; height: 38vmax; left: 20vmax; bottom: -16vmax; background: var(--blob3); opacity: .7; animation: drift-c 30s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate3d(9vmax, 7vmax, 0) scale(1.12); } }
+@keyframes drift-b { to { transform: translate3d(-8vmax, 10vmax, 0) scale(.92); } }
+@keyframes drift-c { to { transform: translate3d(10vmax, -8vmax, 0) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+
+/* liquid glass */
+.glass { position: relative; background: linear-gradient(135deg, rgba(255,255,255,.7) 0%, rgba(255,255,255,.4) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(255,255,255,.75);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.3), 0 1px 2px rgba(60,35,15,.04), 0 22px 44px -22px rgba(60,35,15,.25); }
+.glass::after { content: &#x27;&#x27;; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.55), transparent 55%); }
+.glass:hover::after { opacity: 1; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #fff; font-weight: 700; padding: 12px 22px; border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), var(--deep)); border: 1px solid rgba(255,255,255,.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 12px 24px -10px var(--deep); transition: transform .4s var(--ease), opacity .2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .5; cursor: default; transform: none; }
+.btn.ghost { color: var(--text); background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 16px -10px rgba(60,35,15,.3); }
+.btn.small { padding: 7px 14px; font-size: 13px; line-height: 18px; }
+.btn.full { width: 100%; }
+.btn.danger { color: var(--err); background: rgba(255,255,255,.55); border: 1px solid rgba(196,55,43,.2); box-shadow: none; }
+
+input[type=password], input[type=text], textarea { width: 100%; border: 1px solid rgba(255,255,255,.9); border-radius: 16px; padding: 12px 16px;
+  background: rgba(255,255,255,.72); box-shadow: inset 0 1px 2px rgba(60,35,15,.06); transition: border-color .2s, box-shadow .2s; }
+input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(201,138,85,.18); }
+textarea { resize: vertical; min-height: 130px; line-height: 22px; }
+.error { color: var(--err); font-size: 13px; line-height: 20px; }
+
+/* login */
+#login { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login-card { width: 100%; max-width: 380px; border-radius: 32px; padding: 40px 30px 32px; text-align: center; }
+.mark { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 22px; display: grid; place-items: center; color: #fff; font-size: 28px;
+  background: linear-gradient(160deg, var(--accent), var(--deep)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 16px 30px -12px var(--deep);
+  animation: bob 6s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
+.login-card h1 { font-family: var(--display); font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -.035em; }
+.login-card p { color: var(--text-2); margin: 6px 0 24px; }
+.login-card input { margin-bottom: 10px; text-align: center; }
+.login-card .error { min-height: 20px; margin-bottom: 8px; }
+
+/* header */
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px 80px; }
+header { position: sticky; top: 12px; z-index: 5; max-width: 1000px; margin: 12px auto 0; padding: 0 16px; }
+.bar { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-radius: 999px; }
+.bar h1 { flex: 1; font-family: var(--display); font-size: 21px; line-height: 28px; font-weight: 800; letter-spacing: -.03em; }
+.bar h1 span { color: var(--deep); }
+.status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.5); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #CFC4BA; flex: none; }
+.dot.on { background: var(--ok); box-shadow: 0 0 0 4px rgba(31,138,76,.15); animation: pulse 2.4s ease-in-out infinite; }
+.dot.off { background: var(--err); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(31,138,76,0); } }
+
+
+section { margin-top: 40px; }
+.wrap &gt; section:first-child { margin-top: 32px; }
+.sec-head { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 14px; padding: 0 4px; }
+.sec-head &gt; div { flex: 1; }
+section h3 { font-family: var(--display); font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -.025em; }
+.sub { color: var(--text-2); font-size: 14px; line-height: 22px; margin-top: 2px; }
+.count-chip { font-family: var(--body); font-size: 13px; font-weight: 700; color: var(--deep); background: rgba(201,138,85,.16); padding: 2px 10px; border-radius: 999px; margin-left: 6px; vertical-align: 4px; }
+
+/* active rules */
+.rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.rule { display: flex; gap: 14px; align-items: center; padding: 10px 16px 10px 10px; border-radius: 22px; cursor: pointer; transition: transform .4s var(--ease); }
+.rule:hover { transform: translateY(-2px); }
+.rule &gt; * { position: relative; z-index: 1; }
+.rule img { width: 52px; height: 70px; object-fit: cover; border-radius: 14px; background: rgba(255,255,255,.6); flex: none; }
+.rule .body { flex: 1; min-width: 0; }
+.rule .t { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rule .m { color: var(--text-2); font-size: 13px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rule .kw { display: inline-block; font-size: 12px; line-height: 18px; font-weight: 600; color: var(--deep); background: rgba(255,255,255,.7); border-radius: 999px; padding: 1px 9px; margin-right: 4px; }
+.pill { font-size: 12px; line-height: 18px; font-weight: 700; padding: 4px 11px; border-radius: 999px; flex: none; color: #0B6B3A; background: rgba(31,138,76,.14); }
+.pill.paused { color: var(--text-2); background: rgba(110,97,88,.12); }
+
+/* reel grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+.reel { position: relative; border-radius: 22px; overflow: hidden; text-align: left; padding: 6px; cursor: pointer; transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+.reel:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 30px 50px -24px rgba(60,35,15,.45); }
+.reel &gt; * { position: relative; z-index: 1; }
+.reel img { width: 100%; aspect-ratio: 9/16; object-fit: cover; display: block; border-radius: 17px; background: rgba(255,255,255,.6); }
+.reel .cap { padding: 8px 6px 4px; font-size: 12px; line-height: 18px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge { position: absolute; top: 14px; left: 14px; z-index: 2; font-size: 11px; line-height: 16px; font-weight: 800; padding: 4px 10px; border-radius: 999px; color: #fff;
+  background: linear-gradient(180deg, var(--accent), var(--deep)); box-shadow: 0 6px 14px -6px var(--deep); }
+.badge.paused { background: rgba(26,20,16,.55); box-shadow: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.more { margin-top: 18px; text-align: center; }
+.empty { padding: 28px 20px; text-align: center; color: var(--text-2); font-size: 14px; border-radius: 22px; }
+.grid .empty { grid-column: 1 / -1; }
+.skel { border-radius: 22px; aspect-ratio: 9/17; background: linear-gradient(100deg, rgba(255,255,255,.35) 30%, rgba(255,255,255,.75) 50%, rgba(255,255,255,.35) 70%);
+  background-size: 300% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* log */
+.log { border-radius: 24px; padding: 6px; font-size: 13px; line-height: 20px; }
+.log-row { display: grid; grid-template-columns: 112px 74px 1fr; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 16px; position: relative; z-index: 1; }
+.log-row + .log-row { border-top: 1px solid var(--hair); border-radius: 0; }
+.log-row .when { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.kind { justify-self: start; font-size: 11px; line-height: 18px; font-weight: 800; padding: 1px 9px; border-radius: 999px; }
+.kind.sent { color: #0B6B3A; background: rgba(31,138,76,.14); }
+.kind.error { color: var(--err); background: rgba(196,55,43,.12); }
+.kind.skipped { color: var(--text-2); background: rgba(110,97,88,.12); }
+.log-row .what { min-width: 0; overflow-wrap: anywhere; }
+.log .empty { position: relative; z-index: 1; }
+
+/* editor sheet */
+.scrim { position: fixed; inset: 0; z-index: 10; background: rgba(40,25,12,.22); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.sheet { position: fixed; z-index: 11; right: 12px; top: 12px; bottom: 12px; width: min(460px, calc(100% - 24px)); overflow-y: auto;
+  border-radius: 30px; padding: 22px 22px 24px; background: linear-gradient(160deg, rgba(255,250,245,.9), rgba(255,255,255,.78));
+  transform: translateX(calc(100% + 24px)); transition: transform .55s var(--ease); visibility: hidden; }
+.sheet.open { transform: none; visibility: visible; }
+.sheet::after { display: none; }
+.sheet-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 22px; }
+.sheet-head img { width: 76px; aspect-ratio: 9/16; object-fit: cover; border-radius: 16px; background: rgba(255,255,255,.7); flex: none; box-shadow: 0 14px 26px -14px rgba(60,35,15,.5); }
+.sheet-head .cap { font-size: 13px; line-height: 20px; color: var(--text-2); max-height: 7.7em; overflow: hidden; margin-bottom: 6px; }
+.sheet-head a { font-size: 13px; color: var(--deep); font-weight: 700; text-decoration: none; }
+.close { margin-left: auto; width: 36px; height: 36px; flex: none; border-radius: 50%; font-size: 20px; line-height: 1; color: var(--text-2); background: rgba(255,255,255,.7); }
+.field { margin-bottom: 18px; }
+.field &gt; label { display: block; font-weight: 700; font-size: 14px; margin: 0 0 6px 4px; }
+.field .hint { color: var(--text-2); font-size: 12px; line-height: 18px; margin: 6px 0 0 4px; }
+.count { float: right; font-weight: 500; color: var(--text-2); font-size: 12px; }
+.opt { font-weight: 500; color: var(--text-2); }
+
+/* switch */
+.field &gt; .switch { margin: 0; }
+.switch { display: flex !important; align-items: center; gap: 12px; cursor: pointer; font-weight: 700; font-size: 14px; padding: 12px 16px; border-radius: 18px; background: rgba(255,255,255,.6); }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.track { display: inline-block; width: 44px; height: 26px; border-radius: 999px; background: rgba(110,97,88,.25); position: relative; flex: none; transition: background .3s ease; }
+.track::after { content: &#x27;&#x27;; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform .4s var(--ease); }
+.switch input:checked + .track { background: linear-gradient(180deg, var(--accent), var(--deep)); }
+.switch input:checked + .track::after { transform: translateX(18px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--deep); outline-offset: 2px; }
+
+/* DM preview: phone-ish */
+.preview { border-radius: 24px; padding: 16px; margin-bottom: 20px; background: #fff; border: 1px solid rgba(60,35,15,.08); }
+.preview .who { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 12px; }
+.preview .who i { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(160deg, var(--accent), var(--deep)); flex: none; }
+.bubble { background: #EFEFEF; border-radius: 20px 20px 20px 6px; padding: 10px 14px; max-width: 88%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 21px; }
+.sheet-actions { display: flex; gap: 8px; position: sticky; bottom: -24px; padding: 12px 0 0; }
+.sheet-actions .btn:first-child { flex: 1; }
+
+.credit { margin-top: 40px; text-align: center; font-size: 12px; color: var(--text-2); }
+.credit a { color: var(--deep); font-weight: 700; text-decoration: none; }
+.toast { position: fixed; bottom: 24px; left: 50%; z-index: 20; color: #fff; font-weight: 600; padding: 12px 20px; border-radius: 999px;
+  background: rgba(26,20,16,.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 16px 30px -14px rgba(0,0,0,.5);
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: transform .45s var(--ease), opacity .3s; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+@media (max-width: 600px) {
+  .bar { padding-left: 16px; }
+  .bar h1 { font-size: 18px; }
+  .status span#statusText { display: none; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .log-row { grid-template-columns: 1fr auto; }
+  .log-row .what { grid-column: 1 / -1; }
+  .sheet { right: 0; left: 0; top: auto; bottom: 0; width: 100%; max-height: 92vh; border-radius: 30px 30px 0 0; transform: translateY(100%); }
+  .sheet-actions { bottom: -24px; }
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;backdrop&quot; aria-hidden=&quot;true&quot;&gt;&lt;div class=&quot;orb orb-a&quot;&gt;&lt;/div&gt;&lt;div class=&quot;orb orb-b&quot;&gt;&lt;/div&gt;&lt;div class=&quot;orb orb-c&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;div id=&quot;login&quot;&gt;
+  &lt;form class=&quot;login-card glass&quot; id=&quot;loginForm&quot;&gt;
+    &lt;div class=&quot;mark&quot; aria-hidden=&quot;true&quot;&gt;💌&lt;/div&gt;
+    &lt;h1&gt;자동 DM&lt;/h1&gt;
+    &lt;p&gt;@__IG_USERNAME__ 설정&lt;/p&gt;
+    &lt;input type=&quot;password&quot; id=&quot;pw&quot; placeholder=&quot;비밀번호&quot; autocomplete=&quot;current-password&quot; required&gt;
+    &lt;div class=&quot;error&quot; id=&quot;loginErr&quot;&gt;&lt;/div&gt;
+    &lt;button class=&quot;btn full&quot; type=&quot;submit&quot;&gt;로그인&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/div&gt;
+
+&lt;div id=&quot;app&quot; hidden&gt;
+  &lt;header&gt;
+    &lt;div class=&quot;bar glass&quot;&gt;
+      &lt;h1&gt;&lt;span&gt;__IG_USERNAME__&lt;/span&gt; 자동 DM&lt;/h1&gt;
+      &lt;div class=&quot;status&quot; title=&quot;&quot;&gt;&lt;span class=&quot;dot&quot; id=&quot;dot&quot;&gt;&lt;/span&gt;&lt;span id=&quot;statusText&quot;&gt;확인 중…&lt;/span&gt;&lt;/div&gt;
+      &lt;button class=&quot;btn ghost small&quot; id=&quot;logout&quot;&gt;로그아웃&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/header&gt;
+
+  &lt;div class=&quot;wrap&quot;&gt;
+    &lt;section&gt;
+      &lt;div class=&quot;sec-head&quot;&gt;&lt;div&gt;
+        &lt;h3&gt;켜 둔 자동 DM&lt;span class=&quot;count-chip&quot; id=&quot;ruleCount&quot; hidden&gt;&lt;/span&gt;&lt;/h3&gt;
+        &lt;p class=&quot;sub&quot;&gt;댓글이 달리면 DM을 보내는 게시물이에요.&lt;/p&gt;
+      &lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;rules&quot; id=&quot;rules&quot;&gt;&lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section&gt;
+      &lt;div class=&quot;sec-head&quot;&gt;&lt;div&gt;
+        &lt;h3&gt;내 게시물&lt;/h3&gt;
+        &lt;p class=&quot;sub&quot;&gt;게시물을 눌러 DM을 설정하세요.&lt;/p&gt;
+      &lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;grid&quot; id=&quot;grid&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;more&quot;&gt;&lt;button class=&quot;btn ghost&quot; id=&quot;moreBtn&quot; hidden&gt;더 보기&lt;/button&gt;&lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section&gt;
+      &lt;div class=&quot;sec-head&quot;&gt;
+        &lt;div&gt;
+          &lt;h3&gt;최근 활동&lt;/h3&gt;
+          &lt;p class=&quot;sub&quot;&gt;최근에 처리한 댓글 100개예요.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;button class=&quot;btn ghost small&quot; id=&quot;refreshLog&quot;&gt;↻ 새로고침&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;log glass&quot; id=&quot;log&quot;&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    &lt;p class=&quot;credit&quot;&gt;made with &lt;a href=&quot;https://www.instagram.com/hachizip/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;hachizip&lt;/a&gt;&#x27;s template&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;scrim&quot; id=&quot;scrim&quot;&gt;&lt;/div&gt;
+&lt;form class=&quot;sheet glass&quot; id=&quot;sheet&quot; aria-label=&quot;자동 DM 편집&quot;&gt;
+  &lt;div class=&quot;sheet-head&quot;&gt;
+    &lt;img id=&quot;edThumb&quot; alt=&quot;&quot; onerror=&quot;this.style.visibility=&#x27;hidden&#x27;&quot; onload=&quot;this.style.visibility=&#x27;&#x27;&quot;&gt;
+    &lt;div&gt;
+      &lt;div class=&quot;cap&quot; id=&quot;edCap&quot;&gt;&lt;/div&gt;
+      &lt;a id=&quot;edLink&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;인스타그램에서 보기 ↗&lt;/a&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;close&quot; type=&quot;button&quot; id=&quot;closeSheet&quot; aria-label=&quot;닫기&quot;&gt;×&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;field&quot;&gt;
+    &lt;label class=&quot;switch&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;edEnabled&quot;&gt;&lt;span class=&quot;track&quot;&gt;&lt;/span&gt; 이 게시물에 자동 DM 켜기&lt;/label&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;field&quot;&gt;
+    &lt;label for=&quot;edKeywords&quot;&gt;키워드&lt;/label&gt;
+    &lt;input type=&quot;text&quot; id=&quot;edKeywords&quot; placeholder=&quot;예: 링크, 가이드, 정보&quot;&gt;
+    &lt;div class=&quot;hint&quot;&gt;쉼표로 구분해요. 비워 두면 댓글을 단 &lt;b&gt;모든 분&lt;/b&gt;께 보내요.&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;field&quot;&gt;
+    &lt;label for=&quot;edMessage&quot;&gt;DM 내용 &lt;span class=&quot;count&quot; id=&quot;edCount&quot;&gt;0 / 1000&lt;/span&gt;&lt;/label&gt;
+    &lt;textarea id=&quot;edMessage&quot; maxlength=&quot;1000&quot; placeholder=&quot;안녕하세요! 요청하신 링크예요 👉 https://...&quot; required&gt;&lt;/textarea&gt;
+    &lt;div class=&quot;hint&quot;&gt;DM 안의 링크는 눌러서 바로 열 수 있어요.&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;field&quot;&gt;
+    &lt;label for=&quot;edReply&quot;&gt;댓글에 다는 공개 답글 &lt;span class=&quot;opt&quot;&gt;(선택)&lt;/span&gt;&lt;/label&gt;
+    &lt;input type=&quot;text&quot; id=&quot;edReply&quot; maxlength=&quot;300&quot; placeholder=&quot;DM으로 보내드렸어요 💌&quot;&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;preview&quot;&gt;
+    &lt;div class=&quot;who&quot;&gt;&lt;i&gt;&lt;/i&gt;__IG_USERNAME__ · 받는 분에게 보이는 DM&lt;/div&gt;
+    &lt;div class=&quot;bubble&quot; id=&quot;edPreview&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;sheet-actions&quot;&gt;
+    &lt;button class=&quot;btn&quot; type=&quot;submit&quot; id=&quot;saveBtn&quot;&gt;저장&lt;/button&gt;
+    &lt;button class=&quot;btn danger&quot; type=&quot;button&quot; id=&quot;deleteBtn&quot;&gt;삭제&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/form&gt;
+
+&lt;div class=&quot;toast&quot; id=&quot;toast&quot; role=&quot;status&quot;&gt;&lt;/div&gt;
+
+&lt;script&gt;
+// The worker that serves this page also serves the API (same origin).
+const API = location.origin;
+
+const $ = (id) =&gt; document.getElementById(id);
+const KO = { &quot;Wrong password&quot;: &quot;비밀번호가 달라요&quot;, &quot;Too many attempts. Try again in 15 minutes.&quot;: &quot;시도가 너무 많아요. 15분 뒤에 다시 해 주세요.&quot; };
+let token = localStorage.getItem(&quot;dm_token&quot;);
+let rules = [];
+let media = [];
+let nextCursor = null;
+let editing = null; // the media item being edited
+
+/* glass highlight follows the pointer */
+document.addEventListener(&quot;pointermove&quot;, (e) =&gt; {
+  const g = e.target.closest &amp;&amp; e.target.closest(&quot;.glass&quot;);
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty(&quot;--mx&quot;, e.clientX - r.left + &quot;px&quot;);
+  g.style.setProperty(&quot;--my&quot;, e.clientY - r.top + &quot;px&quot;);
+});
+
+/* ---- API ---- */
+async function call(path, opts = {}) {
+  const res = await fetch(API + &quot;/api&quot; + path, {
+    ...opts,
+    headers: { &quot;Content-Type&quot;: &quot;application/json&quot;, ...(token ? { Authorization: &quot;Bearer &quot; + token } : {}) },
+  });
+  if (res.status === 401 &amp;&amp; path !== &quot;/login&quot;) { logout(); throw new Error(&quot;다시 로그인해 주세요&quot;); }
+  const data = await res.json().catch(() =&gt; ({}));
+  if (!res.ok) throw new Error(KO[data.error] || data.error || &quot;요청에 실패했어요&quot;);
+  return data;
+}
+
+/* ---- Login ---- */
+$(&quot;loginForm&quot;).addEventListener(&quot;submit&quot;, async (e) =&gt; {
+  e.preventDefault();
+  $(&quot;loginErr&quot;).textContent = &quot;&quot;;
+  try {
+    const r = await call(&quot;/login&quot;, { method: &quot;POST&quot;, body: JSON.stringify({ password: $(&quot;pw&quot;).value }) });
+    token = r.token;
+    localStorage.setItem(&quot;dm_token&quot;, token);
+    $(&quot;pw&quot;).value = &quot;&quot;;
+    start();
+  } catch (err) {
+    $(&quot;loginErr&quot;).textContent = err.message;
+  }
+});
+
+function logout() {
+  token = null;
+  localStorage.removeItem(&quot;dm_token&quot;);
+  $(&quot;app&quot;).hidden = true;
+  $(&quot;login&quot;).hidden = false;
+}
+$(&quot;logout&quot;).onclick = logout;
+
+/* ---- Load ---- */
+async function start() {
+  $(&quot;login&quot;).hidden = true;
+  $(&quot;app&quot;).hidden = false;
+  $(&quot;grid&quot;).innerHTML = &#x27;&lt;div class=&quot;skel&quot;&gt;&lt;/div&gt;&#x27;.repeat(6);
+  loadStatus();
+  try {
+    rules = await call(&quot;/rules&quot;);
+  } catch { return; }
+  renderRules();
+  loadMedia();
+  loadLog();
+}
+
+async function loadStatus() {
+  try {
+    const s = await call(&quot;/status&quot;);
+    $(&quot;dot&quot;).className = &quot;dot &quot; + (s.connected ? &quot;on&quot; : &quot;off&quot;);
+    $(&quot;statusText&quot;).textContent = s.connected ? &quot;@&quot; + s.username + &quot; 연결됨&quot; : &quot;연결 안 됨: &quot; + (s.error || &quot;&quot;);
+  } catch {
+    $(&quot;dot&quot;).className = &quot;dot off&quot;;
+    $(&quot;statusText&quot;).textContent = &quot;서버에 연결할 수 없어요&quot;;
+  }
+  $(&quot;statusText&quot;).parentElement.title = $(&quot;statusText&quot;).textContent;
+}
+
+async function loadMedia(after) {
+  $(&quot;moreBtn&quot;).hidden = true;
+  try {
+    const r = await call(&quot;/media&quot; + (after ? &quot;?after=&quot; + encodeURIComponent(after) : &quot;&quot;));
+    media = after ? media.concat(r.items) : r.items;
+    nextCursor = r.next;
+    renderGrid();
+    renderRules(); // refresh thumbnails in the rules list
+  } catch (err) {
+    $(&quot;grid&quot;).innerHTML = &#x27;&lt;div class=&quot;empty glass&quot;&gt;게시물을 불러오지 못했어요: &#x27; + esc(err.message) + &quot;&lt;/div&gt;&quot;;
+  }
+}
+$(&quot;moreBtn&quot;).onclick = () =&gt; loadMedia(nextCursor);
+
+async function loadLog() {
+  try {
+    const items = await call(&quot;/log&quot;);
+    $(&quot;log&quot;).innerHTML = items.length
+      ? items.map(logRow).join(&quot;&quot;)
+      : &#x27;&lt;div class=&quot;empty&quot;&gt;아직 없어요. 댓글이 달리면 여기에 기록돼요.&lt;/div&gt;&#x27;;
+  } catch {}
+}
+$(&quot;refreshLog&quot;).onclick = loadLog;
+
+function logRow(i) {
+  const when = new Date(i.at).toLocaleString(&quot;ko-KR&quot;, { month: &quot;short&quot;, day: &quot;numeric&quot;, hour: &quot;2-digit&quot;, minute: &quot;2-digit&quot; });
+  const label = { sent: &quot;보냄&quot;, skipped: &quot;건너뜀&quot;, error: &quot;오류&quot; }[i.type] || i.type;
+  let what = &quot;&quot;;
+  if (i.user) what += &quot;&lt;b&gt;@&quot; + esc(i.user) + &quot;&lt;/b&gt; &quot;;
+  if (i.text) what += &quot;“&quot; + esc(i.text) + &quot;” &quot;;
+  if (i.type === &quot;sent&quot; &amp;&amp; i.replied) what += &quot;· 공개 답글도 달았어요&quot;;
+  if (i.reason) what += &quot;· &quot; + esc({ &quot;no keyword&quot;: &quot;키워드 없음&quot;, &quot;already sent to this person&quot;: &quot;이미 보낸 분&quot; }[i.reason] || i.reason);
+  if (i.detail) what += esc(i.detail);
+  return &#x27;&lt;div class=&quot;log-row&quot;&gt;&lt;span class=&quot;when&quot;&gt;&#x27; + when + &#x27;&lt;/span&gt;&lt;span class=&quot;kind &#x27; + esc(i.type) + &#x27;&quot;&gt;&#x27; + label + &#x27;&lt;/span&gt;&lt;span class=&quot;what&quot;&gt;&#x27; + what + &quot;&lt;/span&gt;&lt;/div&gt;&quot;;
+}
+
+/* ---- Render ---- */
+window.noImg = (el) =&gt; (el.style.visibility = &quot;hidden&quot;);
+const thumbOf = (m) =&gt; (m &amp;&amp; (m.thumbnail_url || (m.media_type !== &quot;VIDEO&quot; ? m.media_url : &quot;&quot;))) || &quot;&quot;;
+const ruleFor = (id) =&gt; rules.find((r) =&gt; r.mediaId === id);
+
+function renderGrid() {
+  $(&quot;grid&quot;).innerHTML = media.length ? media.map((m) =&gt; {
+    const r = ruleFor(m.id);
+    const badge = r ? &#x27;&lt;span class=&quot;badge&#x27; + (r.enabled ? &quot;&quot; : &quot; paused&quot;) + &#x27;&quot;&gt;&#x27; + (r.enabled ? &quot;💌 DM 켜짐&quot; : &quot;꺼짐&quot;) + &quot;&lt;/span&gt;&quot; : &quot;&quot;;
+    return &#x27;&lt;button class=&quot;reel glass&quot; data-id=&quot;&#x27; + esc(m.id) + &#x27;&quot;&gt;&#x27; + badge +
+      &#x27;&lt;img loading=&quot;lazy&quot; onerror=&quot;noImg(this)&quot; src=&quot;&#x27; + esc(thumbOf(m)) + &#x27;&quot; alt=&quot;&quot;&gt;&#x27; +
+      &#x27;&lt;div class=&quot;cap&quot;&gt;&#x27; + esc(firstLine(m.caption) || (m.media_product_type === &quot;REELS&quot; ? &quot;릴스&quot; : &quot;게시물&quot;)) + &quot;&lt;/div&gt;&lt;/button&gt;&quot;;
+  }).join(&quot;&quot;) : &#x27;&lt;div class=&quot;empty glass&quot;&gt;게시물이 없어요.&lt;/div&gt;&#x27;;
+  $(&quot;moreBtn&quot;).hidden = !nextCursor;
+  $(&quot;grid&quot;).querySelectorAll(&quot;.reel&quot;).forEach((el) =&gt; (el.onclick = () =&gt; openEditor(el.dataset.id)));
+}
+
+function renderRules() {
+  const on = rules.filter((r) =&gt; r.enabled).length;
+  $(&quot;ruleCount&quot;).hidden = !rules.length;
+  $(&quot;ruleCount&quot;).textContent = on + &quot;개 켜짐&quot;;
+  $(&quot;rules&quot;).innerHTML = rules.length ? rules.map((r) =&gt; {
+    const m = media.find((x) =&gt; x.id === r.mediaId);
+    const kw = r.keywords.length ? r.keywords.map((k) =&gt; &#x27;&lt;span class=&quot;kw&quot;&gt;&#x27; + esc(k) + &quot;&lt;/span&gt;&quot;).join(&quot;&quot;) : &#x27;&lt;span class=&quot;kw&quot;&gt;모든 댓글&lt;/span&gt;&#x27;;
+    return &#x27;&lt;div class=&quot;rule glass&quot; data-id=&quot;&#x27; + esc(r.mediaId) + &#x27;&quot;&gt;&#x27; +
+      &#x27;&lt;img onerror=&quot;noImg(this)&quot; src=&quot;&#x27; + esc(thumbOf(m)) + &#x27;&quot; alt=&quot;&quot;&gt;&#x27; +
+      &#x27;&lt;div class=&quot;body&quot;&gt;&lt;div class=&quot;t&quot;&gt;&#x27; + esc(firstLine(r.caption) || &quot;게시물&quot;) + &quot;&lt;/div&gt;&quot; +
+      &#x27;&lt;div class=&quot;m&quot;&gt;&#x27; + kw + &quot; → &quot; + esc(r.message) + &quot;&lt;/div&gt;&lt;/div&gt;&quot; +
+      &#x27;&lt;span class=&quot;pill&#x27; + (r.enabled ? &quot;&quot; : &quot; paused&quot;) + &#x27;&quot;&gt;&#x27; + (r.enabled ? &quot;켜짐&quot; : &quot;꺼짐&quot;) + &quot;&lt;/span&gt;&lt;/div&gt;&quot;;
+  }).join(&quot;&quot;) : &#x27;&lt;div class=&quot;empty glass&quot;&gt;아직 없어요. 아래에서 게시물을 골라 설정하세요.&lt;/div&gt;&#x27;;
+  $(&quot;rules&quot;).querySelectorAll(&quot;.rule&quot;).forEach((el) =&gt; (el.onclick = () =&gt; openEditor(el.dataset.id)));
+}
+
+/* ---- Editor ---- */
+function openEditor(id) {
+  const r = ruleFor(id);
+  const m = media.find((x) =&gt; x.id === id) || { id, caption: r?.caption, permalink: r?.permalink };
+  editing = m;
+  $(&quot;edThumb&quot;).src = thumbOf(m);
+  $(&quot;edCap&quot;).textContent = m.caption || &quot;&quot;;
+  $(&quot;edLink&quot;).href = m.permalink || r?.permalink || &quot;#&quot;;
+  $(&quot;edEnabled&quot;).checked = r ? r.enabled : true;
+  $(&quot;edKeywords&quot;).value = r ? r.keywords.join(&quot;, &quot;) : &quot;&quot;;
+  $(&quot;edMessage&quot;).value = r ? r.message : &quot;&quot;;
+  $(&quot;edReply&quot;).value = r ? r.publicReply : &quot;&quot;;
+  $(&quot;deleteBtn&quot;).hidden = !r;
+  updatePreview();
+  $(&quot;scrim&quot;).classList.add(&quot;open&quot;);
+  $(&quot;sheet&quot;).classList.add(&quot;open&quot;);
+  setTimeout(() =&gt; $(&quot;edMessage&quot;).focus({ preventScroll: true }), 300);
+}
+function closeEditor() {
+  $(&quot;scrim&quot;).classList.remove(&quot;open&quot;);
+  $(&quot;sheet&quot;).classList.remove(&quot;open&quot;);
+  editing = null;
+}
+$(&quot;closeSheet&quot;).onclick = closeEditor;
+$(&quot;scrim&quot;).onclick = closeEditor;
+document.addEventListener(&quot;keydown&quot;, (e) =&gt; { if (e.key === &quot;Escape&quot;) closeEditor(); });
+
+function updatePreview() {
+  const v = $(&quot;edMessage&quot;).value;
+  $(&quot;edCount&quot;).textContent = v.length + &quot; / 1000&quot;;
+  $(&quot;edPreview&quot;).textContent = v || &quot;여기에 DM 내용이 보여요.&quot;;
+}
+$(&quot;edMessage&quot;).addEventListener(&quot;input&quot;, updatePreview);
+
+$(&quot;sheet&quot;).addEventListener(&quot;submit&quot;, async (e) =&gt; {
+  e.preventDefault();
+  if (!editing) return;
+  const prev = ruleFor(editing.id);
+  const rule = {
+    mediaId: editing.id,
+    permalink: editing.permalink || &quot;&quot;,
+    caption: editing.caption || &quot;&quot;,
+    keywords: $(&quot;edKeywords&quot;).value.split(&quot;,&quot;).map((s) =&gt; s.trim()).filter(Boolean),
+    message: $(&quot;edMessage&quot;).value.trim(),
+    publicReply: $(&quot;edReply&quot;).value.trim(),
+    enabled: $(&quot;edEnabled&quot;).checked,
+    createdAt: prev?.createdAt, // keep the original start time; older comments are never DMed
+  };
+  await saveRules(rules.filter((r) =&gt; r.mediaId !== editing.id).concat(rule), &quot;저장했어요 ✓&quot;);
+});
+
+$(&quot;deleteBtn&quot;).onclick = async () =&gt; {
+  if (!editing) return;
+  await saveRules(rules.filter((r) =&gt; r.mediaId !== editing.id), &quot;삭제했어요&quot;);
+};
+
+async function saveRules(next, msg) {
+  $(&quot;saveBtn&quot;).disabled = true;
+  try {
+    rules = await call(&quot;/rules&quot;, { method: &quot;PUT&quot;, body: JSON.stringify(next) });
+    renderRules();
+    renderGrid();
+    closeEditor();
+    toast(msg);
+  } catch (err) {
+    toast(&quot;오류: &quot; + err.message);
+  } finally {
+    $(&quot;saveBtn&quot;).disabled = false;
+  }
+}
+
+/* ---- Utils ---- */
+function esc(s) {
+  return String(s ?? &quot;&quot;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, (c) =&gt; ({ &quot;&amp;&quot;: &quot;&amp;amp;&quot;, &quot;&lt;&quot;: &quot;&amp;lt;&quot;, &quot;&gt;&quot;: &quot;&amp;gt;&quot;, &#x27;&quot;&#x27;: &quot;&amp;quot;&quot;, &quot;&#x27;&quot;: &quot;&amp;#39;&quot; }[c]));
+}
+const firstLine = (s) =&gt; String(s || &quot;&quot;).split(&quot;\n&quot;)[0].slice(0, 80);
+function toast(msg) {
+  const t = $(&quot;toast&quot;);
+  t.textContent = msg;
+  t.classList.add(&quot;show&quot;);
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() =&gt; t.classList.remove(&quot;show&quot;), 2200);
+}
+
+if (token) start();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+```
+</textarea></details>
+  </div>
+  <p class="small">👀 예시 화면이에요. 게시물을 고르고, 키워드와 DM 내용만 적으면 돼요.</p>
+
+  <section>
+    <h2>🎒 준비물</h2>
+    <ul class="needs">
+      <li class="glass"><b>💻 컴퓨터 + <svg class="ic" viewBox="0 0 24 24" fill="#4285F4" aria-hidden="true"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></svg>크롬<i class="fee free">무료</i></b><span>AI가 내 컴퓨터에서 직접 작업해요. 만들 때만 필요하고, 만든 뒤에는 휴대폰으로 관리해요.</span></li>
+      <li class="glass"><b><svg class="ic" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude 유료 구독 · 데스크톱 앱<i class="fee paid">유료</i></b><span>설치를 대신 해 주는 AI예요. 만들 때만 쓰고, 자동 DM이 돌아가는 데에는 구독이 필요 없어요.</span></li>
+      <li class="glass"><b><svg class="ic" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude <svg class="ic" viewBox="0 0 24 24" fill="#4285F4" aria-hidden="true"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></svg>크롬 확장<i class="fee free">무료</i></b><span>AI가 크롬에서 설정 화면을 대신 눌러 줘요. 설치는 무료지만 Claude 구독이 있어야 써요.</span></li>
+      <li class="glass"><b><svg class="ic" viewBox="0 0 24 24" fill="#E4405F" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>인스타그램 프로페셔널 · 공개 계정<i class="fee free">무료</i></b><span>비즈니스 또는 크리에이터 계정이어야 해요. 인스타그램 설정에서 무료로 바꿀 수 있어요.</span></li>
+      <li class="glass"><b><svg class="ic" viewBox="0 0 24 24" fill="#0467DF" aria-hidden="true"><path d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"/></svg>페이스북 계정<i class="fee free">무료</i></b><span>인스타그램이 DM을 보내도록 허락받는 곳이에요. Meta 개발자 등록도 무료예요.</span></li>
+      <li class="glass"><b><svg class="ic" viewBox="0 0 24 24" fill="#F38020" aria-hidden="true"><path d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></svg>Cloudflare 계정<i class="fee free">무료</i></b><span>자동 DM이 24시간 돌아가는 곳이에요. 카드 등록 없이 무료로 써요.</span></li>
+    </ul>
+    <p class="small">🔑 크롬에 인스타그램 · 페이스북을 로그인해 두세요. <svg class="ic" viewBox="0 0 24 24" fill="#0E1116" aria-hidden="true"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>ChatGPT 등 다른 AI 에이전트도 되지만 <svg class="ic" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude가 가장 안정적이에요.</p>
+  </section>
+
+  <section>
+    <h2>🚀 순서</h2>
+    <ol class="steps">
+      <li class="glass">프롬프트 복사해 <svg class="ic" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude에 붙여넣기 📋</li>
+      <li class="glass"><svg class="ic" viewBox="0 0 24 24" fill="#0467DF" aria-hidden="true"><path d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"/></svg>Meta · <svg class="ic" viewBox="0 0 24 24" fill="#F38020" aria-hidden="true"><path d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></svg>Cloudflare 로그인하고 허용 누르기 ✅</li>
+      <li class="glass">열리는 화면에 키 3개 붙여넣기 🔑</li>
+      <li class="glass">게시물 고르고 DM 내용 쓰기 💌</li>
+    </ol>
+    <p class="small">⏱️ 20~30분쯤 걸려요. 나중에 바꿀 땐 같은 대화에서 <span class="say">비밀번호 바꿔줘</span></p>
+  </section>
+
+  <section>
+    <h2>💡 이렇게 동작해요</h2>
+    <ul class="how">
+      <li class="glass"><b>🎯</b>게시물마다 키워드와 DM 내용을 따로 정해요. 키워드를 비우면 모든 댓글에 보내요.</li>
+      <li class="glass"><b>1️⃣</b>한 분께는 게시물당 DM 한 번만 보내요. 내 댓글에는 보내지 않아요.</li>
+      <li class="glass"><b>💬</b>"DM으로 보내드렸어요" 같은 공개 답글도 자동으로 달 수 있어요.</li>
+      <li class="glass"><b>📱</b>설정 페이지는 비밀번호로 잠겨 있고, 휴대폰에서도 열려요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <details class="fold glass">
+      <summary>🆘 막힐 때</summary>
+      <ul>
+        <li><b>AI가 크롬을 못 다뤄요.</b> 크롬 확장이 설치되어 있고 같은 계정으로 로그인되어 있는지 확인하세요.</li>
+        <li><b>Meta 화면이 설명과 달라요.</b> Meta 개발자 화면은 자주 바뀌어요. AI에게 "화면이 달라, 비슷한 메뉴 찾아줘"라고 말하세요.</li>
+        <li><b>설정 페이지에 "연결 안 됨"이 떠요.</b> 토큰이 잘못 들어간 거예요. "토큰 다시 넣을래"라고 말하고 새 토큰을 붙여넣으세요.</li>
+        <li><b>댓글을 달았는데 DM이 안 와요.</b> 내 계정으로 단 댓글은 무시돼요. 다른 계정으로 시험하세요. 그래도 안 되면 Meta 앱이 "라이브" 상태인지, 인스타그램 앱의 "메시지 액세스 허용"이 켜져 있는지 확인하세요.</li>
+        <li><b>예전 댓글에는 DM이 안 가요.</b> 자동 DM을 켜기 전에 달린 댓글에는 보내지 않아요. 이미 직접 답한 분께 또 보내지 않기 위해서예요.</li>
+        <li><b>중간에 멈췄어요.</b> "이어서 해줘"라고 말하세요. 사용량 한도에 걸렸다면 풀린 뒤에 이어서 하세요.</li>
+        <li><b>로그인, 비밀번호, 키 3개</b>는 항상 내가 직접 입력해요. AI에게 알려 주거나 채팅창에 붙여넣지 마세요.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section>
+    <h2>📌 꼭 읽어 주세요</h2>
+    <p>개인이 무료로 나누는 노하우예요. 결과를 보장하지 않으며, 사용에 따른 책임은 사용하는 분에게 있어요.</p>
+    <details class="fold glass" style="margin-top:14px">
+      <summary>전체 안내 보기</summary>
+      <ul>
+        <li><b>개인이 무료로 공유하는 노하우예요.</b> 이 가이드와 프롬프트는 hachizip이 직접 만들어 쓰는 방법을 나누는 것이며, 인스타그램(Meta), Cloudflare, Anthropic, OpenAI, ManyChat과 아무 관련이 없고 이들의 승인이나 후원을 받지 않았어요. 각 상표의 권리는 각 회사에 있어요.</li>
+        <li><b>결과를 보장하지 않아요.</b> 있는 그대로 제공되며, 정상 작동, DM 전달, 팔로워나 수익 증가를 보장하지 않아요. Meta나 Cloudflare의 화면, 정책, 무료 범위가 바뀌면 예고 없이 작동하지 않을 수 있어요.</li>
+        <li><b>Meta가 추가 심사를 요구할 수 있어요.</b> 내 계정에만 쓰는 앱은 보통 심사 없이 쓸 수 있다고 안내되어 있지만, Meta 문서에는 댓글 알림에 고급 액세스(앱 검수)가 필요하다는 설명도 함께 있어요. 다른 사람의 댓글에 DM이 가지 않는다면 이 경우일 수 있고, 그때는 Meta의 심사를 직접 받아야 해요.</li>
+        <li><b>인스타그램의 제한을 따라요.</b> 댓글 하나에 DM은 한 번, 댓글이 달린 뒤 7일 안에만 보낼 수 있어요. 받는 분이 팔로워가 아니면 DM이 메시지 요청함으로 들어가요.</li>
+        <li><b>무료 범위에는 한도가 있어요.</b> Cloudflare 무료 요금제 기준으로 하루에 처리할 수 있는 댓글은 대략 300개 안팎이에요. 그보다 많으면 그날은 일부 댓글에 DM이 가지 않을 수 있어요.</li>
+        <li><b>인스타그램 규정을 지키는 것은 본인의 책임이에요.</b> 받는 분이 원하지 않는 광고성 DM, 팔로우를 해야만 링크를 주는 조건, 참여 수를 늘리려는 댓글 유도는 인스타그램 스팸 규정에 어긋날 수 있어요. 광고나 수수료 링크를 보낸다면 표시 의무도 직접 확인하세요.</li>
+        <li><b>키 3개는 절대 공유하지 마세요.</b> 앱 시크릿 코드, 액세스 토큰, 설정 페이지 비밀번호를 아는 사람은 내 계정으로 DM을 보낼 수 있어요. AI 채팅창, 캡처 화면, 릴스에 노출되지 않게 하세요. 노출됐다면 Meta에서 다시 발급하세요.</li>
+        <li><b>AI에게 주는 권한을 직접 읽고 결정하세요.</b> AI가 내 컴퓨터와 크롬을 다루게 돼요. 프롬프트를 먼저 읽어 보고, 권한 요청은 내용을 확인한 뒤 허용하세요.</li>
+        <li><b>댓글 단 분의 정보를 다루게 돼요.</b> 댓글 내용과 사용자 이름이 내 Cloudflare 계정에 최근 100건까지 기록돼요. 설정 과정에서 만들어지는 개인정보 처리방침 페이지에 이 내용이 적혀 있어요.</li>
+        <li><b>비용은 본인 부담이에요.</b> AI 구독료와 사용량은 각자 부담해요. 무료 범위를 넘겨 유료 요금제를 쓰게 되면 그 비용도 본인 부담이에요.</li>
+        <li><b>hachizip은 여러분의 정보를 받지 않아요.</b> 모든 것은 여러분의 컴퓨터와 계정에만 만들어지고, 계정 정보나 키, DM 내용이 hachizip에게 전달되지 않아요. 설정 페이지 맨 아래에 "made with hachizip's template" 문구가 들어가요.</li>
+        <li><b>개별 지원은 어려워요.</b> 오류 해결이나 업데이트를 약속하지 않아요. 이 내용은 법률 자문이 아니에요.</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer><a href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener">@hachizip</a> · 2026.12.04 · <a href="guide.pdf">PDF</a> · <a href="https://sujinjung.com/ggultip1/">꿀팁 1</a></footer>
+</main>
+<script>
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  const t = document.getElementById('prompt-' + b.dataset.copy), label = b.textContent;
+  try { await navigator.clipboard.writeText(t.value); }
+  catch (err) { t.closest('details').open = true; t.select(); document.execCommand('copy'); }
+  b.textContent = '복사했어요';
+  setTimeout(() => { b.textContent = label; }, 2000);
+}));
+document.addEventListener('pointermove', e => {
+  const g = e.target.closest && e.target.closest('.glass');
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, { passive: true });
+window.addEventListener('beforeprint', () => document.querySelectorAll('.fold').forEach(d => { d.open = true; }));
+</script>
+</body>
+</html>

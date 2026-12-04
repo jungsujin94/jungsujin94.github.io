@@ -1,0 +1,1336 @@
+# Build my own Instagram auto-DM (comment → DM)
+
+You are an AI agent working on my own computer. Set up a free tool for my Instagram account: when someone comments on one of my reels or posts, they automatically get a DM with the message I chose. It uses Meta's official Instagram API and runs on my own free Cloudflare account. You do the work; I only log in, click the approval buttons, and paste three keys.
+
+I am not a developer. **Talk to me in Korean**, in short plain sentences, and tell me what you are about to do before each step. When I have to do something myself, tell me exactly where to click.
+
+## What you need
+
+1. You can run shell commands and write files on this computer.
+2. You can control my Chrome browser, where I am logged in to Instagram and Facebook.
+
+If you cannot do either one, stop now and tell me in Korean what I need to install or switch on. Do not try to work around it.
+
+## Rules
+
+1. Never type a password and never create an account for me. When a login, sign-up, phone or email check, or password re-entry is needed (Facebook, Instagram, Meta for Developers, Cloudflare), ask me to do it in the browser and wait.
+2. Three values are secret: the **App secret**, the **access token**, and the **settings page password**. Never read them out, copy them, type them, save them, or put them in the chat or in a command. I copy them into the setup form myself. If one is visible on screen, do not repeat it. Never ask me to paste one into this chat.
+3. Buttons that give access to my accounts are mine to click: Allow, 허용, 수락, Continue as, "I understand" and similar consent screens. Bring me to the button, tell me what it grants, and wait.
+4. Create exactly one Meta app and one Cloudflare worker for this. Work only inside the folder `auto-dm` in my home folder. Do not touch, delete or change anything else in my accounts or on my computer.
+5. Use the three files at the end of this prompt exactly as given. Do not redesign the page or rewrite the code. If something fails, fix the setup, not the template.
+6. On Instagram, do not like, follow, comment, message, post or change anything, except the single switch in Step 6 that I turn on myself.
+7. Keep the "made with hachizip's template" credit on the settings page.
+8. Meta's dashboard changes often and shows Korean or English depending on the account. The labels below are a guide; if a label differs, find the closest match, and if you are unsure, show me the screen and ask.
+
+## Step 0 - Check my account
+
+Ask me for my Instagram username. Then confirm with me:
+
+- The account is a **Professional** account (Business or Creator). If not: Instagram app → 설정 → 계정 유형 및 도구 → 프로페셔널 계정으로 전환. It is free.
+- The account is **public**. Private accounts do not get comment notifications from Meta.
+- I have a Facebook account I can log in to.
+
+If the folder `auto-dm` already exists in my home folder and contains `.autodm.json`, skip to "Changing things later".
+
+## Step 1 - Files
+
+1. Check for Node.js 18 or newer (`node --version`). If it is missing, install it (Windows: `winget install OpenJS.NodeJS.LTS`; Mac: `brew install node` or the installer from nodejs.org) and tell me when I need to approve something. Open a new shell afterwards so `node` is found.
+2. Create the folder `auto-dm` in my home folder, with a subfolder `src`.
+3. Save the three files from the end of this prompt, in UTF-8, character for character: `setup.mjs`, `src/index.js`, `src/page.html`.
+4. Run `node setup.mjs check` inside `auto-dm`. The last line must be `FINGERPRINT 3e13dcab8a94`. If it differs, a file was not copied exactly. The lines above it show a short code per file; the correct ones are:
+   - `setup.mjs 7065b180`
+   - `src/index.js e2213c4c`
+   - `src/page.html d7dfd5dd`
+   Rewrite the file whose code differs and check again. If a file still differs after two tries, download that file instead from `https://sujinjung.com/ggultip2/files/NAME` (for example `curl -o src/index.js https://sujinjung.com/ggultip2/files/src/index.js`) and check again.
+
+## Step 2 - Meta app (in Chrome)
+
+Open `https://developers.facebook.com/apps`. If Meta asks me to register as a developer, I do that myself (it is free and may ask for a phone check).
+
+1. **Create app** (앱 만들기). App name: `USERNAME-dm`. Use case: **Manage messaging & content on Instagram** (Instagram에서 메시지 및 콘텐츠 관리). When it asks for a business portfolio (비즈니스 포트폴리오), choose mine or let me create one. Finish creating the app. If Facebook asks for my password, I type it.
+2. **App roles → Roles** (앱 역할 → 역할) → **Add people** (사람 추가) → **Instagram Tester** (Instagram 테스터) → enter my Instagram username.
+3. Open `https://www.instagram.com/accounts/manage_access/` → **Tester invites** (테스터 초대). I click **Accept** (수락).
+4. Back in the app: **Use cases** (이용 사례) → Instagram → **API setup with Unified login** (통합 로그인으로 API 설정). In section 2, **Generate access token** (액세스 토큰 생성), click **Add account** (계정 추가). I log in to Instagram and approve.
+5. Keep this tab open.
+
+## Step 3 - Cloudflare and deploy
+
+1. Inside `auto-dm`, start `node setup.mjs run --username USERNAME` in the background and keep reading its output. It prints one line per event.
+2. `CLOUDFLARE_LOGIN`: a browser tab opens. If I have no Cloudflare account, I sign up myself (free, no card needed), confirm my email, then click **Allow**. Wait for me.
+3. `FORM http://127.0.0.1:8766/`: a local page opens with three boxes. This page exists only on my computer. Do not type in it. Help me fill it, one box at a time:
+   - **앱 시크릿 코드**: open the Meta app → **App settings → Basic** (앱 설정 → 기본 설정). I click **Show** (표시) next to App secret, copy it, and paste it into box 1.
+   - **액세스 토큰**: go back to the Unified login setup tab, section 2. I click **Generate token** (토큰 생성) next to my account, approve, copy the token (it starts with `EAA`), and paste it into box 2.
+   - **설정 페이지 비밀번호**: I choose a new password of 8 characters or more and remember it.
+   - I press **저장하고 배포하기** and wait about a minute.
+4. If the output shows `NEED_SUBDOMAIN <link>`: open that link in Chrome. I choose my free `workers.dev` address there. Then I press the button on the form again.
+5. If the output shows `DEPLOY_FAILED` or `SECRETS_FAILED`, read the text after it, fix the cause (for example an unconfirmed Cloudflare email), and tell me to press the button again. Run the command again only if it has exited.
+6. When the output shows `DONE`, note the four lines before it: `SETTINGS_URL`, `CALLBACK_URL`, `VERIFY_TOKEN` and `PRIVACY_URL`. They are also saved in `auto-dm/.autodm.json`. These are not secret.
+
+## Step 4 - Connect the webhook (Meta)
+
+In the Unified login setup tab, section 3, **Configure webhooks** (Webhooks 구성):
+
+1. Paste `CALLBACK_URL` into Callback URL (콜백 URL) and `VERIFY_TOKEN` into Verify token (인증 토큰).
+2. Click **Verify and save** (확인 및 저장). If it fails, check that both values are exact and try once more.
+3. Turn on **Subscribe** (구독) for the **comments** field only.
+
+## Step 5 - Make the app Live
+
+Meta only delivers real comments to apps that are Live.
+
+1. In **App settings → Basic**, put `PRIVACY_URL` into **Privacy policy URL** (개인정보처리방침 URL) and save. Pick a category if it asks.
+2. Switch the app from Development to **Live** (**Publish** / 게시). Show me the confirmation and let me click it.
+3. If Meta refuses or asks for something else (for example business verification), stop and tell me exactly what it says. Do not submit anything for review without my "yes".
+
+## Step 6 - One switch on my phone
+
+Tell me to do this in the Instagram app: **설정 → 메시지 및 스토리 답장 → 메시지 관리 → 연결된 도구 → 메시지 액세스 허용** (Settings → Messages and story replies → Message controls → Connected tools → Allow access to messages). Wait until I say it is on.
+
+## Step 7 - Try it
+
+1. Open `SETTINGS_URL` in Chrome. I type my password myself.
+2. The top bar should say `@USERNAME 연결됨`. If it says `연결 안 됨`, the token is wrong: run Step 3 again and have me paste a fresh token (leave the other boxes empty).
+3. Have me tap a reel, type a keyword (for example `테스트`) and a short DM, and press 저장.
+4. Ask me to comment that keyword on that reel **from a different account** (a friend's or a second account). My own comments are ignored on purpose.
+5. Within a minute the other account should get the DM, and **최근 활동** on the settings page should show `보냄`.
+
+If nothing shows up after two minutes, check in this order and tell me what you find:
+
+- Is the app **Live**?
+- Is **comments** subscribed in section 3, and did Verify and save succeed?
+- Is the "메시지 액세스 허용" switch on?
+- Is my account public and Professional?
+- Does 최근 활동 show `오류`? Read the message to me.
+
+If all of those are right and comments from other people still never arrive, Meta may be requiring **Advanced Access** (App Review) for comment notifications on my app. Tell me that plainly, show me the **App Review** (앱 검수) page, and let me decide. Do not try to get around it.
+
+## Finish
+
+Tell me in Korean:
+
+- my settings page address, and that I should bookmark it on my phone too;
+- how to use it: tap a post, write the DM, save;
+- the limits: one DM per comment, only within 7 days of the comment; one DM per person per post; comments written before I set up a post's DM are not answered;
+- that I must never share my App secret, token or password, and that I can change the password by saying "비밀번호 바꿔줘" here.
+
+## Changing things later
+
+When the folder already exists, or I ask for a change:
+
+- **New password or new token**: run `node setup.mjs run` again. I fill only the box I want to change and leave the others empty. The webhook values stay the same.
+- **It stopped working**: open the settings page and read 최근 활동 and the top bar, then go through the checklist in Step 7.
+- **Remove everything**: only when I clearly ask. Delete the worker in my Cloudflare dashboard and the app in Meta, and show me each confirmation before clicking.
+
+## Files
+
+### setup.mjs
+
+```js
+#!/usr/bin/env node
+// Instagram auto-DM: setup helper (hachizip template).
+//   node setup.mjs check                  prints FINGERPRINT of the three template files
+//   node setup.mjs run --username NAME    Cloudflare login, storage, a local form for the keys, deploy
+// Safe to run again: storage, the verify token and earlier keys are kept.
+
+import { spawnSync, spawn } from "node:child_process";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import http from "node:http";
+
+const ROOT = fileURLToPath(new URL(".", import.meta.url));
+const at = (p) => ROOT + p;
+const FILES = ["setup.mjs", "src/index.js", "src/page.html"];
+const PORT = 8766;
+const isWin = process.platform === "win32";
+
+/* ---------------- check ---------------- */
+
+function fingerprint() {
+  const h = createHash("sha1");
+  const parts = [];
+  for (const f of FILES) {
+    if (!existsSync(at(f))) { parts.push(f + " MISSING"); continue; }
+    const body = readFileSync(at(f), "utf8").replace(/^﻿/, "").split(/\r?\n/).map((l) => l.trimEnd()).join("\n").trim();
+    h.update(f + "\n" + body + "\n");
+    parts.push(f + " " + createHash("sha1").update(body).digest("hex").slice(0, 8));
+  }
+  return { all: h.digest("hex").slice(0, 12), parts };
+}
+
+/* ---------------- helpers ---------------- */
+
+function say(line) { process.stdout.write(line + "\n"); }
+function fail(msg) { say("FAILED " + msg); process.exit(1); }
+
+function run(cmd, args, { input, quiet } = {}) {
+  const r = spawnSync(isWin ? cmd + ".cmd" : cmd, args, {
+    cwd: ROOT, input, encoding: "utf8", shell: isWin,
+    stdio: quiet || input !== undefined ? ["pipe", "pipe", "pipe"] : "inherit",
+  });
+  return { ok: r.status === 0, out: (r.stdout || "") + (r.stderr || "") };
+}
+const wrangler = (args, opts) => run("npx", ["wrangler", ...args], opts);
+
+function openBrowser(url) {
+  const c = isWin ? ["cmd", ["/c", "start", "", url]] : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]];
+  try { spawn(c[0], c[1], { stdio: "ignore", detached: true }).unref(); } catch {}
+}
+
+const PACKAGE = {
+  name: "auto-dm", private: true, type: "module",
+  scripts: { setup: "node setup.mjs run", deploy: "wrangler deploy" },
+  devDependencies: { wrangler: "^4.0.0" },
+};
+
+const tomlFor = (name, username, kvId) => `name = "${name}"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+IG_USERNAME = "${username}"
+GRAPH_VERSION = "v27.0"
+GRAPH_HOST = "graph.facebook.com"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "${kvId}"
+
+# The settings page (src/page.html) is bundled into the worker as text.
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+`;
+
+/* ---------------- the local form ---------------- */
+
+const FORM = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자동 DM 설정</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:15px;line-height:24px;color:#1A1410;background:#F7EEE4;word-break:keep-all;padding:32px 16px}
+main{max-width:520px;margin:0 auto;background:rgba(255,255,255,.8);border:1px solid #fff;border-radius:28px;padding:30px 26px;box-shadow:0 22px 44px -22px rgba(60,35,15,.3)}
+h1{font-size:26px;line-height:34px;letter-spacing:-.03em;margin-bottom:6px}
+p{color:#6E6158}
+label{display:block;font-weight:700;margin:22px 0 4px}
+.hint{font-size:13px;line-height:20px;color:#6E6158;margin-bottom:8px}
+input{width:100%;font:inherit;border:1px solid #E7D9CB;border-radius:14px;padding:12px 14px;background:#fff}
+input:focus{outline:none;border-color:#C98A55;box-shadow:0 0 0 4px rgba(201,138,85,.18)}
+button{font:inherit;font-weight:700;color:#fff;border:0;border-radius:999px;padding:13px 22px;cursor:pointer;background:linear-gradient(180deg,#C98A55,#9E5F2C)}
+button:disabled{opacity:.5;cursor:default}
+#go{width:100%;margin-top:26px}
+.err{color:#C4372B;font-size:14px;margin-top:12px;min-height:22px;white-space:pre-wrap}
+.row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.row code{flex:1;min-width:0;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:20px;background:#fff;border:1px solid #E7D9CB;border-radius:12px;padding:9px 12px}
+.row button{padding:8px 14px;font-size:13px;flex:none}
+[hidden]{display:none}
+</style></head><body><main>
+<form id="f">
+  <h1>자동 DM 설정 💌</h1>
+  <p>세 가지만 붙여넣으면 돼요. 입력한 값은 내 Cloudflare 계정에만 저장돼요.</p>
+  <label for="s">1. 앱 시크릿 코드</label>
+  <div class="hint">Meta 앱 → 앱 설정 → 기본 설정 → 앱 시크릿 코드 → 표시</div>
+  <input id="s" type="password" autocomplete="off" placeholder="__KEEP__">
+  <label for="t">2. 액세스 토큰</label>
+  <div class="hint">Meta 앱 → Instagram API 설정(통합 로그인) → 2번 액세스 토큰 생성 → 토큰 생성. EAA로 시작해요.</div>
+  <input id="t" type="password" autocomplete="off" placeholder="__KEEP__">
+  <label for="p">3. 설정 페이지 비밀번호</label>
+  <div class="hint">내가 새로 정하는 비밀번호예요. 8자 이상.</div>
+  <input id="p" type="password" autocomplete="new-password" placeholder="__KEEP__">
+  <button id="go" type="submit">저장하고 배포하기</button>
+  <div class="err" id="e"></div>
+</form>
+<div id="done" hidden>
+  <h1>완료됐어요 ✅</h1>
+  <p>Claude 대화로 돌아가서 "다 했어"라고 말해 주세요.</p>
+  <label>내 설정 페이지</label><div class="row"><code id="u"></code><button type="button" data-c="u">복사</button></div>
+  <label>콜백 URL</label><div class="row"><code id="c"></code><button type="button" data-c="c">복사</button></div>
+  <label>인증 토큰</label><div class="row"><code id="v"></code><button type="button" data-c="v">복사</button></div>
+</div>
+</main>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+$("f").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  $("e").textContent = "";
+  $("go").disabled = true;
+  $("go").textContent = "배포하는 중… (1분쯤 걸려요)";
+  fetch("/submit", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ appSecret: $("s").value.trim(), token: $("t").value.trim(), password: $("p").value }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.error) throw new Error(d.error);
+      $("u").textContent = d.settingsUrl; $("c").textContent = d.callbackUrl; $("v").textContent = d.verifyToken;
+      $("f").hidden = true; $("done").hidden = false;
+    })
+    .catch(function (err) {
+      $("e").textContent = err.message || "실패했어요. 다시 시도해 주세요.";
+      $("go").disabled = false; $("go").textContent = "저장하고 배포하기";
+    });
+});
+document.querySelectorAll("[data-c]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    navigator.clipboard.writeText($(b.dataset.c).textContent);
+    b.textContent = "복사됨"; setTimeout(function () { b.textContent = "복사"; }, 1500);
+  });
+});
+</script></body></html>`;
+
+function validate(v, again) {
+  if (!again || v.appSecret) {
+    if (!/^[0-9a-zA-Z]{16,64}$/.test(v.appSecret)) return "앱 시크릿 코드를 다시 확인해 주세요. 공백 없이 붙여넣어야 해요.";
+  }
+  if (!again || v.token) {
+    if (!v.token.startsWith("EAA")) return "액세스 토큰은 EAA로 시작해야 해요. 통합 로그인 설정 2번의 '토큰 생성'에서 복사해 주세요.";
+    if (/\s/.test(v.token)) return "액세스 토큰에 공백이 들어 있어요.";
+  }
+  if (!again || v.password) {
+    if (v.password.length < 8) return "비밀번호는 8자 이상으로 정해 주세요.";
+  }
+  return "";
+}
+
+/* ---------------- run ---------------- */
+
+async function main() {
+  const [cmd, ...rest] = process.argv.slice(2);
+
+  if (cmd === "check") {
+    const f = fingerprint();
+    for (const p of f.parts) say(p);
+    say("FINGERPRINT " + f.all);
+    return;
+  }
+  if (cmd !== "run") { say("Usage: node setup.mjs check | node setup.mjs run --username NAME"); process.exit(1); }
+
+  const statePath = at(".autodm.json");
+  const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, "utf8")) : {};
+  const i = rest.indexOf("--username");
+  const username = String(i >= 0 ? rest[i + 1] || "" : state.username || "").replace(/^@/, "").toLowerCase();
+  if (!/^[a-z0-9._]{1,30}$/.test(username)) fail("Pass the Instagram username: node setup.mjs run --username NAME");
+  const name = (username.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "my") + "-dm";
+
+  // 1. Tools
+  say("STEP 1/5 tools");
+  if (!existsSync(at("package.json"))) writeFileSync(at("package.json"), JSON.stringify(PACKAGE, null, 2) + "\n");
+  if (!existsSync(at("node_modules/wrangler"))) {
+    if (!run("npm", ["install", "--no-fund", "--no-audit"]).ok) fail("npm install failed. Check the internet connection and Node.js 18+.");
+  }
+
+  // 2. Cloudflare login (the browser opens; the account owner clicks Allow)
+  say("STEP 2/5 cloudflare");
+  const loggedIn = () => /You are logged in/i.test(wrangler(["whoami"], { quiet: true }).out);
+  if (!loggedIn()) {
+    say("CLOUDFLARE_LOGIN a browser window is opening: sign up or log in, then click Allow");
+    wrangler(["login"]);
+    if (!loggedIn()) fail("Cloudflare login did not finish. Run the same command again.");
+  }
+
+  // 3. Storage
+  say("STEP 3/5 storage");
+  let spaces = [];
+  const list = wrangler(["kv", "namespace", "list"], { quiet: true }).out;
+  try { spaces = JSON.parse(list.slice(list.indexOf("["), list.lastIndexOf("]") + 1)); } catch {}
+  let kvId = spaces.some((n) => n.id === state.kvId) ? state.kvId : (spaces.find((n) => n.title === name + "-kv") || {}).id;
+  if (!kvId) {
+    const r = wrangler(["kv", "namespace", "create", name + "-kv"], { quiet: true });
+    kvId = (r.out.match(/"?id"?\s*[:=]\s*"([0-9a-f]{32})"/) || [])[1];
+    if (!kvId) fail("Could not create storage:\n" + r.out.slice(-1500));
+  }
+  const verifyToken = state.verifyToken || randomBytes(12).toString("hex");
+  writeFileSync(at("wrangler.toml"), tomlFor(name, username, kvId));
+  const save = (extra) => writeFileSync(statePath, JSON.stringify({ username, kvId, verifyToken, ...extra }, null, 2) + "\n");
+  save({ url: state.url, deployed: !!state.deployed });
+
+  // 4. Keys: typed by the account owner into a page that only this computer can open
+  say("STEP 4/5 keys");
+  const again = !!state.deployed;
+  const page = FORM.replaceAll("__KEEP__", again ? "비워 두면 전에 넣은 값을 그대로 써요" : "");
+  let busy = false;
+
+  const server = http.createServer((req, res) => {
+    const host = String(req.headers.host || "");
+    if (host !== "127.0.0.1:" + PORT && host !== "localhost:" + PORT) { res.writeHead(403); return res.end(); }
+    if (req.method === "GET" && req.url === "/") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(page);
+    }
+    if (req.method === "POST" && req.url === "/submit" && /application\/json/.test(req.headers["content-type"] || "")) {
+      let raw = "";
+      req.on("data", (c) => { raw += c; if (raw.length > 20000) req.destroy(); });
+      req.on("end", () => {
+        const reply = (obj) => { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(obj)); };
+        if (busy) return reply({ error: "이미 배포하는 중이에요. 잠시만 기다려 주세요." });
+        let v;
+        try { v = JSON.parse(raw); } catch { return reply({ error: "다시 시도해 주세요." }); }
+        v = { appSecret: String(v.appSecret || ""), token: String(v.token || ""), password: String(v.password || "") };
+        const problem = validate(v, again);
+        if (problem) return reply({ error: problem });
+        busy = true;
+        // 5. Deploy, then attach the keys (the worker must exist first)
+        say("STEP 5/5 deploy");
+        const d = wrangler(["deploy"], { quiet: true });
+        if (!d.ok) {
+          busy = false;
+          const link = (d.out.match(/https:\/\/dash\.cloudflare\.com\/[^\s"']*workers\/onboarding/) || [])[0];
+          if (link) { say("NEED_SUBDOMAIN " + link); return reply({ error: "Cloudflare에서 workers.dev 주소를 먼저 정해야 해요. Claude가 열어 주는 페이지에서 주소를 정한 뒤, 이 버튼을 다시 눌러 주세요." }); }
+          say("DEPLOY_FAILED\n" + d.out.slice(-2000));
+          return reply({ error: "배포에 실패했어요. Claude 대화로 돌아가서 알려 주세요." });
+        }
+        const url = (d.out.match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i) || [])[0] || state.url;
+        const secrets = { VERIFY_TOKEN: verifyToken };
+        if (v.appSecret) secrets.IG_APP_SECRET = v.appSecret;
+        if (v.token) secrets.IG_TOKEN = v.token;
+        if (v.password) secrets.ADMIN_PASSWORD = v.password;
+        const s = wrangler(["secret", "bulk"], { input: JSON.stringify(secrets) });
+        if (!s.ok || !url) {
+          busy = false;
+          say("SECRETS_FAILED\n" + s.out.replace(/EAA[0-9A-Za-z]+/g, "EAA…").slice(-1500));
+          return reply({ error: "키를 저장하지 못했어요. Claude 대화로 돌아가서 알려 주세요." });
+        }
+        save({ url, deployed: true });
+        reply({ settingsUrl: url + "/", callbackUrl: url + "/webhook", verifyToken });
+        say("SETTINGS_URL " + url + "/");
+        say("CALLBACK_URL " + url + "/webhook");
+        say("VERIFY_TOKEN " + verifyToken);
+        say("PRIVACY_URL " + url + "/privacy");
+        say("DONE");
+        setTimeout(() => process.exit(0), 1500);
+      });
+      return;
+    }
+    res.writeHead(404); res.end();
+  });
+  server.on("error", (err) => fail("Could not open the form on port " + PORT + ": " + err.message));
+  server.listen(PORT, "127.0.0.1", () => {
+    const url = "http://127.0.0.1:" + PORT + "/";
+    say("FORM " + url);
+    if (!process.env.AUTODM_NO_BROWSER) openBrowser(url);
+  });
+}
+
+main();
+```
+
+### src/index.js
+
+```js
+// Instagram auto-DM: Cloudflare Worker (hachizip template)
+// Receives Instagram comment webhooks, sends a private-reply DM per the rules
+// you set on the settings page, and serves the password-protected settings API.
+
+import PAGE from "./page.html";
+
+const enc = new TextEncoder();
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    const cors = corsHeaders(req, env);
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+
+    try {
+      if (url.pathname === "/webhook") {
+        if (req.method === "GET") return verifyWebhook(url, env);
+        if (req.method === "POST") return receiveWebhook(req, env, ctx);
+      }
+      if (url.pathname.startsWith("/api/")) {
+        const res = await api(req, url, env);
+        for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+        return res;
+      }
+      // The settings page itself (same origin as the API, so no CORS or extra hosting needed).
+      if (url.pathname === "/" && req.method === "GET") {
+        return new Response(PAGE.replaceAll("__IG_USERNAME__", esc(env.IG_USERNAME || "")), {
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "X-Frame-Options": "DENY",
+            "X-Robots-Tag": "noindex, nofollow",
+            "Referrer-Policy": "no-referrer",
+            "Cache-Control": "no-cache",
+          },
+        });
+      }
+      // Public privacy notice. Meta asks for one when the app is switched to Live.
+      if (url.pathname === "/privacy" && req.method === "GET") {
+        return new Response(privacyPage(env), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+      }
+      return new Response("Not found", { status: 404 });
+    } catch (err) {
+      console.error(err);
+      return json({ error: "Server error" }, 500, cors);
+    }
+  },
+
+  // Daily: refresh the token only for the older Instagram-Login token type.
+  // Unified Login system-user tokens don't use this refresh endpoint.
+  async scheduled(_event, env) {
+    if (env.TOKEN_TYPE === "instagram_login") await refreshToken(env);
+  },
+};
+
+/* ---------------- Webhook ---------------- */
+
+function verifyWebhook(url, env) {
+  const ok =
+    url.searchParams.get("hub.mode") === "subscribe" &&
+    url.searchParams.get("hub.verify_token") === env.VERIFY_TOKEN;
+  return ok
+    ? new Response(url.searchParams.get("hub.challenge"))
+    : new Response("Forbidden", { status: 403 });
+}
+
+async function receiveWebhook(req, env, ctx) {
+  const raw = await req.text();
+  const sig = req.headers.get("x-hub-signature-256") || "";
+  const expected = "sha256=" + toHex(await hmac(env.IG_APP_SECRET, raw));
+  if (!safeEqual(sig, expected)) return new Response("Bad signature", { status: 401 });
+
+  const body = JSON.parse(raw);
+  // Answer Meta right away; do the work in the background.
+  ctx.waitUntil(handleEvents(body, env));
+  return new Response("EVENT_RECEIVED");
+}
+
+async function handleEvents(body, env) {
+  const rules = await getRules(env);
+  for (const entry of body.entry || []) {
+    for (const change of entry.changes || []) {
+      if (change.field !== "comments") continue;
+      try {
+        await handleComment(change.value, entry.id, rules, env, entry.time);
+      } catch (err) {
+        const v = change.value || {};
+        await log(env, {
+          type: "error", user: v.from?.username, mediaId: v.media?.id, text: v.text,
+          detail: String(err.message || err),
+        });
+      }
+    }
+  }
+}
+
+async function handleComment(c, ownerId, rules, env, time) {
+  const commentId = c.id;
+  const from = c.from || {};
+  const mediaId = c.media && c.media.id;
+  if (!commentId || !mediaId) return;
+  if (from.id === ownerId || from.username === env.IG_USERNAME) return; // our own comments
+
+  const rule = rules.find((r) => r.mediaId === mediaId && r.enabled);
+  if (!rule) return;
+  // Never DM comments written before this auto-DM was set up.
+  const at = time ? (time > 1e12 ? time : time * 1000) : Date.now();
+  if (rule.createdAt && at < rule.createdAt) return;
+
+  const text = c.text || "";
+  if (!matchesKeywords(text, rule.keywords)) {
+    await log(env, { type: "skipped", reason: "no keyword", user: from.username, mediaId, text });
+    return;
+  }
+
+  // Each comment only once, and each person only once per reel.
+  if (await env.KV.get(`done:${commentId}`)) return;
+  const personKey = `sent:${mediaId}:${from.id}`;
+  if (from.id && (await env.KV.get(personKey))) {
+    await log(env, { type: "skipped", reason: "already sent to this person", user: from.username, mediaId, text });
+    return;
+  }
+  await env.KV.put(`done:${commentId}`, "1", { expirationTtl: 60 * 60 * 24 * 30 });
+
+  const token = await getToken(env);
+  const igId = await getIgUserId(env, token);
+
+  const dm = await graph(env, `${igId}/messages`, token, {
+    method: "POST",
+    body: { recipient: { comment_id: commentId }, message: { text: rule.message } },
+  });
+  if (dm.error) {
+    await log(env, { type: "error", user: from.username, mediaId, text, detail: dm.error.message });
+    return;
+  }
+  if (from.id) await env.KV.put(personKey, "1", { expirationTtl: 60 * 60 * 24 * 365 });
+
+  let replied = false;
+  if (rule.publicReply && rule.publicReply.trim()) {
+    const r = await graph(env, `${commentId}/replies?message=${encodeURIComponent(rule.publicReply.trim())}`, token, {
+      method: "POST",
+    });
+    replied = !r.error;
+  }
+  await log(env, { type: "sent", user: from.username, mediaId, text, replied });
+}
+
+function matchesKeywords(text, keywords) {
+  const list = (keywords || []).map((k) => norm(k)).filter(Boolean);
+  if (!list.length) return true; // no keywords = any comment
+  const t = norm(text);
+  return list.some((k) => t.includes(k));
+}
+const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, "");
+
+/* ---------------- Settings API ---------------- */
+
+async function api(req, url, env) {
+  const path = url.pathname.slice(4); // strip "/api"
+
+  if (path === "/login" && req.method === "POST") return login(req, env);
+
+  if (!(await checkSession(req, env))) return json({ error: "Not logged in" }, 401);
+
+  if (path === "/rules" && req.method === "GET") return json(await getRules(env));
+  if (path === "/rules" && req.method === "PUT") {
+    const rules = sanitizeRules(await req.json());
+    await env.KV.put("rules", JSON.stringify(rules));
+    return json(rules);
+  }
+  if (path === "/media" && req.method === "GET") {
+    const token = await getToken(env);
+    const igId = await getIgUserId(env, token);
+    const fields = "id,caption,media_type,media_product_type,permalink,thumbnail_url,media_url,timestamp";
+    const after = url.searchParams.get("after");
+    const r = await graph(env, `${igId}/media?fields=${fields}&limit=24${after ? `&after=${encodeURIComponent(after)}` : ""}`, token);
+    if (r.error) return json({ error: r.error.message }, 502);
+    return json({ items: r.data || [], next: r.paging?.cursors?.after && r.paging?.next ? r.paging.cursors.after : null });
+  }
+  if (path === "/status" && req.method === "GET") {
+    try {
+      const token = await getToken(env);
+      const account = await getIgAccount(env, token);
+      // Make sure the account sends us comment webhooks (safe to repeat).
+      let subscribed = (await env.KV.get("subscribed")) === "1";
+      if (!subscribed) {
+        const s = await graph(env, `${account.id}/subscribed_apps?subscribed_fields=comments`, token, { method: "POST" });
+        subscribed = !!s.success;
+        if (subscribed) await env.KV.put("subscribed", "1");
+        else await log(env, { type: "error", detail: "Webhook subscribe failed: " + (s.error?.message || "unknown") });
+      }
+      return json({ connected: true, username: account.username, subscribed });
+    } catch (err) {
+      return json({ connected: false, username: null, error: String(err.message || err) });
+    }
+  }
+  if (path === "/log" && req.method === "GET") {
+    return json(JSON.parse((await env.KV.get("log")) || "[]"));
+  }
+  return json({ error: "Not found" }, 404);
+}
+
+function sanitizeRules(input) {
+  if (!Array.isArray(input)) return [];
+  return input.slice(0, 200).map((r) => ({
+    mediaId: String(r.mediaId || ""),
+    permalink: String(r.permalink || ""),
+    caption: String(r.caption || "").slice(0, 200),
+    keywords: (Array.isArray(r.keywords) ? r.keywords : []).map((k) => String(k).trim()).filter(Boolean).slice(0, 20),
+    message: String(r.message || "").slice(0, 1000),
+    publicReply: String(r.publicReply || "").slice(0, 300),
+    enabled: !!r.enabled,
+    createdAt: Number(r.createdAt) > 0 ? Number(r.createdAt) : Date.now(),
+  })).filter((r) => r.mediaId && r.message);
+}
+
+/* ---------------- Login / sessions ---------------- */
+
+const SESSION_DAYS = 30;
+
+async function login(req, env) {
+  const ip = req.headers.get("cf-connecting-ip") || "unknown";
+  const key = `login:${ip}`;
+  const tries = parseInt((await env.KV.get(key)) || "0", 10);
+  if (tries >= 10) return json({ error: "Too many attempts. Try again in 15 minutes." }, 429);
+
+  const { password } = await req.json().catch(() => ({}));
+  const ok = typeof password === "string" &&
+    safeEqual(toHex(await hmac("pw", password)), toHex(await hmac("pw", env.ADMIN_PASSWORD)));
+  if (!ok) {
+    await env.KV.put(key, String(tries + 1), { expirationTtl: 15 * 60 });
+    return json({ error: "Wrong password" }, 401);
+  }
+  const payload = b64url(JSON.stringify({ exp: Date.now() + SESSION_DAYS * 864e5 }));
+  const sig = b64url(await hmac(sessionKey(env), payload));
+  return json({ token: `${payload}.${sig}` });
+}
+
+async function checkSession(req, env) {
+  const auth = req.headers.get("authorization") || "";
+  const [payload, sig] = auth.replace(/^Bearer\s+/i, "").split(".");
+  if (!payload || !sig) return false;
+  if (!safeEqual(sig, b64url(await hmac(sessionKey(env), payload)))) return false;
+  try {
+    return JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))).exp > Date.now();
+  } catch {
+    return false;
+  }
+}
+// Changing the password logs out every session.
+const sessionKey = (env) => `${env.ADMIN_PASSWORD}:${env.IG_APP_SECRET}`;
+
+/* ---------------- Instagram token ---------------- */
+
+async function getToken(env) {
+  const stored = JSON.parse((await env.KV.get("token")) || "null");
+  if (stored?.token) return stored.token;
+  await env.KV.put("token", JSON.stringify({ token: env.IG_TOKEN, refreshedAt: new Date().toISOString() }));
+  return env.IG_TOKEN;
+}
+
+async function refreshToken(env) {
+  const token = await getToken(env);
+  const r = await fetch(
+    `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`
+  ).then((res) => res.json());
+  if (r.access_token) {
+    await env.KV.put("token", JSON.stringify({ token: r.access_token, refreshedAt: new Date().toISOString() }));
+  } else {
+    await log(env, { type: "error", detail: "Token refresh failed: " + (r.error?.message || "unknown") });
+  }
+}
+
+// The Instagram professional account this token manages (Unified Login: a system user token).
+async function getIgAccount(env, token) {
+  const cached = JSON.parse((await env.KV.get("ig_account")) || "null");
+  if (cached?.id) return cached;
+  const r = await graph(env, "me/assigned_instagram_accounts?fields=id,username", token);
+  if (r.error) throw new Error(r.error.message);
+  const list = r.data || [];
+  const account = list.find((a) => a.username === env.IG_USERNAME) || list[0];
+  if (!account) throw new Error("No Instagram account is connected to this token");
+  await env.KV.put("ig_account", JSON.stringify(account));
+  return account;
+}
+async function getIgUserId(env, token) {
+  return (await getIgAccount(env, token)).id;
+}
+
+async function graph(env, path, token, { method = "GET", body } = {}) {
+  const v = env.GRAPH_VERSION || "v27.0";
+  const host = env.GRAPH_HOST || "graph.facebook.com";
+  const res = await fetch(`https://${host}/${v}/${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return res.json().catch(() => ({ error: { message: `HTTP ${res.status}` } }));
+}
+
+/* ---------------- Activity log ---------------- */
+
+async function log(env, item) {
+  const list = JSON.parse((await env.KV.get("log")) || "[]");
+  list.unshift({ at: new Date().toISOString(), ...item, text: item.text ? String(item.text).slice(0, 200) : undefined });
+  await env.KV.put("log", JSON.stringify(list.slice(0, 100)));
+}
+
+async function getRules(env) {
+  return JSON.parse((await env.KV.get("rules")) || "[]");
+}
+
+/* ---------------- Helpers ---------------- */
+
+function corsHeaders(req, env) {
+  const origin = req.headers.get("origin") || "";
+  const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim());
+  return allowed.includes(origin)
+    ? {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Methods": "GET, PUT, POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Authorization, Content-Type",
+        Vary: "Origin",
+      }
+    : {};
+}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function privacyPage(env) {
+  const u = esc(env.IG_USERNAME || "");
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.7;color:#1a1410}h1{font-size:22px}h2{font-size:16px;margin-top:28px}</style></head><body>
+<h1>개인정보 처리방침 · Privacy Policy</h1>
+<p>이 앱은 인스타그램 계정 @${u} 의 소유자가 자신의 계정에서만 사용하는 댓글 자동 답장 도구입니다.</p>
+<h2>수집하는 정보</h2>
+<p>@${u} 의 게시물에 댓글을 남기면, 인스타그램이 전달하는 댓글 내용, 댓글 ID, 작성자의 사용자 이름과 계정 ID를 받습니다. 그 외의 정보는 수집하지 않습니다.</p>
+<h2>이용 목적과 보관</h2>
+<p>댓글에 대한 DM 답장을 한 번 보내고, 같은 분께 중복으로 보내지 않기 위해서만 사용합니다. 최근 처리 기록 100건과 중복 방지 기록(최대 1년)만 보관하며, 제3자에게 제공하거나 판매하지 않습니다.</p>
+<h2>삭제 요청</h2>
+<p>기록 삭제를 원하면 인스타그램에서 @${u} 에게 DM으로 요청해 주세요.</p>
+<h2>English</h2>
+<p>This app is used only by the owner of the Instagram account @${u}, on that account. When you comment on a post by @${u}, the app receives the comment text, comment ID, and your username and account ID from Instagram. It uses them only to send one direct-message reply and to avoid sending duplicates. It keeps the last 100 activity records and de-duplication records for up to one year, and never shares or sells them. To request deletion, send a DM to @${u} on Instagram.</p>
+</body></html>`;
+}
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", ...headers },
+  });
+}
+
+async function hmac(secret, data) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(data)));
+}
+
+const toHex = (buf) => [...buf].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+function b64url(input) {
+  const bytes = typeof input === "string" ? enc.encode(input) : input;
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+```
+
+### src/page.html
+
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F7EEE4">
+<title>@__IG_USERNAME__ · 자동 DM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --text: #1A1410; --text-2: #6E6158; --hair: rgba(60, 35, 15, .1);
+  --accent: #C98A55; --deep: #9E5F2C; --bg: #F7EEE4;
+  --blob1: #F2CFAE; --blob2: #F6DCD0; --blob3: #EADBC4;
+  --ok: #1F8A4C; --err: #C4372B;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --display: 'Bricolage Grotesque', 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+body { font-family: var(--body); font-size: 15px; line-height: 24px; color: var(--text); background: var(--bg);
+  word-break: keep-all; overflow-wrap: break-word; overflow-x: hidden; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* drifting light behind the glass */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .85; will-change: transform; }
+.orb-a { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; background: var(--blob1); animation: drift-a 26s ease-in-out infinite alternate; }
+.orb-b { width: 40vmax; height: 40vmax; right: -10vmax; top: 10vmax; background: var(--blob2); animation: drift-b 32s ease-in-out infinite alternate; }
+.orb-c { width: 38vmax; height: 38vmax; left: 20vmax; bottom: -16vmax; background: var(--blob3); opacity: .7; animation: drift-c 30s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate3d(9vmax, 7vmax, 0) scale(1.12); } }
+@keyframes drift-b { to { transform: translate3d(-8vmax, 10vmax, 0) scale(.92); } }
+@keyframes drift-c { to { transform: translate3d(10vmax, -8vmax, 0) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+
+/* liquid glass */
+.glass { position: relative; background: linear-gradient(135deg, rgba(255,255,255,.7) 0%, rgba(255,255,255,.4) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(255,255,255,.75);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.3), 0 1px 2px rgba(60,35,15,.04), 0 22px 44px -22px rgba(60,35,15,.25); }
+.glass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.55), transparent 55%); }
+.glass:hover::after { opacity: 1; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #fff; font-weight: 700; padding: 12px 22px; border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), var(--deep)); border: 1px solid rgba(255,255,255,.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 12px 24px -10px var(--deep); transition: transform .4s var(--ease), opacity .2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .5; cursor: default; transform: none; }
+.btn.ghost { color: var(--text); background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 16px -10px rgba(60,35,15,.3); }
+.btn.small { padding: 7px 14px; font-size: 13px; line-height: 18px; }
+.btn.full { width: 100%; }
+.btn.danger { color: var(--err); background: rgba(255,255,255,.55); border: 1px solid rgba(196,55,43,.2); box-shadow: none; }
+
+input[type=password], input[type=text], textarea { width: 100%; border: 1px solid rgba(255,255,255,.9); border-radius: 16px; padding: 12px 16px;
+  background: rgba(255,255,255,.72); box-shadow: inset 0 1px 2px rgba(60,35,15,.06); transition: border-color .2s, box-shadow .2s; }
+input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(201,138,85,.18); }
+textarea { resize: vertical; min-height: 130px; line-height: 22px; }
+.error { color: var(--err); font-size: 13px; line-height: 20px; }
+
+/* login */
+#login { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login-card { width: 100%; max-width: 380px; border-radius: 32px; padding: 40px 30px 32px; text-align: center; }
+.mark { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 22px; display: grid; place-items: center; color: #fff; font-size: 28px;
+  background: linear-gradient(160deg, var(--accent), var(--deep)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 16px 30px -12px var(--deep);
+  animation: bob 6s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
+.login-card h1 { font-family: var(--display); font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -.035em; }
+.login-card p { color: var(--text-2); margin: 6px 0 24px; }
+.login-card input { margin-bottom: 10px; text-align: center; }
+.login-card .error { min-height: 20px; margin-bottom: 8px; }
+
+/* header */
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px 80px; }
+header { position: sticky; top: 12px; z-index: 5; max-width: 1000px; margin: 12px auto 0; padding: 0 16px; }
+.bar { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-radius: 999px; }
+.bar h1 { flex: 1; font-family: var(--display); font-size: 21px; line-height: 28px; font-weight: 800; letter-spacing: -.03em; }
+.bar h1 span { color: var(--deep); }
+.status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.5); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #CFC4BA; flex: none; }
+.dot.on { background: var(--ok); box-shadow: 0 0 0 4px rgba(31,138,76,.15); animation: pulse 2.4s ease-in-out infinite; }
+.dot.off { background: var(--err); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(31,138,76,0); } }
+
+
+section { margin-top: 40px; }
+.wrap > section:first-child { margin-top: 32px; }
+.sec-head { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 14px; padding: 0 4px; }
+.sec-head > div { flex: 1; }
+section h3 { font-family: var(--display); font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -.025em; }
+.sub { color: var(--text-2); font-size: 14px; line-height: 22px; margin-top: 2px; }
+.count-chip { font-family: var(--body); font-size: 13px; font-weight: 700; color: var(--deep); background: rgba(201,138,85,.16); padding: 2px 10px; border-radius: 999px; margin-left: 6px; vertical-align: 4px; }
+
+/* active rules */
+.rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.rule { display: flex; gap: 14px; align-items: center; padding: 10px 16px 10px 10px; border-radius: 22px; cursor: pointer; transition: transform .4s var(--ease); }
+.rule:hover { transform: translateY(-2px); }
+.rule > * { position: relative; z-index: 1; }
+.rule img { width: 52px; height: 70px; object-fit: cover; border-radius: 14px; background: rgba(255,255,255,.6); flex: none; }
+.rule .body { flex: 1; min-width: 0; }
+.rule .t { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rule .m { color: var(--text-2); font-size: 13px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rule .kw { display: inline-block; font-size: 12px; line-height: 18px; font-weight: 600; color: var(--deep); background: rgba(255,255,255,.7); border-radius: 999px; padding: 1px 9px; margin-right: 4px; }
+.pill { font-size: 12px; line-height: 18px; font-weight: 700; padding: 4px 11px; border-radius: 999px; flex: none; color: #0B6B3A; background: rgba(31,138,76,.14); }
+.pill.paused { color: var(--text-2); background: rgba(110,97,88,.12); }
+
+/* reel grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+.reel { position: relative; border-radius: 22px; overflow: hidden; text-align: left; padding: 6px; cursor: pointer; transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+.reel:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 30px 50px -24px rgba(60,35,15,.45); }
+.reel > * { position: relative; z-index: 1; }
+.reel img { width: 100%; aspect-ratio: 9/16; object-fit: cover; display: block; border-radius: 17px; background: rgba(255,255,255,.6); }
+.reel .cap { padding: 8px 6px 4px; font-size: 12px; line-height: 18px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge { position: absolute; top: 14px; left: 14px; z-index: 2; font-size: 11px; line-height: 16px; font-weight: 800; padding: 4px 10px; border-radius: 999px; color: #fff;
+  background: linear-gradient(180deg, var(--accent), var(--deep)); box-shadow: 0 6px 14px -6px var(--deep); }
+.badge.paused { background: rgba(26,20,16,.55); box-shadow: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.more { margin-top: 18px; text-align: center; }
+.empty { padding: 28px 20px; text-align: center; color: var(--text-2); font-size: 14px; border-radius: 22px; }
+.grid .empty { grid-column: 1 / -1; }
+.skel { border-radius: 22px; aspect-ratio: 9/17; background: linear-gradient(100deg, rgba(255,255,255,.35) 30%, rgba(255,255,255,.75) 50%, rgba(255,255,255,.35) 70%);
+  background-size: 300% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* log */
+.log { border-radius: 24px; padding: 6px; font-size: 13px; line-height: 20px; }
+.log-row { display: grid; grid-template-columns: 112px 74px 1fr; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 16px; position: relative; z-index: 1; }
+.log-row + .log-row { border-top: 1px solid var(--hair); border-radius: 0; }
+.log-row .when { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.kind { justify-self: start; font-size: 11px; line-height: 18px; font-weight: 800; padding: 1px 9px; border-radius: 999px; }
+.kind.sent { color: #0B6B3A; background: rgba(31,138,76,.14); }
+.kind.error { color: var(--err); background: rgba(196,55,43,.12); }
+.kind.skipped { color: var(--text-2); background: rgba(110,97,88,.12); }
+.log-row .what { min-width: 0; overflow-wrap: anywhere; }
+.log .empty { position: relative; z-index: 1; }
+
+/* editor sheet */
+.scrim { position: fixed; inset: 0; z-index: 10; background: rgba(40,25,12,.22); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.sheet { position: fixed; z-index: 11; right: 12px; top: 12px; bottom: 12px; width: min(460px, calc(100% - 24px)); overflow-y: auto;
+  border-radius: 30px; padding: 22px 22px 24px; background: linear-gradient(160deg, rgba(255,250,245,.9), rgba(255,255,255,.78));
+  transform: translateX(calc(100% + 24px)); transition: transform .55s var(--ease); visibility: hidden; }
+.sheet.open { transform: none; visibility: visible; }
+.sheet::after { display: none; }
+.sheet-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 22px; }
+.sheet-head img { width: 76px; aspect-ratio: 9/16; object-fit: cover; border-radius: 16px; background: rgba(255,255,255,.7); flex: none; box-shadow: 0 14px 26px -14px rgba(60,35,15,.5); }
+.sheet-head .cap { font-size: 13px; line-height: 20px; color: var(--text-2); max-height: 7.7em; overflow: hidden; margin-bottom: 6px; }
+.sheet-head a { font-size: 13px; color: var(--deep); font-weight: 700; text-decoration: none; }
+.close { margin-left: auto; width: 36px; height: 36px; flex: none; border-radius: 50%; font-size: 20px; line-height: 1; color: var(--text-2); background: rgba(255,255,255,.7); }
+.field { margin-bottom: 18px; }
+.field > label { display: block; font-weight: 700; font-size: 14px; margin: 0 0 6px 4px; }
+.field .hint { color: var(--text-2); font-size: 12px; line-height: 18px; margin: 6px 0 0 4px; }
+.count { float: right; font-weight: 500; color: var(--text-2); font-size: 12px; }
+.opt { font-weight: 500; color: var(--text-2); }
+
+/* switch */
+.field > .switch { margin: 0; }
+.switch { display: flex !important; align-items: center; gap: 12px; cursor: pointer; font-weight: 700; font-size: 14px; padding: 12px 16px; border-radius: 18px; background: rgba(255,255,255,.6); }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.track { display: inline-block; width: 44px; height: 26px; border-radius: 999px; background: rgba(110,97,88,.25); position: relative; flex: none; transition: background .3s ease; }
+.track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform .4s var(--ease); }
+.switch input:checked + .track { background: linear-gradient(180deg, var(--accent), var(--deep)); }
+.switch input:checked + .track::after { transform: translateX(18px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--deep); outline-offset: 2px; }
+
+/* DM preview: phone-ish */
+.preview { border-radius: 24px; padding: 16px; margin-bottom: 20px; background: #fff; border: 1px solid rgba(60,35,15,.08); }
+.preview .who { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 12px; }
+.preview .who i { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(160deg, var(--accent), var(--deep)); flex: none; }
+.bubble { background: #EFEFEF; border-radius: 20px 20px 20px 6px; padding: 10px 14px; max-width: 88%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 21px; }
+.sheet-actions { display: flex; gap: 8px; position: sticky; bottom: -24px; padding: 12px 0 0; }
+.sheet-actions .btn:first-child { flex: 1; }
+
+.credit { margin-top: 40px; text-align: center; font-size: 12px; color: var(--text-2); }
+.credit a { color: var(--deep); font-weight: 700; text-decoration: none; }
+.toast { position: fixed; bottom: 24px; left: 50%; z-index: 20; color: #fff; font-weight: 600; padding: 12px 20px; border-radius: 999px;
+  background: rgba(26,20,16,.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 16px 30px -14px rgba(0,0,0,.5);
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: transform .45s var(--ease), opacity .3s; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+@media (max-width: 600px) {
+  .bar { padding-left: 16px; }
+  .bar h1 { font-size: 18px; }
+  .status span#statusText { display: none; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .log-row { grid-template-columns: 1fr auto; }
+  .log-row .what { grid-column: 1 / -1; }
+  .sheet { right: 0; left: 0; top: auto; bottom: 0; width: 100%; max-height: 92vh; border-radius: 30px 30px 0 0; transform: translateY(100%); }
+  .sheet-actions { bottom: -24px; }
+}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="orb orb-c"></div></div>
+
+<div id="login">
+  <form class="login-card glass" id="loginForm">
+    <div class="mark" aria-hidden="true">💌</div>
+    <h1>자동 DM</h1>
+    <p>@__IG_USERNAME__ 설정</p>
+    <input type="password" id="pw" placeholder="비밀번호" autocomplete="current-password" required>
+    <div class="error" id="loginErr"></div>
+    <button class="btn full" type="submit">로그인</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="bar glass">
+      <h1><span>__IG_USERNAME__</span> 자동 DM</h1>
+      <div class="status" title=""><span class="dot" id="dot"></span><span id="statusText">확인 중…</span></div>
+      <button class="btn ghost small" id="logout">로그아웃</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section>
+      <div class="sec-head"><div>
+        <h3>켜 둔 자동 DM<span class="count-chip" id="ruleCount" hidden></span></h3>
+        <p class="sub">댓글이 달리면 DM을 보내는 게시물이에요.</p>
+      </div></div>
+      <div class="rules" id="rules"></div>
+    </section>
+
+    <section>
+      <div class="sec-head"><div>
+        <h3>내 게시물</h3>
+        <p class="sub">게시물을 눌러 DM을 설정하세요.</p>
+      </div></div>
+      <div class="grid" id="grid"></div>
+      <div class="more"><button class="btn ghost" id="moreBtn" hidden>더 보기</button></div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <div>
+          <h3>최근 활동</h3>
+          <p class="sub">최근에 처리한 댓글 100개예요.</p>
+        </div>
+        <button class="btn ghost small" id="refreshLog">↻ 새로고침</button>
+      </div>
+      <div class="log glass" id="log"></div>
+    </section>
+    <p class="credit">made with <a href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener">hachizip</a>'s template</p>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<form class="sheet glass" id="sheet" aria-label="자동 DM 편집">
+  <div class="sheet-head">
+    <img id="edThumb" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility=''">
+    <div>
+      <div class="cap" id="edCap"></div>
+      <a id="edLink" target="_blank" rel="noopener">인스타그램에서 보기 ↗</a>
+    </div>
+    <button class="close" type="button" id="closeSheet" aria-label="닫기">×</button>
+  </div>
+
+  <div class="field">
+    <label class="switch"><input type="checkbox" id="edEnabled"><span class="track"></span> 이 게시물에 자동 DM 켜기</label>
+  </div>
+
+  <div class="field">
+    <label for="edKeywords">키워드</label>
+    <input type="text" id="edKeywords" placeholder="예: 링크, 가이드, 정보">
+    <div class="hint">쉼표로 구분해요. 비워 두면 댓글을 단 <b>모든 분</b>께 보내요.</div>
+  </div>
+
+  <div class="field">
+    <label for="edMessage">DM 내용 <span class="count" id="edCount">0 / 1000</span></label>
+    <textarea id="edMessage" maxlength="1000" placeholder="안녕하세요! 요청하신 링크예요 👉 https://..." required></textarea>
+    <div class="hint">DM 안의 링크는 눌러서 바로 열 수 있어요.</div>
+  </div>
+
+  <div class="field">
+    <label for="edReply">댓글에 다는 공개 답글 <span class="opt">(선택)</span></label>
+    <input type="text" id="edReply" maxlength="300" placeholder="DM으로 보내드렸어요 💌">
+  </div>
+
+  <div class="preview">
+    <div class="who"><i></i>__IG_USERNAME__ · 받는 분에게 보이는 DM</div>
+    <div class="bubble" id="edPreview"></div>
+  </div>
+
+  <div class="sheet-actions">
+    <button class="btn" type="submit" id="saveBtn">저장</button>
+    <button class="btn danger" type="button" id="deleteBtn">삭제</button>
+  </div>
+</form>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// The worker that serves this page also serves the API (same origin).
+const API = location.origin;
+
+const $ = (id) => document.getElementById(id);
+const KO = { "Wrong password": "비밀번호가 달라요", "Too many attempts. Try again in 15 minutes.": "시도가 너무 많아요. 15분 뒤에 다시 해 주세요." };
+let token = localStorage.getItem("dm_token");
+let rules = [];
+let media = [];
+let nextCursor = null;
+let editing = null; // the media item being edited
+
+/* glass highlight follows the pointer */
+document.addEventListener("pointermove", (e) => {
+  const g = e.target.closest && e.target.closest(".glass");
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty("--mx", e.clientX - r.left + "px");
+  g.style.setProperty("--my", e.clientY - r.top + "px");
+});
+
+/* ---- API ---- */
+async function call(path, opts = {}) {
+  const res = await fetch(API + "/api" + path, {
+    ...opts,
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+  });
+  if (res.status === 401 && path !== "/login") { logout(); throw new Error("다시 로그인해 주세요"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(KO[data.error] || data.error || "요청에 실패했어요");
+  return data;
+}
+
+/* ---- Login ---- */
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("loginErr").textContent = "";
+  try {
+    const r = await call("/login", { method: "POST", body: JSON.stringify({ password: $("pw").value }) });
+    token = r.token;
+    localStorage.setItem("dm_token", token);
+    $("pw").value = "";
+    start();
+  } catch (err) {
+    $("loginErr").textContent = err.message;
+  }
+});
+
+function logout() {
+  token = null;
+  localStorage.removeItem("dm_token");
+  $("app").hidden = true;
+  $("login").hidden = false;
+}
+$("logout").onclick = logout;
+
+/* ---- Load ---- */
+async function start() {
+  $("login").hidden = true;
+  $("app").hidden = false;
+  $("grid").innerHTML = '<div class="skel"></div>'.repeat(6);
+  loadStatus();
+  try {
+    rules = await call("/rules");
+  } catch { return; }
+  renderRules();
+  loadMedia();
+  loadLog();
+}
+
+async function loadStatus() {
+  try {
+    const s = await call("/status");
+    $("dot").className = "dot " + (s.connected ? "on" : "off");
+    $("statusText").textContent = s.connected ? "@" + s.username + " 연결됨" : "연결 안 됨: " + (s.error || "");
+  } catch {
+    $("dot").className = "dot off";
+    $("statusText").textContent = "서버에 연결할 수 없어요";
+  }
+  $("statusText").parentElement.title = $("statusText").textContent;
+}
+
+async function loadMedia(after) {
+  $("moreBtn").hidden = true;
+  try {
+    const r = await call("/media" + (after ? "?after=" + encodeURIComponent(after) : ""));
+    media = after ? media.concat(r.items) : r.items;
+    nextCursor = r.next;
+    renderGrid();
+    renderRules(); // refresh thumbnails in the rules list
+  } catch (err) {
+    $("grid").innerHTML = '<div class="empty glass">게시물을 불러오지 못했어요: ' + esc(err.message) + "</div>";
+  }
+}
+$("moreBtn").onclick = () => loadMedia(nextCursor);
+
+async function loadLog() {
+  try {
+    const items = await call("/log");
+    $("log").innerHTML = items.length
+      ? items.map(logRow).join("")
+      : '<div class="empty">아직 없어요. 댓글이 달리면 여기에 기록돼요.</div>';
+  } catch {}
+}
+$("refreshLog").onclick = loadLog;
+
+function logRow(i) {
+  const when = new Date(i.at).toLocaleString("ko-KR", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const label = { sent: "보냄", skipped: "건너뜀", error: "오류" }[i.type] || i.type;
+  let what = "";
+  if (i.user) what += "<b>@" + esc(i.user) + "</b> ";
+  if (i.text) what += "“" + esc(i.text) + "” ";
+  if (i.type === "sent" && i.replied) what += "· 공개 답글도 달았어요";
+  if (i.reason) what += "· " + esc({ "no keyword": "키워드 없음", "already sent to this person": "이미 보낸 분" }[i.reason] || i.reason);
+  if (i.detail) what += esc(i.detail);
+  return '<div class="log-row"><span class="when">' + when + '</span><span class="kind ' + esc(i.type) + '">' + label + '</span><span class="what">' + what + "</span></div>";
+}
+
+/* ---- Render ---- */
+window.noImg = (el) => (el.style.visibility = "hidden");
+const thumbOf = (m) => (m && (m.thumbnail_url || (m.media_type !== "VIDEO" ? m.media_url : ""))) || "";
+const ruleFor = (id) => rules.find((r) => r.mediaId === id);
+
+function renderGrid() {
+  $("grid").innerHTML = media.length ? media.map((m) => {
+    const r = ruleFor(m.id);
+    const badge = r ? '<span class="badge' + (r.enabled ? "" : " paused") + '">' + (r.enabled ? "💌 DM 켜짐" : "꺼짐") + "</span>" : "";
+    return '<button class="reel glass" data-id="' + esc(m.id) + '">' + badge +
+      '<img loading="lazy" onerror="noImg(this)" src="' + esc(thumbOf(m)) + '" alt="">' +
+      '<div class="cap">' + esc(firstLine(m.caption) || (m.media_product_type === "REELS" ? "릴스" : "게시물")) + "</div></button>";
+  }).join("") : '<div class="empty glass">게시물이 없어요.</div>';
+  $("moreBtn").hidden = !nextCursor;
+  $("grid").querySelectorAll(".reel").forEach((el) => (el.onclick = () => openEditor(el.dataset.id)));
+}
+
+function renderRules() {
+  const on = rules.filter((r) => r.enabled).length;
+  $("ruleCount").hidden = !rules.length;
+  $("ruleCount").textContent = on + "개 켜짐";
+  $("rules").innerHTML = rules.length ? rules.map((r) => {
+    const m = media.find((x) => x.id === r.mediaId);
+    const kw = r.keywords.length ? r.keywords.map((k) => '<span class="kw">' + esc(k) + "</span>").join("") : '<span class="kw">모든 댓글</span>';
+    return '<div class="rule glass" data-id="' + esc(r.mediaId) + '">' +
+      '<img onerror="noImg(this)" src="' + esc(thumbOf(m)) + '" alt="">' +
+      '<div class="body"><div class="t">' + esc(firstLine(r.caption) || "게시물") + "</div>" +
+      '<div class="m">' + kw + " → " + esc(r.message) + "</div></div>" +
+      '<span class="pill' + (r.enabled ? "" : " paused") + '">' + (r.enabled ? "켜짐" : "꺼짐") + "</span></div>";
+  }).join("") : '<div class="empty glass">아직 없어요. 아래에서 게시물을 골라 설정하세요.</div>';
+  $("rules").querySelectorAll(".rule").forEach((el) => (el.onclick = () => openEditor(el.dataset.id)));
+}
+
+/* ---- Editor ---- */
+function openEditor(id) {
+  const r = ruleFor(id);
+  const m = media.find((x) => x.id === id) || { id, caption: r?.caption, permalink: r?.permalink };
+  editing = m;
+  $("edThumb").src = thumbOf(m);
+  $("edCap").textContent = m.caption || "";
+  $("edLink").href = m.permalink || r?.permalink || "#";
+  $("edEnabled").checked = r ? r.enabled : true;
+  $("edKeywords").value = r ? r.keywords.join(", ") : "";
+  $("edMessage").value = r ? r.message : "";
+  $("edReply").value = r ? r.publicReply : "";
+  $("deleteBtn").hidden = !r;
+  updatePreview();
+  $("scrim").classList.add("open");
+  $("sheet").classList.add("open");
+  setTimeout(() => $("edMessage").focus({ preventScroll: true }), 300);
+}
+function closeEditor() {
+  $("scrim").classList.remove("open");
+  $("sheet").classList.remove("open");
+  editing = null;
+}
+$("closeSheet").onclick = closeEditor;
+$("scrim").onclick = closeEditor;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeEditor(); });
+
+function updatePreview() {
+  const v = $("edMessage").value;
+  $("edCount").textContent = v.length + " / 1000";
+  $("edPreview").textContent = v || "여기에 DM 내용이 보여요.";
+}
+$("edMessage").addEventListener("input", updatePreview);
+
+$("sheet").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!editing) return;
+  const prev = ruleFor(editing.id);
+  const rule = {
+    mediaId: editing.id,
+    permalink: editing.permalink || "",
+    caption: editing.caption || "",
+    keywords: $("edKeywords").value.split(",").map((s) => s.trim()).filter(Boolean),
+    message: $("edMessage").value.trim(),
+    publicReply: $("edReply").value.trim(),
+    enabled: $("edEnabled").checked,
+    createdAt: prev?.createdAt, // keep the original start time; older comments are never DMed
+  };
+  await saveRules(rules.filter((r) => r.mediaId !== editing.id).concat(rule), "저장했어요 ✓");
+});
+
+$("deleteBtn").onclick = async () => {
+  if (!editing) return;
+  await saveRules(rules.filter((r) => r.mediaId !== editing.id), "삭제했어요");
+};
+
+async function saveRules(next, msg) {
+  $("saveBtn").disabled = true;
+  try {
+    rules = await call("/rules", { method: "PUT", body: JSON.stringify(next) });
+    renderRules();
+    renderGrid();
+    closeEditor();
+    toast(msg);
+  } catch (err) {
+    toast("오류: " + err.message);
+  } finally {
+    $("saveBtn").disabled = false;
+  }
+}
+
+/* ---- Utils ---- */
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+const firstLine = (s) => String(s || "").split("\n")[0].slice(0, 80);
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+if (token) start();
+</script>
+</body>
+</html>
+```
