@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>팔로우 확인 자동 DM 만들기 | hachizip 꿀팁 3</title>
+<meta name="description" content="댓글을 달면 팔로우를 확인하고, 팔로우한 분께만 링크를 DM으로 보내요. 프롬프트 하나로 AI가 내 계정에 직접 만들어 줍니다. 월 구독료 없이.">
+<meta property="og:title" content="팔로우 확인 자동 DM 만들기">
+<meta property="og:description" content="hachizip 꿀팁 3. 댓글 → 팔로우 확인 → 링크 DM, 자동으로.">
+<meta property="og:image" content="https://sujinjung.com/ggultip3/example-dm.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --text: #0E1116; --text-2: #5B6470; --hair: rgba(15, 23, 42, .1); --ease: cubic-bezier(.22, 1, .36, 1);
+  --display: 'Bricolage Grotesque', 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+body { --accent: #C98A55; --deep: #9E5F2C; --bg: #F7EEE4; --blob1: #F2CFAE; --blob2: #F6DCD0; }
+body { font-family: var(--body); font-size: 16px; line-height: 26px; color: var(--text); background: var(--bg); word-break: keep-all; overflow-wrap: break-word;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased; transition: background-color .5s ease; }
+/* soft drifting light for the glass to refract */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .85; will-change: transform; transition: background-color .6s ease; }
+.orb-a { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; background: var(--blob1); animation: drift-a 26s ease-in-out infinite alternate; }
+.orb-b { width: 40vmax; height: 40vmax; right: -10vmax; top: 10vmax; background: var(--blob2); animation: drift-b 32s ease-in-out infinite alternate; }
+.orb-c { width: 38vmax; height: 38vmax; left: 20vmax; bottom: -16vmax; background: var(--blob1); opacity: .6; animation: drift-c 30s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate3d(9vmax, 7vmax, 0) scale(1.12); } }
+@keyframes drift-b { to { transform: translate3d(-8vmax, 10vmax, 0) scale(.92); } }
+@keyframes drift-c { to { transform: translate3d(10vmax, -8vmax, 0) scale(1.1); } }
+:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+/* liquid glass */
+.glass { position: relative; background: linear-gradient(135deg, rgba(255, 255, 255, .68) 0%, rgba(255, 255, 255, .38) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(255, 255, 255, .74);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(255, 255, 255, .3), inset 1px 0 0 rgba(255, 255, 255, .35), 0 1px 2px rgba(15, 23, 42, .04), 0 22px 44px -22px rgba(15, 23, 42, .22); }
+.glass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .55), transparent 55%); }
+.glass:hover::after { opacity: 1; }
+.glass > * { position: relative; z-index: 1; }
+main { max-width: 720px; margin: 0 auto; padding: 28px 16px 64px; }
+a { color: var(--deep); font-weight: 600; }
+button { font: inherit; cursor: pointer; border: 0; }
+.by { display: inline-flex; align-items: center; gap: 10px; padding: 5px 16px 5px 5px; border-radius: 999px; color: var(--text); text-decoration: none; font-size: 14px; line-height: 20px; font-weight: 400; }
+.by img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+h1 { font-family: var(--display); font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -.035em; margin: 26px 0 12px; }
+.lead { font-size: 18px; line-height: 28px; color: var(--text-2); }
+
+.panel { display: flex; margin-top: 28px; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 28px 24px 22px; border-radius: 30px; }
+.shots { display: flex; gap: 18px; justify-content: center; align-items: flex-start; }
+.shots figure:nth-child(2) { animation-delay: -3.5s; }
+.flow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-weight: 700; }
+.flow span { background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .85); border-radius: 999px; padding: 5px 14px; }
+.flow i { font-style: normal; color: var(--deep); }
+.panel h2 { font-family: var(--display); font-size: 28px; line-height: 34px; letter-spacing: -.03em; margin: 0; }
+.panel p { color: var(--text-2); margin-top: -10px; }
+.panel code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; color: var(--text); background: rgba(255, 255, 255, .7); border-radius: 6px; padding: 2px 7px; }
+.panel figure { width: 210px; margin: 4px 0 6px; border-radius: 26px; overflow: hidden; border: 5px solid #14171C; background: #14171C; box-shadow: 0 30px 50px -24px rgba(15, 23, 42, .5); animation: bob 7s ease-in-out infinite alternate; }
+.panel figure img { display: block; width: 100%; border-radius: 20px; }
+@keyframes bob { from { transform: translateY(-4px); } to { transform: translateY(6px); } }
+.copy { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; padding: 14px 24px; border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), var(--deep)); border: 1px solid rgba(255, 255, 255, .25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 12px 24px -10px var(--deep); transition: transform .4s var(--ease); }
+.copy:hover { transform: translateY(-2px); }
+.copy:active { transform: scale(.98); }
+details { font-size: 14px; line-height: 22px; color: var(--text-2); }
+summary { cursor: pointer; font-weight: 600; }
+.peek { width: 100%; }
+.peek summary { display: inline-block; }
+.peek textarea { text-align: left; }
+textarea { display: block; width: 100%; height: 200px; margin-top: 8px; resize: vertical; border: 1px solid var(--hair); border-radius: 12px; padding: 12px; background: rgba(255, 255, 255, .75); color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }
+
+section { margin-top: 40px; }
+h2 { font-size: 22px; line-height: 30px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 14px; }
+.needs { display: grid; gap: 8px; list-style: none; }
+.needs li { padding: 13px 18px; border-radius: 18px; }
+.needs b { display: block; font-size: 16px; line-height: 24px; }
+.fee { float: right; margin-left: 10px; font-style: normal; font-size: 12px; line-height: 18px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.fee.free { color: #0B6B3A; background: rgba(3, 199, 90, .16); }
+.fee.paid { color: #8A4B00; background: rgba(255, 170, 0, .22); }
+.needs span { display: block; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.ic { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-right: .3em; }
+.small { font-size: 14px; line-height: 22px; color: var(--text-2); margin-top: 12px; }
+ol.steps { list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+ol.steps li { counter-increment: n; padding: 16px; border-radius: 22px; font-weight: 600; line-height: 22px; }
+ol.steps li::before { content: counter(n); display: block; font-family: var(--display); font-size: 26px; line-height: 30px; font-weight: 800; color: var(--deep); margin-bottom: 8px; }
+.say { display: inline-block; background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .85); border-radius: 8px; padding: 1px 9px; font-weight: 600; color: var(--text); }
+.fold { border-radius: 22px; padding: 16px 20px; }
+.fold summary { font-size: 16px; line-height: 24px; color: var(--text); font-weight: 700; }
+.fold ul { margin-top: 12px; }
+.fold li { margin: 0 0 10px 18px; }
+.fold b { color: var(--text); }
+footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.print-only { display: none; }
+@media (max-width: 600px) {
+  h1 { font-size: 32px; line-height: 38px; }
+  .lead { font-size: 16px; line-height: 26px; }
+  .panel { padding: 24px 18px 18px; }
+  .panel figure { width: 46%; border-width: 4px; border-radius: 20px; }
+  .panel figure img { border-radius: 15px; }
+  .shots { gap: 10px; width: 100%; }
+  .flow { font-size: 14px; gap: 5px; }
+  .flow span { padding: 4px 10px; }
+  ol.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }
+@media print {
+  body { background: #fff; font-size: 13px; line-height: 21px; }
+  .backdrop, .copy, .peek { display: none; }
+  .glass { background: #fff; border: 1px solid #D9DEE5; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  main { max-width: none; padding: 0; }
+  h1 { font-size: 28px; line-height: 34px; margin-top: 14px; }
+  section { margin-top: 22px; }
+  h2 { font-size: 18px; line-height: 26px; break-after: avoid; }
+  .panel { padding: 16px 18px; margin-top: 14px; border-radius: 16px; break-inside: avoid; }
+  .panel figure { width: 120px; margin: 0; border-width: 3px; border-radius: 14px; box-shadow: none; animation: none; }
+  .panel figure img { border-radius: 10px; }
+  ol.steps li, .fold li, .needs li { break-inside: avoid; }
+  .needs li { padding: 8px 14px; }
+  .print-only { display: block; padding: 12px 18px; border-radius: 16px; margin-top: 16px; }
+}
+.how { display: grid; gap: 8px; list-style: none; }
+.upgrade b { display: block; font-size: 16px; line-height: 24px; color: var(--text); }
+.upgrade p { margin-top: 6px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+.how li { padding: 12px 18px; border-radius: 18px; font-size: 15px; line-height: 24px; }
+.how b { margin-right: 6px; }
+@media print { .how li { break-inside: avoid; padding: 8px 14px; } }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i></div>
+<main>
+  <a class="by glass" href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener"><img src="profile.jpg" alt=""><span><b>hachizip</b> 꿀팁 3 🍯</span></a>
+  <h1>팔로우 확인 자동 DM 만들기 👥</h1>
+  <p class="lead">댓글 → 팔로우 확인 → 링크 DM까지 자동으로. 월 구독료 없이 ✨</p>
+  <div class="glass print-only"><b>프롬프트 복사: sujinjung.com/ggultip3</b></div>
+
+  <div class="panel glass">
+    <div class="flow"><span>💬 댓글 "가이드"</span><i>→</i><span>👥 팔로우 확인</span><i>→</i><span>💌 링크 DM</span></div>
+    <div class="shots">
+      <figure><img src="example-editor.jpg" alt="팔로우한 사람에게만 보내기 스위치가 켜진 설정 화면"></figure>
+      <figure><img src="example-dm.jpg" alt="팔로우 요청 DM과 팔로우했어요 버튼, 확인 뒤 받는 링크 DM 미리보기"></figure>
+    </div>
+    <button class="copy" data-copy="autodm">📋 프롬프트 복사</button>
+    <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-autodm" readonly spellcheck="false" aria-label="자동 DM 프롬프트">{{PROMPT}}</textarea></details>
+  </div>
+  <p class="small">👀 예시 화면이에요. 게시물마다 <b>팔로우한 사람에게만 보내기</b>를 켜고 끌 수 있어요.</p>
+
+  <section>
+    <div class="glass fold upgrade">
+      <b>🍯 꿀팁 2로 이미 만드셨나요?</b>
+      <p>새로 만들 필요 없어요. 같은 프롬프트를 붙여넣으면 AI가 알아서 팔로우 확인 기능만 더해 줘요. 설정 링크, 토큰, 켜 둔 게시물은 그대로예요. 5분쯤 걸려요.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>🎒 준비물</h2>
+    <ul class="needs">
+      <li class="glass"><b>💻 컴퓨터 + {{ICON_googlechrome}}크롬<i class="fee free">무료</i></b><span>AI가 내 컴퓨터에서 직접 작업해요. 만들 때만 필요하고, 만든 뒤에는 휴대폰으로 관리해요.</span></li>
+      <li class="glass"><b>{{ICON_claude}}Claude 유료 구독 · 데스크톱 앱<i class="fee paid">유료</i></b><span>설치를 대신 해 주는 AI예요. 만들 때만 쓰고, 자동 DM이 돌아가는 데에는 구독이 필요 없어요.</span></li>
+      <li class="glass"><b>{{ICON_claude}}Claude {{ICON_googlechrome}}크롬 확장<i class="fee free">무료</i></b><span>AI가 크롬에서 설정 화면을 대신 눌러 줘요. 설치는 무료지만 Claude 구독이 있어야 써요.</span></li>
+      <li class="glass"><b>{{ICON_instagram}}인스타그램 프로페셔널 · 공개 계정<i class="fee free">무료</i></b><span>비즈니스 또는 크리에이터 계정이어야 해요. 인스타그램 설정에서 무료로 바꿀 수 있어요.</span></li>
+      <li class="glass"><b>{{ICON_meta}}페이스북 계정<i class="fee free">무료</i></b><span>인스타그램이 DM을 보내도록 허락받는 곳이에요. Meta 개발자 등록도 무료예요.</span></li>
+      <li class="glass"><b>{{ICON_cloudflare}}Cloudflare 계정<i class="fee free">무료</i></b><span>자동 DM이 24시간 돌아가는 곳이에요. 카드 등록 없이 무료로 써요.</span></li>
+    </ul>
+    <p class="small">🔑 크롬에 인스타그램 · 페이스북을 로그인해 두세요. {{ICON_openai}}ChatGPT 등 다른 AI 에이전트도 되지만 {{ICON_claude}}Claude가 가장 안정적이에요.</p>
+  </section>
+
+  <section>
+    <h2>🚀 순서</h2>
+    <ol class="steps">
+      <li class="glass">프롬프트 복사해 {{ICON_claude}}Claude에 붙여넣기 📋</li>
+      <li class="glass">{{ICON_meta}}Meta · {{ICON_cloudflare}}Cloudflare 로그인하고 허용 누르기 ✅</li>
+      <li class="glass">열리는 화면에 토큰 하나 붙여넣기 🔑</li>
+      <li class="glass">게시물 고르고 DM 쓰고, 팔로우 확인 켜기 👥</li>
+    </ol>
+    <p class="small">⏱️ 20~30분쯤 걸려요. 설정 링크를 잃어버리면 같은 대화에서 <span class="say">설정 링크 다시 보여줘</span></p>
+  </section>
+
+  <section>
+    <h2>💡 이렇게 동작해요</h2>
+    <ul class="how">
+      <li class="glass"><b>👥</b>팔로우 확인을 켜면, 댓글 단 분께 먼저 팔로우를 부탁하는 DM과 <b>팔로우했어요 ✓</b> 버튼을 보내요.</li>
+      <li class="glass"><b>🔍</b>버튼을 누르면 실제로 팔로우했는지 인스타그램에서 확인해요. 팔로우했으면 링크를, 아직이면 다시 부탁하는 DM을 보내요.</li>
+      <li class="glass"><b>🎯</b>게시물마다 키워드와 DM 내용, 팔로우 확인 여부를 따로 정해요. 키워드를 비우면 모든 댓글에 보내요.</li>
+      <li class="glass"><b>1️⃣</b>한 분께는 게시물당 DM 한 번만 보내요. 내 댓글에는 보내지 않아요.</li>
+      <li class="glass"><b>💬</b>"DM으로 보내드렸어요" 같은 공개 답글도 자동으로 달 수 있어요.</li>
+      <li class="glass"><b>📱</b>설정 페이지는 나만 아는 링크로 열려요. 비밀번호가 없고, 휴대폰에서도 열려요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <details class="fold glass">
+      <summary>🆘 막힐 때</summary>
+      <ul>
+        <li><b>AI가 크롬을 못 다뤄요.</b> 크롬 확장이 설치되어 있고 같은 계정으로 로그인되어 있는지 확인하세요.</li>
+        <li><b>Meta 화면이 설명과 달라요.</b> Meta 개발자 화면은 자주 바뀌어요. AI에게 "화면이 달라, 비슷한 메뉴 찾아줘"라고 말하세요.</li>
+        <li><b>설정 페이지에 "연결 안 됨"이 떠요.</b> 토큰이 잘못 들어간 거예요. "토큰 다시 넣을래"라고 말하고 새 토큰을 붙여넣으세요.</li>
+        <li><b>팔로우했어요 버튼을 눌러도 반응이 없어요.</b> Meta 웹훅 설정(3번 칸)에서 <b>messages</b>와 <b>messaging_postbacks</b>가 켜져 있는지 확인하고, 설정 페이지를 한 번 열어 주세요. AI에게 "팔로우 버튼이 반응 없어"라고 말해도 돼요.</li>
+        <li><b>댓글을 달았는데 DM이 안 와요.</b> 내 계정으로 단 댓글은 무시돼요. 다른 계정으로 시험하세요. 그래도 안 되면 Meta 앱이 "게시됨" 상태인지, 인스타그램 앱의 "메시지 액세스 허용"이 켜져 있는지 확인하세요.</li>
+        <li><b>앱을 게시하기 전에 단 댓글에는 DM이 안 가요.</b> 게시 전의 댓글은 Meta가 전달하지 않아요. 게시한 뒤에 다시 댓글을 달아 시험하세요.</li>
+        <li><b>예전 댓글에는 DM이 안 가요.</b> 자동 DM을 켜기 전에 달린 댓글에는 보내지 않아요. 이미 직접 답한 분께 또 보내지 않기 위해서예요.</li>
+        <li><b>중간에 멈췄어요.</b> "이어서 해줘"라고 말하세요. 사용량 한도에 걸렸다면 풀린 뒤에 이어서 하세요.</li>
+        <li><b>로그인, 비밀번호, 토큰</b>은 항상 내가 직접 입력해요. AI에게 알려 주거나 채팅창에 붙여넣지 마세요.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section>
+    <h2>📌 꼭 읽어 주세요</h2>
+    <p>개인이 무료로 나누는 노하우예요. 결과를 보장하지 않으며, 사용에 따른 책임은 사용하는 분에게 있어요.</p>
+    <ul class="how" style="margin-top:14px">
+      <li class="glass"><b>⏳</b>DM은 댓글 하나에 한 번, 댓글이 달린 뒤 7일 안에만 보낼 수 있어요.</li>
+      <li class="glass"><b>📊</b>무료로 하루에 보낼 수 있는 양은 약 300개로 추정해요. 직접 확인하지 못한 숫자예요.</li>
+      <li class="glass"><b>📢</b>수수료 링크나 광고를 보낼 땐 DM 안에 그 사실을 적어야 해요.</li>
+      <li class="glass"><b>👥</b>팔로우를 조건으로 거는 건 많이 쓰이는 방식이지만, 인스타그램이 참여 유도로 보고 노출이나 계정을 제한할 수도 있어요. 켤지 말지는 직접 판단하세요.</li>
+      <li class="glass"><b>🚫</b>원하지 않는 사람에게 보내는 홍보 DM은 인스타그램 규정과 법에 어긋날 수 있어요.</li>
+    </ul>
+    <details class="fold glass" style="margin-top:14px">
+      <summary>전체 안내 보기</summary>
+      <ul>
+        <li><b>개인이 무료로 공유하는 노하우예요.</b> 이 가이드와 프롬프트는 hachizip이 직접 만들어 쓰는 방법을 나누는 것이며, 인스타그램(Meta), Cloudflare, Anthropic, OpenAI, ManyChat과 아무 관련이 없고 이들의 승인이나 후원을 받지 않았어요. 각 상표의 권리는 각 회사에 있어요.</li>
+        <li><b>결과를 보장하지 않아요.</b> 있는 그대로 제공되며, 정상 작동, DM 전달, 팔로워나 수익 증가를 보장하지 않아요. Meta나 Cloudflare의 화면, 정책, 무료 범위가 바뀌면 예고 없이 작동하지 않을 수 있어요.</li>
+        <li><b>Meta 정책이 바뀌면 심사가 필요해질 수 있어요.</b> 2026년 12월 기준, hachizip 계정에서는 앱 검수 없이 다른 사람의 댓글에 DM이 가는 것을 확인했어요. 다만 Meta 문서에는 댓글 알림에 고급 액세스(앱 검수)가 필요하다는 설명도 있어서, 계정이나 시기에 따라 Meta가 심사를 요구할 수 있어요.</li>
+        <li><b>인스타그램의 제한을 따라요.</b> 댓글 하나에 DM은 한 번, 댓글이 달린 뒤 7일 안에만 보낼 수 있어요. 받는 분이 팔로워가 아니면 DM이 메시지 요청함으로 들어가요.</li>
+        <li><b>하루 한도 "약 300개"는 추정이에요.</b> Cloudflare 무료 요금제의 하루 저장 한도를 바탕으로 계산한 값이고, hachizip도 실제로 그만큼 보내 보지는 못했어요. 실제 한도는 더 적거나 많을 수 있고, Cloudflare가 무료 범위를 바꾸면 달라져요. 한도를 넘으면 그날은 일부 댓글에 DM이 가지 않을 수 있어요. 인스타그램에도 시간당 발송 한도가 따로 있어요.</li>
+        <li><b>인스타그램 규정을 지키는 것은 본인의 책임이에요.</b> 받는 분이 원하지 않는 광고성 DM, 참여 수를 늘리려는 댓글 유도는 인스타그램 스팸 규정에 어긋날 수 있어요. 이 가이드의 팔로우 확인처럼 팔로우를 해야만 링크를 주는 조건도, 인스타그램 커뮤니티 가이드라인의 "팔로워를 인위적으로 모으지 말 것"에 비추어 참여 유도로 판단될 수 있어요. 팔로우 확인은 게시물마다 선택이며, 켜서 생기는 결과는 본인의 책임이에요. 규정을 어기면 인스타그램이 DM 기능이나 계정을 제한할 수 있어요.</li>
+        <li><b>수수료 링크와 광고는 표시해야 해요.</b> 구매하면 내가 수수료를 받는 링크나 협찬 내용을 보낸다면, DM 안에도 "구매 시 수수료를 받을 수 있어요" 같은 문구를 적으세요. 공정거래위원회의 추천·보증 심사지침(표시광고법)이 적용될 수 있어요.</li>
+        <li><b>광고성 메시지에는 법이 따로 있어요.</b> 영리 목적의 광고성 정보를 보낼 때는 정보통신망법의 규칙(받는 사람의 동의, 광고 표시, 밤 9시부터 아침 8시 사이 전송 제한 등)이 적용될 수 있어요. 댓글로 직접 요청한 분께 요청한 내용만 보내는 것이 가장 안전해요. 내 경우에 해당하는지는 직접 확인하세요.</li>
+        <li><b>토큰과 설정 링크는 절대 공유하지 마세요.</b> 액세스 토큰이나 내 설정 링크를 아는 사람은 내 계정으로 DM을 보낼 수 있어요. AI 채팅창, 캡처 화면, 릴스에 노출되지 않게 하세요. 노출됐다면 Meta에서 다시 발급하세요.</li>
+        <li><b>AI에게 주는 권한을 직접 읽고 결정하세요.</b> AI가 내 컴퓨터와 크롬을 다루게 돼요. 프롬프트를 먼저 읽어 보고, 권한 요청은 내용을 확인한 뒤 허용하세요.</li>
+        <li><b>댓글 단 분의 정보를 다루게 돼요.</b> 댓글 내용과 사용자 이름이 내 Cloudflare 계정에 최근 100건까지 기록되고, 팔로우 확인 버튼을 누른 분은 나를 팔로우하는지 여부를 인스타그램에서 확인하며, 같은 분께 두 번 보내지 않기 위한 발송 기록이 최대 1년 남아요. 이 정보를 다른 용도로 쓰거나 남에게 넘기지 마세요. 개인정보 보호법을 지키는 것은 본인의 책임이에요. 설정 과정에서 만들어지는 개인정보 처리방침 페이지에 이 내용이 적혀 있어요.</li>
+        <li><b>비용은 본인 부담이에요.</b> AI 구독료와 사용량은 각자 부담해요. 무료 범위를 넘겨 유료 요금제를 쓰게 되면 그 비용도 본인 부담이에요.</li>
+        <li><b>hachizip은 여러분의 정보를 받지 않아요.</b> 모든 것은 여러분의 컴퓨터와 계정에만 만들어지고, 계정 정보나 키, DM 내용이 hachizip에게 전달되지 않아요. 설정 페이지 맨 아래에 "made with hachizip's template" 문구가 들어가요.</li>
+        <li><b>Meta 앱의 주인은 본인이에요.</b> 앱을 만들고 게시하면서 Meta 개발자 약관과 플랫폼 정책에 본인 이름으로 동의하게 돼요. 내 계정 하나에만 쓰고, 다른 사람 계정을 연결하지 마세요.</li>
+        <li><b>개별 지원은 어려워요.</b> 오류 해결이나 업데이트를 약속하지 않아요. 이 내용은 법률 자문이 아니며, 법이나 규정은 바뀔 수 있어요. 확실하지 않으면 전문가에게 확인하세요.</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer><a href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener">@hachizip</a> · {{DATE}} · <a href="guide.pdf">PDF</a> · <a href="https://sujinjung.com/ggultip1/">꿀팁 1</a> · <a href="https://sujinjung.com/ggultip2/">꿀팁 2</a></footer>
+</main>
+<script>
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  const t = document.getElementById('prompt-' + b.dataset.copy), label = b.textContent;
+  try { await navigator.clipboard.writeText(t.value); }
+  catch (err) { t.closest('details').open = true; t.select(); document.execCommand('copy'); }
+  b.textContent = '복사했어요';
+  setTimeout(() => { b.textContent = label; }, 2000);
+}));
+document.addEventListener('pointermove', e => {
+  const g = e.target.closest && e.target.closest('.glass');
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, { passive: true });
+window.addEventListener('beforeprint', () => document.querySelectorAll('.fold').forEach(d => { d.open = true; }));
+</script>
+</body>
+</html>
