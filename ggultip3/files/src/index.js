@@ -205,8 +205,17 @@ async function handleMessaging(ev, ownerId, rules, env) {
   if (!senderId || senderId === ownerId) return;
   const payload = ev.postback?.payload || ev.message?.quick_reply?.payload || "";
   let mediaId = payload.startsWith(PAYLOAD_PREFIX) ? payload.slice(PAYLOAD_PREFIX.length) : "";
-  // A typed reply (no button payload) from someone we asked to follow counts as "I followed".
-  if (!mediaId && (ev.message?.text || ev.postback)) mediaId = (await env.KV.get(`ask:${senderId}`)) || "";
+  const tapped = !!mediaId;
+  // A typed "팔로우했어요" (no button payload) from someone we asked to follow counts as a tap.
+  // Any other DM is a normal conversation and is left alone.
+  if (!tapped && (ev.postback || looksLikeFollowed(ev.message?.text))) {
+    mediaId = (await env.KV.get(`ask:${senderId}`)) || "";
+    // Already got the link (asks from before this fix weren't cleared): stop treating their DMs as follow checks.
+    if (mediaId && (await env.KV.get(`sent:${mediaId}:${senderId}`))) {
+      await env.KV.delete(`ask:${senderId}`);
+      return;
+    }
+  }
   if (!mediaId) return;
 
   const rule = rules.find((r) => r.mediaId === mediaId && r.enabled);
@@ -239,7 +248,13 @@ async function handleMessaging(ev, ownerId, rules, env) {
   const personKey = `sent:${mediaId}:${senderId}`;
   const again = !!(await env.KV.get(personKey));
   await env.KV.put(personKey, "1", { expirationTtl: 60 * 60 * 24 * 365 });
+  await env.KV.delete(`ask:${senderId}`); // done: their later DMs are just conversation
   await log(env, { type: "sent", user, mediaId, reason: again ? "re-sent after follow check" : "follow confirmed" });
+}
+
+function looksLikeFollowed(text) {
+  const t = String(text || "").replace(/\s/g, "").toLowerCase();
+  return t.length > 0 && t.length <= 30 && (t.includes("팔로우") || t.includes("팔로잉") || t.includes("follow") || t.includes("팔로했"));
 }
 
 /* ---------------- Catch-up: comments Meta never delivered ---------------- */

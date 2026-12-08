@@ -182,9 +182,9 @@ If the folder `auto-dm` already exists in my home folder and contains `.autodm.j
 1. Check for Node.js 18 or newer (`node --version`). If it is missing, install it (Windows: `winget install OpenJS.NodeJS.LTS`; Mac: `brew install node` or the installer from nodejs.org) and tell me when I need to approve something. Open a new shell afterwards so `node` is found.
 2. Create the folder `auto-dm` in my home folder, with a subfolder `src`.
 3. Save the three files from the end of this prompt, in UTF-8, character for character: `setup.mjs`, `src/index.js`, `src/page.html`.
-4. Run `node setup.mjs check` inside `auto-dm`. The last line must be `FINGERPRINT 07fcca8f70af`. If it differs, a file was not copied exactly. The lines above it show a short code per file; the correct ones are:
+4. Run `node setup.mjs check` inside `auto-dm`. The last line must be `FINGERPRINT 3260099e7158`. If it differs, a file was not copied exactly. The lines above it show a short code per file; the correct ones are:
    - `setup.mjs d7577a37`
-   - `src/index.js 5ae02614`
+   - `src/index.js 85a46d85`
    - `src/page.html 1689955b`
    Rewrite the file whose code differs and check again. If a file still differs after two tries, download that file instead from `https://sujinjung.com/ggultip3/files/NAME` (for example `curl -o src/index.js https://sujinjung.com/ggultip3/files/src/index.js`) and check again.
 
@@ -773,8 +773,17 @@ async function handleMessaging(ev, ownerId, rules, env) {
   if (!senderId || senderId === ownerId) return;
   const payload = ev.postback?.payload || ev.message?.quick_reply?.payload || &quot;&quot;;
   let mediaId = payload.startsWith(PAYLOAD_PREFIX) ? payload.slice(PAYLOAD_PREFIX.length) : &quot;&quot;;
-  // A typed reply (no button payload) from someone we asked to follow counts as &quot;I followed&quot;.
-  if (!mediaId &amp;&amp; (ev.message?.text || ev.postback)) mediaId = (await env.KV.get(`ask:${senderId}`)) || &quot;&quot;;
+  const tapped = !!mediaId;
+  // A typed &quot;팔로우했어요&quot; (no button payload) from someone we asked to follow counts as a tap.
+  // Any other DM is a normal conversation and is left alone.
+  if (!tapped &amp;&amp; (ev.postback || looksLikeFollowed(ev.message?.text))) {
+    mediaId = (await env.KV.get(`ask:${senderId}`)) || &quot;&quot;;
+    // Already got the link (asks from before this fix weren&#x27;t cleared): stop treating their DMs as follow checks.
+    if (mediaId &amp;&amp; (await env.KV.get(`sent:${mediaId}:${senderId}`))) {
+      await env.KV.delete(`ask:${senderId}`);
+      return;
+    }
+  }
   if (!mediaId) return;
 
   const rule = rules.find((r) =&gt; r.mediaId === mediaId &amp;&amp; r.enabled);
@@ -807,7 +816,13 @@ async function handleMessaging(ev, ownerId, rules, env) {
   const personKey = `sent:${mediaId}:${senderId}`;
   const again = !!(await env.KV.get(personKey));
   await env.KV.put(personKey, &quot;1&quot;, { expirationTtl: 60 * 60 * 24 * 365 });
+  await env.KV.delete(`ask:${senderId}`); // done: their later DMs are just conversation
   await log(env, { type: &quot;sent&quot;, user, mediaId, reason: again ? &quot;re-sent after follow check&quot; : &quot;follow confirmed&quot; });
+}
+
+function looksLikeFollowed(text) {
+  const t = String(text || &quot;&quot;).replace(/\s/g, &quot;&quot;).toLowerCase();
+  return t.length &gt; 0 &amp;&amp; t.length &lt;= 30 &amp;&amp; (t.includes(&quot;팔로우&quot;) || t.includes(&quot;팔로잉&quot;) || t.includes(&quot;follow&quot;) || t.includes(&quot;팔로했&quot;));
 }
 
 /* ---------------- Catch-up: comments Meta never delivered ---------------- */
