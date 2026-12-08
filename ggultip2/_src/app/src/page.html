@@ -423,7 +423,7 @@ function logRow(i) {
   if (i.user) what += "<b>@" + esc(i.user) + "</b> ";
   if (i.text) what += "“" + esc(i.text) + "” ";
   if (i.type === "sent" && i.replied) what += "· 공개 답글도 달았어요";
-  if (i.reason) what += "· " + esc({ "no keyword": "키워드 없음", "already sent to this person": "이미 보낸 분" }[i.reason] || i.reason);
+  if (i.reason) what += "· " + esc({ "no keyword": "키워드 없음", "caught up late": "늦게 확인한 댓글", "already answered by hand": "직접 답글 단 댓글", "already sent to this person": "이미 보낸 분" }[i.reason] || i.reason);
   if (i.detail) what += esc(i.detail);
   return '<div class="log-row"><span class="when">' + when + '</span><span class="kind ' + esc(i.type) + '">' + label + '</span><span class="what">' + what + "</span></div>";
 }

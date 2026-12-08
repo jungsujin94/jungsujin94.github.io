@@ -182,10 +182,10 @@ If the folder `auto-dm` already exists in my home folder and contains `.autodm.j
 1. Check for Node.js 18 or newer (`node --version`). If it is missing, install it (Windows: `winget install OpenJS.NodeJS.LTS`; Mac: `brew install node` or the installer from nodejs.org) and tell me when I need to approve something. Open a new shell afterwards so `node` is found.
 2. Create the folder `auto-dm` in my home folder, with a subfolder `src`.
 3. Save the three files from the end of this prompt, in UTF-8, character for character: `setup.mjs`, `src/index.js`, `src/page.html`.
-4. Run `node setup.mjs check` inside `auto-dm`. The last line must be `FINGERPRINT acd73cf0f896`. If it differs, a file was not copied exactly. The lines above it show a short code per file; the correct ones are:
+4. Run `node setup.mjs check` inside `auto-dm`. The last line must be `FINGERPRINT 07fcca8f70af`. If it differs, a file was not copied exactly. The lines above it show a short code per file; the correct ones are:
    - `setup.mjs d7577a37`
-   - `src/index.js fde64b27`
-   - `src/page.html 1ce99dc8`
+   - `src/index.js 5ae02614`
+   - `src/page.html 1689955b`
    Rewrite the file whose code differs and check again. If a file still differs after two tries, download that file instead from `https://sujinjung.com/ggultip3/files/NAME` (for example `curl -o src/index.js https://sujinjung.com/ggultip3/files/src/index.js`) and check again.
 
 ## Step 2 - Meta app (in Chrome)
@@ -272,6 +272,7 @@ When the folder already exists, or I ask for a change:
   3. In Meta, open my app → Use cases → Instagram → API setup with Unified login → section 3, and turn on **messages** and **messaging_postbacks** next to `comments`. Nothing else changes in Meta.
   4. Have me open my settings page once (my bookmark). The editor now has the **팔로우한 사람에게만 보내기** switch. Then go through Step 7, item 6.
 
+- **Update to hachizip&#x27;s latest template** (I already have `auto-dm` and ask to update, or the files differ from the ones below): overwrite the three files with the ones at the end of this prompt, run `node setup.mjs check` and compare as in Step 1, then run `npx wrangler deploy` inside `auto-dm`. My settings link, token and posts stay the same. Do not run `node setup.mjs run` for this.
 - **Lost settings link**: run `node setup.mjs run` again. I leave the box empty and press the button; the form shows the same link again.
 - **New token**: run `node setup.mjs run` again and I paste the new token. The webhook values and my settings link stay the same.
 - **It stopped working**: open the settings page and read 최근 활동 and the top bar, then go through the checklist in Step 7.
@@ -588,7 +589,7 @@ export default {
         if (req.method === &quot;POST&quot;) return receiveWebhook(req, env, ctx);
       }
       if (url.pathname.startsWith(&quot;/api/&quot;)) {
-        const res = await api(req, url, env);
+        const res = await api(req, url, env, ctx);
         for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
         return res;
       }
@@ -619,6 +620,7 @@ export default {
   // Unified Login system-user tokens don&#x27;t use this refresh endpoint.
   async scheduled(_event, env) {
     if (env.TOKEN_TYPE === &quot;instagram_login&quot;) await refreshToken(env);
+    await sweepAll(env, false);
   },
 };
 
@@ -648,16 +650,22 @@ async function receiveWebhook(req, env, ctx) {
   }
 
   const body = JSON.parse(raw);
+  // Keep the last few non-comment events (DMs, button taps) for debugging: `wrangler kv key get debug`.
+  const onlyComments = (body.entry || []).every((e) =&gt; !e.messaging &amp;&amp; (e.changes || []).every((c) =&gt; c.field === &quot;comments&quot;));
+  if (!onlyComments) ctx.waitUntil(keepDebug(env, raw));
   // Answer Meta right away; do the work in the background.
-  ctx.waitUntil(handleEvents(body, env));
+  ctx.waitUntil(handleEvents(body, env).then(() =&gt; sweepAfterWebhook(body, env)));
   return new Response(&quot;EVENT_RECEIVED&quot;);
 }
 
 async function handleEvents(body, env) {
   const rules = await getRules(env);
   for (const entry of body.entry || []) {
-    // DM events: someone tapped the &quot;팔로우했어요&quot; button.
-    for (const ev of entry.messaging || []) {
+    // DM events: someone tapped the &quot;팔로우했어요&quot; button (or typed a reply).
+    // Some accounts get these as entry.messaging, others as changes with field &quot;messages&quot;/&quot;messaging_postbacks&quot;.
+    const dmEvents = [...(entry.messaging || []),
+      ...(entry.changes || []).filter((c) =&gt; c.field === &quot;messages&quot; || c.field === &quot;messaging_postbacks&quot;).map((c) =&gt; c.value || {})];
+    for (const ev of dmEvents) {
       try {
         await handleMessaging(ev, entry.id, rules, env);
       } catch (err) {
@@ -679,7 +687,7 @@ async function handleEvents(body, env) {
   }
 }
 
-async function handleComment(c, ownerId, rules, env, time) {
+async function handleComment(c, ownerId, rules, env, time, late = false) {
   const commentId = c.id;
   const from = c.from || {};
   const mediaId = c.media &amp;&amp; c.media.id;
@@ -721,6 +729,8 @@ async function handleComment(c, ownerId, rules, env, time) {
     await log(env, { type: &quot;error&quot;, user: from.username, mediaId, text, detail: dm.error.message });
     return;
   }
+  // Remember who was asked, so a typed reply (&quot;팔로우했어요&quot;) also triggers the check.
+  if (rule.requireFollow &amp;&amp; from.id) await env.KV.put(`ask:${from.id}`, mediaId, { expirationTtl: 60 * 60 * 24 * 7 });
   // In follow mode the link is only sent (and the person marked) once they pass the follow check.
   if (from.id &amp;&amp; !rule.requireFollow) await env.KV.put(personKey, &quot;1&quot;, { expirationTtl: 60 * 60 * 24 * 365 });
 
@@ -731,7 +741,7 @@ async function handleComment(c, ownerId, rules, env, time) {
     });
     replied = !r.error;
   }
-  await log(env, { type: rule.requireFollow ? &quot;asked&quot; : &quot;sent&quot;, user: from.username, mediaId, text, replied });
+  await log(env, { type: rule.requireFollow ? &quot;asked&quot; : &quot;sent&quot;, user: from.username, mediaId, text, replied, ...(late ? { reason: &quot;caught up late&quot; } : {}) });
 }
 
 /* ---------------- Follow check ---------------- */
@@ -762,8 +772,10 @@ async function handleMessaging(ev, ownerId, rules, env) {
   const senderId = ev.sender?.id;
   if (!senderId || senderId === ownerId) return;
   const payload = ev.postback?.payload || ev.message?.quick_reply?.payload || &quot;&quot;;
-  if (!payload.startsWith(PAYLOAD_PREFIX)) return;
-  const mediaId = payload.slice(PAYLOAD_PREFIX.length);
+  let mediaId = payload.startsWith(PAYLOAD_PREFIX) ? payload.slice(PAYLOAD_PREFIX.length) : &quot;&quot;;
+  // A typed reply (no button payload) from someone we asked to follow counts as &quot;I followed&quot;.
+  if (!mediaId &amp;&amp; (ev.message?.text || ev.postback)) mediaId = (await env.KV.get(`ask:${senderId}`)) || &quot;&quot;;
+  if (!mediaId) return;
 
   const rule = rules.find((r) =&gt; r.mediaId === mediaId &amp;&amp; r.enabled);
   if (!rule) return;
@@ -798,6 +810,63 @@ async function handleMessaging(ev, ownerId, rules, env) {
   await log(env, { type: &quot;sent&quot;, user, mediaId, reason: again ? &quot;re-sent after follow check&quot; : &quot;follow confirmed&quot; });
 }
 
+/* ---------------- Catch-up: comments Meta never delivered ---------------- */
+// Meta sometimes doesn&#x27;t send a comment webhook at all. So after a webhook (at most every 10 minutes per post),
+// when the settings page opens, and once a day, read the post&#x27;s latest comments and handle any we missed.
+const SWEEP_EVERY_S = 10 * 60;
+const SWEEP_MAX_AGE_MS = 6 * 864e5; // private replies are only allowed within 7 days of the comment
+
+async function sweepAfterWebhook(body, env) {
+  const ids = new Set();
+  for (const e of body.entry || []) {
+    for (const c of e.changes || []) if (c.field === &quot;comments&quot; &amp;&amp; c.value?.media?.id) ids.add(c.value.media.id);
+  }
+  for (const id of ids) await sweepMedia(env, id, true);
+}
+
+async function sweepAll(env, throttle) {
+  for (const r of (await getRules(env)).filter((x) =&gt; x.enabled)) await sweepMedia(env, r.mediaId, throttle);
+}
+
+async function sweepMedia(env, mediaId, throttle) {
+  try {
+    if (throttle) {
+      if (await env.KV.get(`swept:${mediaId}`)) return;
+      await env.KV.put(`swept:${mediaId}`, &quot;1&quot;, { expirationTtl: SWEEP_EVERY_S });
+    }
+    const rules = await getRules(env);
+    const rule = rules.find((x) =&gt; x.mediaId === mediaId &amp;&amp; x.enabled);
+    if (!rule) return;
+    const token = await getToken(env);
+    const account = await getIgAccount(env, token);
+    const r = await graph(env, `${mediaId}/comments?fields=id,text,timestamp,from,username,replies{username}&amp;limit=50`, token);
+    if (r.error) return;
+    const now = Date.now();
+    for (const c of r.data || []) {
+      const at = Date.parse(c.timestamp);
+      // Too old to DM, or so new that its webhook may still be on the way.
+      if (!at || now - at &gt; SWEEP_MAX_AGE_MS || now - at &lt; 2 * 60 * 1000) continue;
+      if (rule.createdAt &amp;&amp; at &lt; rule.createdAt) continue;
+      if (await env.KV.get(`done:${c.id}`)) continue;
+      const from = c.from || { username: c.username };
+      if (from.id === account.id || from.username === account.username) continue;
+      const markDone = () =&gt; env.KV.put(`done:${c.id}`, &quot;1&quot;, { expirationTtl: 60 * 60 * 24 * 30 });
+      // Quietly settle comments the webhook path would skip anyway, so they aren&#x27;t re-checked or re-logged.
+      if (!matchesKeywords(c.text, rule.keywords)) { await markDone(); continue; }
+      if (from.id &amp;&amp; (await env.KV.get(`sent:${mediaId}:${from.id}`))) { await markDone(); continue; }
+      // The owner already answered this comment by hand: don&#x27;t DM on top of that.
+      if ((c.replies?.data || []).some((x) =&gt; x.username === account.username)) {
+        await markDone();
+        await log(env, { type: &quot;skipped&quot;, reason: &quot;already answered by hand&quot;, user: from.username, mediaId, text: c.text });
+        continue;
+      }
+      await handleComment({ id: c.id, text: c.text, from, media: { id: mediaId } }, account.id, rules, env, at, true);
+    }
+  } catch (err) {
+    await log(env, { type: &quot;error&quot;, mediaId, detail: &quot;Catch-up: &quot; + String(err.message || err) });
+  }
+}
+
 function matchesKeywords(text, keywords) {
   const list = (keywords || []).map((k) =&gt; norm(k)).filter(Boolean);
   if (!list.length) return true; // no keywords = any comment
@@ -808,7 +877,7 @@ const norm = (s) =&gt; String(s || &quot;&quot;).toLowerCase().replace(/\s+/g, &
 
 /* ---------------- Settings API ---------------- */
 
-async function api(req, url, env) {
+async function api(req, url, env, ctx) {
   const path = url.pathname.slice(4); // strip &quot;/api&quot;
 
   if (path === &quot;/login&quot; &amp;&amp; req.method === &quot;POST&quot;) return login(req, env);
@@ -842,6 +911,8 @@ async function api(req, url, env) {
         if (subscribed) await env.KV.put(&quot;subscribed&quot;, SUB_FIELDS);
         else await log(env, { type: &quot;error&quot;, detail: &quot;Webhook subscribe failed: &quot; + (s.error?.message || &quot;unknown&quot;) });
       }
+      // Opening the settings page also catches up on comments Meta didn&#x27;t deliver.
+      ctx.waitUntil(sweepAll(env, true));
       return json({ connected: true, username: account.username, subscribed });
     } catch (err) {
       return json({ connected: false, username: null, error: String(err.message || err) });
@@ -956,6 +1027,12 @@ async function graph(env, path, token, { method = &quot;GET&quot;, body } = {}) 
 }
 
 /* ---------------- Activity log ---------------- */
+
+async function keepDebug(env, raw) {
+  const list = JSON.parse((await env.KV.get(&quot;debug&quot;)) || &quot;[]&quot;);
+  list.unshift({ at: new Date().toISOString(), raw: raw.slice(0, 2000) });
+  await env.KV.put(&quot;debug&quot;, JSON.stringify(list.slice(0, 20)), { expirationTtl: 60 * 60 * 24 * 14 });
+}
 
 async function log(env, item) {
   const list = JSON.parse((await env.KV.get(&quot;log&quot;)) || &quot;[]&quot;);
@@ -1480,7 +1557,7 @@ function logRow(i) {
   if (i.user) what += &quot;&lt;b&gt;@&quot; + esc(i.user) + &quot;&lt;/b&gt; &quot;;
   if (i.text) what += &quot;“&quot; + esc(i.text) + &quot;” &quot;;
   if (i.type === &quot;sent&quot; &amp;&amp; i.replied) what += &quot;· 공개 답글도 달았어요&quot;;
-  if (i.reason) what += &quot;· &quot; + esc({ &quot;no keyword&quot;: &quot;키워드 없음&quot;, &quot;already sent to this person&quot;: &quot;이미 보낸 분&quot;, &quot;not following yet&quot;: &quot;아직 팔로우 안 함&quot;, &quot;follow confirmed&quot;: &quot;팔로우 확인됨&quot;, &quot;re-sent after follow check&quot;: &quot;팔로우 확인 후 다시 보냄&quot; }[i.reason] || i.reason);
+  if (i.reason) what += &quot;· &quot; + esc({ &quot;no keyword&quot;: &quot;키워드 없음&quot;, &quot;caught up late&quot;: &quot;늦게 확인한 댓글&quot;, &quot;already answered by hand&quot;: &quot;직접 답글 단 댓글&quot;, &quot;already sent to this person&quot;: &quot;이미 보낸 분&quot;, &quot;not following yet&quot;: &quot;아직 팔로우 안 함&quot;, &quot;follow confirmed&quot;: &quot;팔로우 확인됨&quot;, &quot;re-sent after follow check&quot;: &quot;팔로우 확인 후 다시 보냄&quot; }[i.reason] || i.reason);
   if (i.detail) what += esc(i.detail);
   return &#x27;&lt;div class=&quot;log-row&quot;&gt;&lt;span class=&quot;when&quot;&gt;&#x27; + when + &#x27;&lt;/span&gt;&lt;span class=&quot;kind &#x27; + esc(i.type) + &#x27;&quot;&gt;&#x27; + label + &#x27;&lt;/span&gt;&lt;span class=&quot;what&quot;&gt;&#x27; + what + &quot;&lt;/span&gt;&lt;/div&gt;&quot;;
 }
@@ -1672,6 +1749,7 @@ else signIn(localStorage.getItem(&quot;dm_key&quot;)).then((ok) =&gt; { if (ok) 
       <li class="glass"><b>👥</b>팔로우 확인을 켜면, 댓글 단 분께 먼저 팔로우를 부탁하는 DM과 <b>팔로우했어요 ✓</b> 버튼을 보내요.</li>
       <li class="glass"><b>🔍</b>버튼을 누르면 실제로 팔로우했는지 인스타그램에서 확인해요. 팔로우했으면 링크를, 아직이면 다시 부탁하는 DM을 보내요.</li>
       <li class="glass"><b>🎯</b>게시물마다 키워드와 DM 내용, 팔로우 확인 여부를 따로 정해요. 키워드를 비우면 모든 댓글에 보내요.</li>
+      <li class="glass"><b>🔁</b>Meta가 가끔 댓글 알림을 빠뜨려도, 서버가 댓글 목록을 다시 확인해서 놓친 댓글에 DM을 보내요. 내가 직접 답글을 단 댓글은 건너뛰어요.</li>
       <li class="glass"><b>1️⃣</b>한 분께는 게시물당 DM 한 번만 보내요. 내 댓글에는 보내지 않아요.</li>
       <li class="glass"><b>💬</b>"DM으로 보내드렸어요" 같은 공개 답글도 자동으로 달 수 있어요.</li>
       <li class="glass"><b>📱</b>설정 페이지는 나만 아는 링크로 열려요. 비밀번호가 없고, 휴대폰에서도 열려요.</li>
@@ -1727,7 +1805,7 @@ else signIn(localStorage.getItem(&quot;dm_key&quot;)).then((ok) =&gt; { if (ok) 
     </details>
   </section>
 
-  <footer><a href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener">@hachizip</a> · 2026.12.07 · <a href="guide.pdf">PDF</a> · <a href="https://sujinjung.com/ggultip1/">꿀팁 1</a> · <a href="https://sujinjung.com/ggultip2/">꿀팁 2</a></footer>
+  <footer><a href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener">@hachizip</a> · 2026.12.08 · <a href="guide.pdf">PDF</a> · <a href="https://sujinjung.com/ggultip1/">꿀팁 1</a> · <a href="https://sujinjung.com/ggultip2/">꿀팁 2</a></footer>
 </main>
 <script>
 document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {

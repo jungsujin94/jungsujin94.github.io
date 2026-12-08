@@ -21,7 +21,7 @@ export default {
         if (req.method === "POST") return receiveWebhook(req, env, ctx);
       }
       if (url.pathname.startsWith("/api/")) {
-        const res = await api(req, url, env);
+        const res = await api(req, url, env, ctx);
         for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
         return res;
       }
@@ -52,6 +52,7 @@ export default {
   // Unified Login system-user tokens don't use this refresh endpoint.
   async scheduled(_event, env) {
     if (env.TOKEN_TYPE === "instagram_login") await refreshToken(env);
+    await sweepAll(env, false);
   },
 };
 
@@ -81,16 +82,22 @@ async function receiveWebhook(req, env, ctx) {
   }
 
   const body = JSON.parse(raw);
+  // Keep the last few non-comment events (DMs, button taps) for debugging: `wrangler kv key get debug`.
+  const onlyComments = (body.entry || []).every((e) => !e.messaging && (e.changes || []).every((c) => c.field === "comments"));
+  if (!onlyComments) ctx.waitUntil(keepDebug(env, raw));
   // Answer Meta right away; do the work in the background.
-  ctx.waitUntil(handleEvents(body, env));
+  ctx.waitUntil(handleEvents(body, env).then(() => sweepAfterWebhook(body, env)));
   return new Response("EVENT_RECEIVED");
 }
 
 async function handleEvents(body, env) {
   const rules = await getRules(env);
   for (const entry of body.entry || []) {
-    // DM events: someone tapped the "팔로우했어요" button.
-    for (const ev of entry.messaging || []) {
+    // DM events: someone tapped the "팔로우했어요" button (or typed a reply).
+    // Some accounts get these as entry.messaging, others as changes with field "messages"/"messaging_postbacks".
+    const dmEvents = [...(entry.messaging || []),
+      ...(entry.changes || []).filter((c) => c.field === "messages" || c.field === "messaging_postbacks").map((c) => c.value || {})];
+    for (const ev of dmEvents) {
       try {
         await handleMessaging(ev, entry.id, rules, env);
       } catch (err) {
@@ -112,7 +119,7 @@ async function handleEvents(body, env) {
   }
 }
 
-async function handleComment(c, ownerId, rules, env, time) {
+async function handleComment(c, ownerId, rules, env, time, late = false) {
   const commentId = c.id;
   const from = c.from || {};
   const mediaId = c.media && c.media.id;
@@ -154,6 +161,8 @@ async function handleComment(c, ownerId, rules, env, time) {
     await log(env, { type: "error", user: from.username, mediaId, text, detail: dm.error.message });
     return;
   }
+  // Remember who was asked, so a typed reply ("팔로우했어요") also triggers the check.
+  if (rule.requireFollow && from.id) await env.KV.put(`ask:${from.id}`, mediaId, { expirationTtl: 60 * 60 * 24 * 7 });
   // In follow mode the link is only sent (and the person marked) once they pass the follow check.
   if (from.id && !rule.requireFollow) await env.KV.put(personKey, "1", { expirationTtl: 60 * 60 * 24 * 365 });
 
@@ -164,7 +173,7 @@ async function handleComment(c, ownerId, rules, env, time) {
     });
     replied = !r.error;
   }
-  await log(env, { type: rule.requireFollow ? "asked" : "sent", user: from.username, mediaId, text, replied });
+  await log(env, { type: rule.requireFollow ? "asked" : "sent", user: from.username, mediaId, text, replied, ...(late ? { reason: "caught up late" } : {}) });
 }
 
 /* ---------------- Follow check ---------------- */
@@ -195,8 +204,10 @@ async function handleMessaging(ev, ownerId, rules, env) {
   const senderId = ev.sender?.id;
   if (!senderId || senderId === ownerId) return;
   const payload = ev.postback?.payload || ev.message?.quick_reply?.payload || "";
-  if (!payload.startsWith(PAYLOAD_PREFIX)) return;
-  const mediaId = payload.slice(PAYLOAD_PREFIX.length);
+  let mediaId = payload.startsWith(PAYLOAD_PREFIX) ? payload.slice(PAYLOAD_PREFIX.length) : "";
+  // A typed reply (no button payload) from someone we asked to follow counts as "I followed".
+  if (!mediaId && (ev.message?.text || ev.postback)) mediaId = (await env.KV.get(`ask:${senderId}`)) || "";
+  if (!mediaId) return;
 
   const rule = rules.find((r) => r.mediaId === mediaId && r.enabled);
   if (!rule) return;
@@ -231,6 +242,63 @@ async function handleMessaging(ev, ownerId, rules, env) {
   await log(env, { type: "sent", user, mediaId, reason: again ? "re-sent after follow check" : "follow confirmed" });
 }
 
+/* ---------------- Catch-up: comments Meta never delivered ---------------- */
+// Meta sometimes doesn't send a comment webhook at all. So after a webhook (at most every 10 minutes per post),
+// when the settings page opens, and once a day, read the post's latest comments and handle any we missed.
+const SWEEP_EVERY_S = 10 * 60;
+const SWEEP_MAX_AGE_MS = 6 * 864e5; // private replies are only allowed within 7 days of the comment
+
+async function sweepAfterWebhook(body, env) {
+  const ids = new Set();
+  for (const e of body.entry || []) {
+    for (const c of e.changes || []) if (c.field === "comments" && c.value?.media?.id) ids.add(c.value.media.id);
+  }
+  for (const id of ids) await sweepMedia(env, id, true);
+}
+
+async function sweepAll(env, throttle) {
+  for (const r of (await getRules(env)).filter((x) => x.enabled)) await sweepMedia(env, r.mediaId, throttle);
+}
+
+async function sweepMedia(env, mediaId, throttle) {
+  try {
+    if (throttle) {
+      if (await env.KV.get(`swept:${mediaId}`)) return;
+      await env.KV.put(`swept:${mediaId}`, "1", { expirationTtl: SWEEP_EVERY_S });
+    }
+    const rules = await getRules(env);
+    const rule = rules.find((x) => x.mediaId === mediaId && x.enabled);
+    if (!rule) return;
+    const token = await getToken(env);
+    const account = await getIgAccount(env, token);
+    const r = await graph(env, `${mediaId}/comments?fields=id,text,timestamp,from,username,replies{username}&limit=50`, token);
+    if (r.error) return;
+    const now = Date.now();
+    for (const c of r.data || []) {
+      const at = Date.parse(c.timestamp);
+      // Too old to DM, or so new that its webhook may still be on the way.
+      if (!at || now - at > SWEEP_MAX_AGE_MS || now - at < 2 * 60 * 1000) continue;
+      if (rule.createdAt && at < rule.createdAt) continue;
+      if (await env.KV.get(`done:${c.id}`)) continue;
+      const from = c.from || { username: c.username };
+      if (from.id === account.id || from.username === account.username) continue;
+      const markDone = () => env.KV.put(`done:${c.id}`, "1", { expirationTtl: 60 * 60 * 24 * 30 });
+      // Quietly settle comments the webhook path would skip anyway, so they aren't re-checked or re-logged.
+      if (!matchesKeywords(c.text, rule.keywords)) { await markDone(); continue; }
+      if (from.id && (await env.KV.get(`sent:${mediaId}:${from.id}`))) { await markDone(); continue; }
+      // The owner already answered this comment by hand: don't DM on top of that.
+      if ((c.replies?.data || []).some((x) => x.username === account.username)) {
+        await markDone();
+        await log(env, { type: "skipped", reason: "already answered by hand", user: from.username, mediaId, text: c.text });
+        continue;
+      }
+      await handleComment({ id: c.id, text: c.text, from, media: { id: mediaId } }, account.id, rules, env, at, true);
+    }
+  } catch (err) {
+    await log(env, { type: "error", mediaId, detail: "Catch-up: " + String(err.message || err) });
+  }
+}
+
 function matchesKeywords(text, keywords) {
   const list = (keywords || []).map((k) => norm(k)).filter(Boolean);
   if (!list.length) return true; // no keywords = any comment
@@ -241,7 +309,7 @@ const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, "");
 
 /* ---------------- Settings API ---------------- */
 
-async function api(req, url, env) {
+async function api(req, url, env, ctx) {
   const path = url.pathname.slice(4); // strip "/api"
 
   if (path === "/login" && req.method === "POST") return login(req, env);
@@ -275,6 +343,8 @@ async function api(req, url, env) {
         if (subscribed) await env.KV.put("subscribed", SUB_FIELDS);
         else await log(env, { type: "error", detail: "Webhook subscribe failed: " + (s.error?.message || "unknown") });
       }
+      // Opening the settings page also catches up on comments Meta didn't deliver.
+      ctx.waitUntil(sweepAll(env, true));
       return json({ connected: true, username: account.username, subscribed });
     } catch (err) {
       return json({ connected: false, username: null, error: String(err.message || err) });
@@ -389,6 +459,12 @@ async function graph(env, path, token, { method = "GET", body } = {}) {
 }
 
 /* ---------------- Activity log ---------------- */
+
+async function keepDebug(env, raw) {
+  const list = JSON.parse((await env.KV.get("debug")) || "[]");
+  list.unshift({ at: new Date().toISOString(), raw: raw.slice(0, 2000) });
+  await env.KV.put("debug", JSON.stringify(list.slice(0, 20)), { expirationTtl: 60 * 60 * 24 * 14 });
+}
 
 async function log(env, item) {
   const list = JSON.parse((await env.KV.get("log")) || "[]");

@@ -116,6 +116,7 @@ Tell me in Korean:
 
 When the folder already exists, or I ask for a change:
 
+- **Update to hachizip's latest template** (I already have `auto-dm` and ask to update, or the files differ from the ones below): overwrite the three files with the ones at the end of this prompt, run `node setup.mjs check` and compare as in Step 1, then run `npx wrangler deploy` inside `auto-dm`. My settings link, token and posts stay the same. Do not run `node setup.mjs run` for this.
 - **Lost settings link**: run `node setup.mjs run` again. I leave the box empty and press the button; the form shows the same link again.
 - **New token**: run `node setup.mjs run` again and I paste the new token. The webhook values and my settings link stay the same.
 - **It stopped working**: open the settings page and read 최근 활동 and the top bar, then go through the checklist in Step 7.

@@ -21,7 +21,7 @@ export default {
         if (req.method === "POST") return receiveWebhook(req, env, ctx);
       }
       if (url.pathname.startsWith("/api/")) {
-        const res = await api(req, url, env);
+        const res = await api(req, url, env, ctx);
         for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
         return res;
       }
@@ -52,6 +52,7 @@ export default {
   // Unified Login system-user tokens don't use this refresh endpoint.
   async scheduled(_event, env) {
     if (env.TOKEN_TYPE === "instagram_login") await refreshToken(env);
+    await sweepAll(env, false);
   },
 };
 
@@ -82,7 +83,7 @@ async function receiveWebhook(req, env, ctx) {
 
   const body = JSON.parse(raw);
   // Answer Meta right away; do the work in the background.
-  ctx.waitUntil(handleEvents(body, env));
+  ctx.waitUntil(handleEvents(body, env).then(() => sweepAfterWebhook(body, env)));
   return new Response("EVENT_RECEIVED");
 }
 
@@ -104,7 +105,7 @@ async function handleEvents(body, env) {
   }
 }
 
-async function handleComment(c, ownerId, rules, env, time) {
+async function handleComment(c, ownerId, rules, env, time, late = false) {
   const commentId = c.id;
   const from = c.from || {};
   const mediaId = c.media && c.media.id;
@@ -152,7 +153,64 @@ async function handleComment(c, ownerId, rules, env, time) {
     });
     replied = !r.error;
   }
-  await log(env, { type: "sent", user: from.username, mediaId, text, replied });
+  await log(env, { type: "sent", user: from.username, mediaId, text, replied, ...(late ? { reason: "caught up late" } : {}) });
+}
+
+/* ---------------- Catch-up: comments Meta never delivered ---------------- */
+// Meta sometimes doesn't send a comment webhook at all. So after a webhook (at most every 10 minutes per post),
+// when the settings page opens, and once a day, read the post's latest comments and handle any we missed.
+const SWEEP_EVERY_S = 10 * 60;
+const SWEEP_MAX_AGE_MS = 6 * 864e5; // private replies are only allowed within 7 days of the comment
+
+async function sweepAfterWebhook(body, env) {
+  const ids = new Set();
+  for (const e of body.entry || []) {
+    for (const c of e.changes || []) if (c.field === "comments" && c.value?.media?.id) ids.add(c.value.media.id);
+  }
+  for (const id of ids) await sweepMedia(env, id, true);
+}
+
+async function sweepAll(env, throttle) {
+  for (const r of (await getRules(env)).filter((x) => x.enabled)) await sweepMedia(env, r.mediaId, throttle);
+}
+
+async function sweepMedia(env, mediaId, throttle) {
+  try {
+    if (throttle) {
+      if (await env.KV.get(`swept:${mediaId}`)) return;
+      await env.KV.put(`swept:${mediaId}`, "1", { expirationTtl: SWEEP_EVERY_S });
+    }
+    const rules = await getRules(env);
+    const rule = rules.find((x) => x.mediaId === mediaId && x.enabled);
+    if (!rule) return;
+    const token = await getToken(env);
+    const account = await getIgAccount(env, token);
+    const r = await graph(env, `${mediaId}/comments?fields=id,text,timestamp,from,username,replies{username}&limit=50`, token);
+    if (r.error) return;
+    const now = Date.now();
+    for (const c of r.data || []) {
+      const at = Date.parse(c.timestamp);
+      // Too old to DM, or so new that its webhook may still be on the way.
+      if (!at || now - at > SWEEP_MAX_AGE_MS || now - at < 2 * 60 * 1000) continue;
+      if (rule.createdAt && at < rule.createdAt) continue;
+      if (await env.KV.get(`done:${c.id}`)) continue;
+      const from = c.from || { username: c.username };
+      if (from.id === account.id || from.username === account.username) continue;
+      const markDone = () => env.KV.put(`done:${c.id}`, "1", { expirationTtl: 60 * 60 * 24 * 30 });
+      // Quietly settle comments the webhook path would skip anyway, so they aren't re-checked or re-logged.
+      if (!matchesKeywords(c.text, rule.keywords)) { await markDone(); continue; }
+      if (from.id && (await env.KV.get(`sent:${mediaId}:${from.id}`))) { await markDone(); continue; }
+      // The owner already answered this comment by hand: don't DM on top of that.
+      if ((c.replies?.data || []).some((x) => x.username === account.username)) {
+        await markDone();
+        await log(env, { type: "skipped", reason: "already answered by hand", user: from.username, mediaId, text: c.text });
+        continue;
+      }
+      await handleComment({ id: c.id, text: c.text, from, media: { id: mediaId } }, account.id, rules, env, at, true);
+    }
+  } catch (err) {
+    await log(env, { type: "error", mediaId, detail: "Catch-up: " + String(err.message || err) });
+  }
 }
 
 function matchesKeywords(text, keywords) {
@@ -165,7 +223,7 @@ const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, "");
 
 /* ---------------- Settings API ---------------- */
 
-async function api(req, url, env) {
+async function api(req, url, env, ctx) {
   const path = url.pathname.slice(4); // strip "/api"
 
   if (path === "/login" && req.method === "POST") return login(req, env);
@@ -199,6 +257,8 @@ async function api(req, url, env) {
         if (subscribed) await env.KV.put("subscribed", "1");
         else await log(env, { type: "error", detail: "Webhook subscribe failed: " + (s.error?.message || "unknown") });
       }
+      // Opening the settings page also catches up on comments Meta didn't deliver.
+      ctx.waitUntil(sweepAll(env, true));
       return json({ connected: true, username: account.username, subscribed });
     } catch (err) {
       return json({ connected: false, username: null, error: String(err.message || err) });
