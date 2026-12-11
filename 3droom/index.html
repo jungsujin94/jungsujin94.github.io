@@ -127,6 +127,21 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
 #mountRow{display:grid;grid-template-columns:1fr 92px;gap:4px 8px;align-items:end;margin:8px 0 2px}#mountRow .ml{grid-column:1/3;font-size:12px;color:var(--mute)}
 .mseg{display:flex;background:var(--field);border-radius:9px;padding:3px;gap:2px}.mseg button{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;padding:7px 2px;border-radius:7px;cursor:pointer;white-space:nowrap}
 .mseg button[aria-pressed=true]{background:var(--mus);color:#2a1d05;font-weight:600}#mountRow .mh{margin:0}
+#busy{position:fixed;z-index:30;top:128px;left:calc(var(--gw,0px) + (100vw - var(--gw,0px) - var(--pw,0px))/2);transform:translateX(-50%);width:min(440px,calc(100vw - var(--gw,0px) - var(--pw,0px) - 24px));
+ background:var(--panel);color:var(--ink);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 0 #0003,0 18px 44px #0006;border:2px solid var(--mus)}#busy[hidden]{display:none}
+#busy.done{border-color:#5a9a5e}#busy.fail{border-color:#c0392b}
+.bzIcon{display:flex;gap:2px;font-size:18px;flex:none}.bzIcon span{display:inline-block;animation:bzHop 1.2s ease-in-out infinite}.bzIcon span:nth-child(2){animation-delay:.2s}.bzIcon span:nth-child(3){animation-delay:.4s}
+#busy.done .bzIcon span,#busy.fail .bzIcon span{animation:none}
+@keyframes bzHop{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-7px);opacity:1}}
+.bzBody{flex:1;min-width:0}.bzTop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}#bzT{font-size:15px}#bzE{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+#bzS{display:block;font-size:13px;color:var(--mute);margin:2px 0 8px}.bzBar{height:8px;border-radius:5px;background:var(--field);overflow:hidden;position:relative}
+#bzBar{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--car),var(--mus));border-radius:5px;transition:width .4s ease}
+.bzBar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff7,transparent);transform:translateX(-100%);animation:bzShine 1.4s linear infinite}#busy.done .bzBar::after,#busy.fail .bzBar::after{display:none}
+@keyframes bzShine{to{transform:translateX(100%)}}
+.b.working{position:relative;color:transparent!important}.b.working::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2.5px solid #fff8;border-top-color:#fff;border-radius:50%;animation:bzSpin .8s linear infinite}
+@keyframes bzSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.bzIcon span,.bzBar::after,.b.working::after{animation:none}}
+@media(max-width:760px){#busy{top:auto;bottom:calc(44vh + 70px)}}
 #shareBox{position:fixed;inset:0;z-index:40;background:#0009;display:grid;place-items:center;padding:16px}#shareBox[hidden]{display:none}
 .shOpts{display:grid;gap:8px;margin:12px 0 6px}.shOpts .b{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;font-size:15px}.shOpts small{font-size:12px;color:var(--mute);font-weight:400}
 #shPrev{display:block;max-width:180px;margin:6px auto;border-radius:10px;box-shadow:0 4px 14px #0004}#shLinkRow{display:flex;gap:6px}#shLink{flex:1;min-width:0;font:inherit;font-size:12px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
@@ -194,6 +209,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 <div id="wallBox" role="dialog" aria-modal="true" aria-labelledby="wallH" hidden><div class="dupCard"><h2 class="px" id="wallH">사진이 어느 벽을 보고 찍었나요?</h2><p class="muted" style="margin:4px 0 10px">첫 번째 사진에서 <b>가장 멀리 정면으로 보이는 벽</b>을 골라 주세요. 그래야 가구가 맞는 벽에 붙어요.</p>
 <div id="wallPlan"><button class="b" data-w="back"></button><button class="b" data-w="left"></button><div id="wallMid"></div><button class="b" data-w="right"></button><button class="b" data-w="front"></button></div>
 <div class="btns" style="justify-content:flex-end"><button class="b" id="wallNo">취소</button></div></div></div>
+<div id="busy" role="status" aria-live="polite" hidden><div class="bzIcon" aria-hidden="true"><span>🐾</span><span>🐾</span><span>🐾</span></div><div class="bzBody"><div class="bzTop"><b id="bzT"></b><span id="bzE"></span></div><span id="bzS"></span><div class="bzBar"><i id="bzBar"></i></div></div></div>
 <div id="tour" role="dialog" aria-label="집 소개"><div class="tw px" id="tourWho"></div><p id="tourTxt"></p><div id="tourIts"></div>
  <div class="tb"><button class="b" id="tourPrev">◀</button><button class="b pri px" id="tourNext">다음 방 ▶</button><button class="b" id="tourX" aria-label="소개 그만 듣기">그만</button></div></div>
 <div id="cam">
@@ -1530,7 +1546,7 @@ function snapWalls(it,walls){const r=RM(it.room),a=(it.rot||0)*Math.PI/180,hw=(M
  for(const w of walls){if(w==='back')it.z=+hd.toFixed(3);else if(w==='front')it.z=+(r.d-hd).toFixed(3);else if(w==='left')it.x=+hw.toFixed(3);else if(w==='right')it.x=+(r.w-hw).toFixed(3)}}
 async function fillRoom(files){const r=RM(cur),m=t=>$('roomPhMsg').textContent=t;if(!files.length)return;if(!sampler){m('이 기능은 Claude 안에서 열었을 때 쓸 수 있어요.');return}
  const wall=await pickWall(r);if(!wall){m('취소했어요.');return}const F=frameOf(r,wall),ceil=S.ceil||2.5;
- $('roomPhoto').disabled=true;m(`Claude가 사진 속 ${r.name} 가구를 하나씩 찾고 있어요… (30초~1분)`);
+ $('roomPhoto').disabled=true;m(`Claude가 사진 속 ${r.name} 가구를 하나씩 찾고 있어요… (30초~1분)`);busy(`${r.name} 사진을 읽는 중`,'Claude가 사진 속 가구를 하나씩 찾고 있어요',45,$('roomPhoto'));
  try{const imgs=await Promise.all(files.slice(0,4).map(shrinkImg));
   const old=S.items.filter(i=>i.room===r.id&&!KEEP.has(i.kind)),merge=old.some(i=>i.fromPhoto),
    known=merge?` This room was already built from earlier photos. Pieces already in it, with px/pz in the same frame as above: ${JSON.stringify(old.map(i=>{const [a,b]=F.from(+i.x,+i.z);return{id:i.id,name:itName(i),kind:i.kind,px:+a.toFixed(2),pz:+b.toFixed(2),colour:i.c}}))}. For each piece you list, if it is the same physical piece as one already in the room, add "same":"<that id>" and describe it again in full detail from these photos.`:'';
@@ -1538,7 +1554,7 @@ async function fillRoom(files){const r=RM(cur),m=t=>$('roomPhMsg').textContent=t
 Reply with JSON only, no prose: {"items":[...]} with at most 25 items, where each item has ${ITEM_SPEC} ${ITEM_RULES}
 Each item also has: "px": metres from the left wall to the item's centre and "pz": metres from the far wall to its centre (as seen in the first photo, inside the room size above; estimate from the item's real size and what is next to it); "against": the walls the item stands flat against or touches, from "far","left","right","near" (a bed whose head is on the far wall has "far"); "facing": "camera"|"away"|"left"|"right", the way the item's front points in the first photo (a bed's front is its foot end); "mount": "floor"|"wall" (hung on a wall)|"ceiling" (hanging from the ceiling)|"on" (standing on another listed item); "on": the 0-based index in your list of the item it stands on, when mount is "on"; "y": for wall and ceiling items, metres from the floor to the item's bottom; "img": index of the photo where it is seen best (0 = first); "box": [left,top,right,bottom] of the item in that photo as 0-1 fractions.
 Colours: give each surface's true colour as it would look in neutral daylight. Ignore warm or cool light casts, glow and shadows: a white mattress in orange lamp light is still white.${known}`;
-  const res=await ask(prompt,imgs),L=(res&&Array.isArray(res.items)?res.items:[]).slice(0,25),made=[],byIdx=new Map();
+  const res=await ask(prompt,imgs);busy(null,'찾은 가구를 3D로 만들어 자리에 놓는 중…');const L=(res&&Array.isArray(res.items)?res.items:[]).slice(0,25),made=[],byIdx=new Map();
   L.forEach((x,k)=>{const q=cleanRead(x);if(!q)return;const cl=(v,lo,hi,f)=>{v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):f};
    const [X,Z]=F.to(cl(x.px,0,F.W,F.W/2),cl(x.pz,0,F.D,F.D/2)),rot=((FACING[x.facing]??0)+F.rot)%360;
    let mount=['wall','ceiling','on'].includes(x.mount)?x.mount:'floor';if(q.kind==='pendant')mount='ceiling';else if(q.kind==='aircon'||q.kind==='art'||q.kind==='mirror')mount='wall';
@@ -1550,14 +1566,21 @@ Colours: give each surface's true colour as it would look in neutral daylight. I
    if(it.mount==='wall'&&!it._against.length){const d={back:+it.z,front:r.d-it.z,left:+it.x,right:r.w-it.x};it._against=[Object.keys(d).sort((a,b)=>d[a]-d[b])[0]]}
    if(it._against.length){snapWalls(it,it._against)}delete it._against});
   await cropAll(made,imgs);
-  if(!made.length){m('사진에서 가구를 찾지 못했어요. 방이 더 넓게 보이는 사진으로 해 주세요.');return}
-  if(merge){if(await mergeRoom(r,old,made,m))keepPhotos(imgs,r.id);return}
+  if(!made.length){m('사진에서 가구를 찾지 못했어요. 방이 더 넓게 보이는 사진으로 해 주세요.');busyEnd(false,'가구를 찾지 못했어요','방이 더 넓게 보이는 사진으로 다시 해 주세요.');return}
+  if(merge){busyEnd(null);if(await mergeRoom(r,old,made,m)){keepPhotos(imgs,r.id);busyEnd(true,`${r.name}을(를) 업데이트했어요`)}return}
   made.forEach(it=>delete it.same);
   snap();S.items=S.items.filter(i=>i.room!==r.id||KEEP.has(i.kind));made.forEach(it=>{S.items.push(it);clampIt(it)});settle(made);sel=null;rebuildAll();
   S.items.filter(i=>i.room===r.id&&KEEP.has(i.kind)&&(i.kind==='pet'||i.kind==='dog')).forEach(g=>{[g.x,g.z]=freeSpot(r,g);place(g)});
-  save();setView(r.id);keepPhotos(imgs,r.id);m(`가구 ${made.length}개를 사진대로 놓았어요. 하나씩 눌러서 자리·크기를 다듬고, 링크가 있으면 '제품 링크'에 붙여 주세요. 되돌리려면 Ctrl+Z.`)}
- catch(e){if(e&&e.code==='not_granted')sampler=null;m('사진을 읽지 못했어요. 다시 해 주세요.')}
- finally{$('roomPhoto').disabled=false}}
+  save();setView(r.id);keepPhotos(imgs,r.id);busyEnd(true,`가구 ${made.length}개를 놓았어요`,'하나씩 눌러서 자리·크기를 다듬어 주세요.');m(`가구 ${made.length}개를 사진대로 놓았어요. 하나씩 눌러서 자리·크기를 다듬고, 링크가 있으면 '제품 링크'에 붙여 주세요. 되돌리려면 Ctrl+Z.`)}
+ catch(e){if(e&&e.code==='not_granted')sampler=null;m('사진을 읽지 못했어요. 다시 해 주세요.');busyEnd(false,'사진을 읽지 못했어요','잠시 뒤 다시 해 주세요.')}
+ finally{$('roomPhoto').disabled=false;if(bzTimer)busyEnd(null)}}
+// a card over the room while Claude works: what it is doing, a bar that creeps toward the usual time, seconds so far
+let bzTimer=null,bzT0=0,bzEst=30,bzBtn=null;
+function busy(title,sub,est,btn){const b=$('busy');clearTimeout(b._hide);b.classList.remove('done','fail');if(title)$('bzT').textContent=title;if(sub!==undefined)$('bzS').textContent=sub;
+ if(est){bzT0=Date.now();bzEst=est;$('bzBar').style.width='3%';if(bzBtn)bzBtn.classList.remove('working');bzBtn=btn||null;if(bzBtn)bzBtn.classList.add('working')}
+ b.hidden=false;if(!bzTimer)bzTimer=setInterval(()=>{const t=(Date.now()-bzT0)/1000;$('bzE').textContent=Math.floor(t)+'초';$('bzBar').style.width=Math.max(3,92*(1-Math.exp(-1.7*t/bzEst))).toFixed(1)+'%'},250)}
+function busyEnd(ok,title,sub){const b=$('busy');clearInterval(bzTimer);bzTimer=null;if(bzBtn){bzBtn.classList.remove('working');bzBtn=null}
+ if(ok===null){b.hidden=true;return}b.classList.add(ok?'done':'fail');$('bzT').textContent=(ok?'✓ ':'')+title;$('bzS').textContent=sub||'';$('bzBar').style.width=ok?'100%':$('bzBar').style.width;b._hide=setTimeout(()=>b.hidden=true,ok?2600:4500)}
 // real photos of each room, shown down the left side; the pictures live in IndexedDB, the list in S.photos
 const PH={},PDB=(()=>{let p=null;const db=()=>p||(p=new Promise((ok,no)=>{const r=indexedDB.open('hachizip-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
  const tx=async(m,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('ph',m),q=f(t.objectStore('ph'));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)})};
@@ -1629,31 +1652,31 @@ function attachLink(it,u,txt){const m=t=>$('itLinkMsg').textContent=t;snap();con
 async function spriteTo3D(it,why){const cp=prod(it.slug);const k=await pickKind(itName(it),why);if(!k||k==='sprite')return;snap();const ar=(+it.w||1)/(+it.h||1),v=Object.assign({kind:k,shape:undefined,parts:undefined,pbox:undefined,y:WALLY[k]||0},kindDims(k,ar));
  if(cp&&cp.custom){Object.assign(cp,v,{category:KIND_KO[k]});S.items.filter(i=>i.slug===cp.slug).forEach(i=>{Object.assign(i,v);clampIt(i);rebuild(i)})}else{Object.assign(it,v);clampIt(it);rebuild(it)}
  save();renderAll();updateBoxes();$('saveMsg').textContent=`'${itName(it)}'을(를) 3D ${KIND_KO[k]}(으)로 바꿨어요. 크기는 위에서 고쳐 주세요.`}
-async function to3D(it){const p=prod(it.slug),cp=p&&p.custom?p:null;if(!sampler){if(it.kind==='sprite')spriteTo3D(it);return}const btn=$('to3d'),msg=t=>{btn.textContent=t;$('saveMsg').textContent=t};
- let bl=cp&&await srcBlob('src-'+cp.slug);if(!bl&&it.crop)bl=await srcBlob(it.crop);if(!bl&&cp&&cp.photo)bl=await (await fetch(cp.photo)).blob();if(!bl)return;btn.disabled=true;
- try{const r=await readPhoto(bl,cp?cp.url:'',k=>msg(k===1?'Claude가 부품 하나하나로 모양을 만드는 중… (1/2)':'사진과 비교해서 고치는 중… (2/2)'));if(!r||r.kind==='sprite'){msg('모양을 읽지 못했어요.');if(it.kind==='sprite'){btn.disabled=false;spriteTo3D(it,'Claude가 이 사진을 알아보지 못했어요.')}return}snap();
+async function to3D(it){const p=prod(it.slug),cp=p&&p.custom?p:null;if(!sampler){if(it.kind==='sprite')spriteTo3D(it);return}const btn=$('to3d'),msg=t=>{btn.textContent=t;$('saveMsg').textContent=t;if(bzTimer)busy(null,t)};
+ let bl=cp&&await srcBlob('src-'+cp.slug);if(!bl&&it.crop)bl=await srcBlob(it.crop);if(!bl&&cp&&cp.photo)bl=await (await fetch(cp.photo)).blob();if(!bl)return;btn.disabled=true;busy(`'${itName(it)}' 다시 만드는 중`,'Claude가 사진을 자세히 보고 있어요',40,btn);
+ try{const r=await readPhoto(bl,cp?cp.url:'',k=>msg(k===1?'Claude가 부품 하나하나로 모양을 만드는 중… (1/2)':'사진과 비교해서 고치는 중… (2/2)'));if(!r||r.kind==='sprite'){msg('모양을 읽지 못했어요.');busyEnd(false,'모양을 읽지 못했어요');if(it.kind==='sprite'){btn.disabled=false;spriteTo3D(it,'Claude가 이 사진을 알아보지 못했어요.')}return}snap();
   const v={kind:r.kind,w:r.w,d:r.d,h:r.h,c:r.c,c2:r.c2,shape:r.shape||undefined,parts:r.parts||undefined,pbox:r.pbox||undefined};
   const keepY=i=>{const wy=wallY(r.kind,r.shape);return wy!==undefined?wy:(+i.y||0)};
   if(cp){Object.assign(cp,v,{category:KIND_KO[r.kind],y:wallY(r.kind,r.shape)||0});if(r.name&&/^새 제품$|ohou\.se/.test(cp.name_ko))cp.name_ko=r.name;S.items.filter(i=>i.slug===cp.slug).forEach(i=>{Object.assign(i,v,{y:keepY(i)});rebuild(i)})}
   else{Object.assign(it,v,{y:keepY(it)});if(r.name&&!it.slug)it.name=r.name;rebuild(it)}
-  save();renderAll();updateBoxes();$('saveMsg').textContent=`'${itName(it)}'을(를) 사진대로 자세히 다시 만들었어요.`}
- finally{$('to3d').disabled=false;pcUI()}}
+  save();renderAll();updateBoxes();$('saveMsg').textContent=`'${itName(it)}'을(를) 사진대로 자세히 다시 만들었어요.`;busyEnd(true,`'${itName(it)}' 완성`,'사진대로 다시 만들었어요.')}
+ finally{$('to3d').disabled=false;if(bzTimer)busyEnd(null);pcUI()}}
 async function takeImage(blob){if(!blob||!/^image\//.test(blob.type))return;if(!pend)pend={url:''};const u=pend.url;$('linkBox').hidden=false;$('drop').classList.add('busy');
  try{const im=await loadImg(blob);const cut=cutout(im);const cols=pixelate(cut,46).colors;
   const ph=document.createElement('canvas');const k=Math.min(1,320/Math.max(cut.width,cut.height));ph.width=Math.max(1,Math.round(cut.width*k));ph.height=Math.max(1,Math.round(cut.height*k));ph.getContext('2d').drawImage(cut,0,0,ph.width,ph.height);
   const photo=ph.toDataURL('image/webp',.85),nb=await new Promise(ok=>ph.toBlob(ok,'image/png'));
   let kind='sprite',name=(pend&&pend.name)||'새 제품',c=cols[0]||'#cccccc',c2=cols[1]||c,w=+Math.max(.3,Math.min(1.2,ph.width/ph.height)).toFixed(2),d=.05,h=1;
-  let shape=null,parts,pbox;const id='c-'+uid();if(sampler){const r=await readPhoto(blob,u,k=>linkMsg(k===1?'Claude가 사진을 자세히 보고 부품 하나하나로 모양을 만드는 중… (1/2)':'만든 모양을 사진과 나란히 놓고 다른 곳을 고치는 중… (2/2)'));if(r){({kind,w,d,h,c,c2,shape,parts,pbox}=r);if(r.name)name=r.name}}
+  let shape=null,parts,pbox;const id='c-'+uid();if(sampler){busy('제품 사진을 읽는 중','Claude가 사진을 자세히 보고 있어요',40);const r=await readPhoto(blob,u,k=>busy(null,k===1?'부품 하나하나로 모양을 만드는 중… (1/2)':'만든 모양을 사진과 비교해서 고치는 중… (2/2)')||linkMsg(k===1?'Claude가 사진을 자세히 보고 부품 하나하나로 모양을 만드는 중… (1/2)':'만든 모양을 사진과 나란히 놓고 다른 곳을 고치는 중… (2/2)'));if(r){({kind,w,d,h,c,c2,shape,parts,pbox}=r);if(r.name)name=r.name}}
   try{const su=await photoUrl(blob);PH['src-'+id]=su;PDB.put('src-'+id,su)}catch(e){}
   // recognised furniture is built in 3D like the rest of the house; only unknown things become a pixel-art standee
-  if(kind==='sprite'){$('drop').classList.remove('busy');const k=await pickKind(name,sampler?'Claude가 이 사진을 알아보지 못했어요.':'');if(!k){linkMsg('취소했어요.');return}
+  if(kind==='sprite'){$('drop').classList.remove('busy');busyEnd(null);const k=await pickKind(name,sampler?'Claude가 이 사진을 알아보지 못했어요.':'');if(!k){linkMsg('취소했어요.');return}
    if(k!=='sprite'){kind=k;({w,d,h}=kindDims(k,cut.width/Math.max(1,cut.height)));shape=null}}
   const cat=KIND_KO[kind],y0=wallY(kind,shape)||0;if(kind==='sprite'){h=1;const ar=cut.width/Math.max(1,cut.height);w=+Math.max(.1,h*ar).toFixed(2);d=+Math.max(.05,Math.min(d,w)).toFixed(2);kind='sprite'}
   const sprite=pixelate(cut,56).canvas.toDataURL('image/png');
   const p={slug:id,custom:true,name_ko:name,brand:hostName(u)||'내 제품',category:cat,url:/^https:\/\//.test(u)?u:'',photo,sprite,kind,w,d,h,c,c2,y:y0,shape:shape||undefined,parts:parts||undefined,pbox:pbox||undefined};
   S.custom[id]=p;prodOptions();placeProd(p);pend=null;$('q').value='';$('linkBox').hidden=true;$('cat').hidden=false;renderCat();
-  $('saveMsg').textContent=`'${name}'을(를) 놓았어요. 크기가 다르면 위 '선택한 가구'에서 고쳐 주세요.`}
- catch(e){linkMsg('사진을 읽지 못했어요. 다른 사진으로 해 주세요.')}
+  busyEnd(true,`'${name}'을(를) 놓았어요`,'크기가 다르면 오른쪽에서 고쳐 주세요.');$('saveMsg').textContent=`'${name}'을(를) 놓았어요. 크기가 다르면 위 '선택한 가구'에서 고쳐 주세요.`}
+ catch(e){linkMsg('사진을 읽지 못했어요. 다른 사진으로 해 주세요.');busyEnd(false,'사진을 읽지 못했어요','다른 사진으로 해 주세요.')}
  $('drop').classList.remove('busy')}
 $('drop').onclick=()=>$('file').click();$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 $('file').onchange=()=>{takeImage($('file').files[0]);$('file').value=''};
