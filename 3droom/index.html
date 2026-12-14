@@ -116,6 +116,43 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
 @media (max-width:600px){#bar #clock{min-width:0;padding-inline:8px}#bar #clock .ap{display:none}#bar .lb{display:none}#bar{gap:6px}#bar button{padding-inline:11px}}
 #bar #clock{min-height:38px;background:#0000;border:1px solid #fff6;color:#fff;font-variant-numeric:tabular-nums;min-width:96px}#bar #clock.fast{border-color:#e2b13c;color:#e2b13c}
 body{transition:background 1.2s linear}
+
+/* ---- life, onboarding, guestbook ---- */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}#stage{z-index:1}
+#toast{position:fixed;z-index:55;left:50%;top:84px;transform:translateX(-50%);background:var(--panel);color:var(--ink);border-radius:14px;padding:14px 16px;box-shadow:0 6px 0 #0003,0 14px 40px #0005;width:min(420px,calc(100% - 24px));display:flex;flex-direction:column;gap:10px;animation:tIn .35s cubic-bezier(.2,1.4,.4,1)}
+#toast[hidden]{display:none}#toast.out{animation:tOut .22s forwards}#toast b{display:block;font-size:18px;margin-bottom:4px}#toast span{font-size:14px;color:var(--mute)}#toast .tb{display:flex;gap:8px;justify-content:flex-end}
+@keyframes tIn{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}}@keyframes tOut{to{opacity:0;transform:translate(-50%,-10px)}}
+.confetti{position:fixed;inset:0;z-index:58;pointer-events:none}
+.heart{position:fixed;z-index:70;pointer-events:none;color:#e0566b;font-size:16px;animation:hUp .8s ease-out forwards}@keyframes hUp{to{transform:translate(var(--dx),-70px) scale(1.4);opacity:0}}
+#obBox,#gbBox,#wlBox{position:fixed;inset:0;z-index:50;background:#0008;display:grid;place-items:center;padding:16px}#obBox[hidden],#gbBox[hidden],#wlBox[hidden]{display:none}
+.obCard{width:min(560px,100%)}.obTop{display:flex;align-items:center;gap:10px;justify-content:space-between}.obTop>span{color:var(--car);font-size:14px}
+#obDots{display:flex;gap:6px}#obDots i{width:22px;height:6px;border-radius:3px;background:var(--line);transition:background .3s}#obDots i.on{background:var(--car)}
+.obGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.obOpt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:2px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);cursor:pointer;font:inherit;transition:transform .15s,border-color .15s}
+.obOpt:hover{transform:translateY(-2px)}.obOpt:active{transform:scale(.97)}.obOpt[aria-pressed=true]{border-color:var(--car);background:color-mix(in srgb,var(--car) 12%,var(--field))}
+.obOpt b{font-size:15px}.obOpt small{font-size:12px;color:var(--mute);text-align:center}.obOpt svg{max-width:100%;height:auto}
+.sw{display:flex;border-radius:8px;overflow:hidden;width:100%;height:46px}.sw i{flex:1}
+.obRow{display:flex;gap:8px;margin-bottom:8px}.obRow.wrap{flex-wrap:wrap}.chip{min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--line);background:var(--field);color:var(--ink);font:inherit;cursor:pointer}.chip[aria-pressed=true]{border-color:var(--car);background:color-mix(in srgb,var(--car) 14%,var(--field))}
+.obNav{display:flex;justify-content:space-between;gap:8px;margin-top:4px}.obNav .pri{flex:1;min-height:48px;font-size:16px}#obBack[hidden]{display:none}
+#gbForm{display:flex;flex-direction:column;gap:8px}#gbForm[hidden]{display:none}#gbForm textarea{resize:vertical;font:inherit}#gbStick{display:flex;gap:6px}#gbStick button{font-size:22px;width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--field);cursor:pointer}#gbStick button[aria-pressed=true]{border-color:var(--car)}
+#gbList{display:flex;flex-direction:column;gap:8px}.note{display:flex;gap:10px;align-items:flex-start;background:var(--field);border-radius:12px;padding:10px;animation:tIn2 .3s}.note .nst{font-size:24px;line-height:1}.note div{flex:1;min-width:0}.note p{margin:2px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.note small{color:var(--mute)}@keyframes tIn2{from{opacity:0;transform:translateY(6px)}}
+#gbWants h3{font-size:14px;margin:4px 0}.gw{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}.gw b{color:#e0566b}
+.muted{color:var(--mute)}.tiny{font-size:12px}
+#gbBtn{position:relative}#gbBtn i{position:absolute;top:-4px;right:-4px;background:#e0566b;color:#fff;font-style:normal;font-size:11px;border-radius:9px;min-width:18px;height:18px;line-height:18px;padding:0 4px}#gbBtn i[hidden]{display:none}
+#cWant{width:100%;margin:6px 0 2px;min-height:42px;font-size:15px}#cWant[hidden]{display:none}#cWant.on{background:#fde8ec;color:#c03a52;border-color:#f3b8c3}#cWant small{opacity:.75}
+.wl{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.wl img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--field)}.wl>div{flex:1;min-width:0}.wl small{display:block;color:var(--mute);font-size:12px}.wl .go{margin-top:4px}
+#panelTop{display:flex;gap:6px;padding:12px 16px 2px;flex-wrap:wrap}#panelTop [hidden]{display:none}
+#grip{display:none}#sndBtn2{display:none}@media(max-width:600px){#bar #sndBtn{display:none}#sndBtn2{display:inline-flex}}
+button:active:not(:disabled){transform:scale(.96)}
+@media(max-width:760px){
+  #grip{display:flex;justify-content:center;align-items:center;width:100%;height:26px;background:none;border:0;cursor:grab;position:sticky;top:0;z-index:2;margin:-6px 0 2px;touch-action:none}#grip i{width:44px;height:5px;border-radius:3px;background:var(--line)}
+  #panel{transition:height .25s cubic-bezier(.3,1.2,.5,1)}
+  body[data-sheet=peek] #panel{height:118px}body[data-sheet=full] #panel{height:86vh}
+  body.edit[data-sheet=peek] #stage{bottom:118px}body.edit[data-sheet=peek] #cam{bottom:130px}body.edit[data-sheet=peek] #card{bottom:128px}
+  .obGrid{gap:8px}.obOpt{padding:10px 6px}#toast{top:auto;bottom:calc(44vh + 14px)}body:not(.edit) #toast,body[data-sheet=peek] #toast{bottom:20px}
+  #sharedBar{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){#toast,.note,.heart{animation:none}button:active{transform:none}#panel{transition:none}}
 #okBox,#fbBox{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:16px}#okBox[hidden],#fbBox[hidden]{display:none}
 .okCard{background:var(--panel);color:var(--ink);border-radius:16px;padding:20px;width:min(440px,100%);max-height:92vh;overflow:auto;box-shadow:0 6px 0 #0003,0 14px 40px #0006;display:flex;flex-direction:column;gap:10px}
 .okCard h2{margin:0;font-size:19px}.okCard p{margin:0;font-size:14px}.okCard>label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}.okCard input[type=checkbox]{width:20px;height:20px;accent-color:var(--car);flex:none}
@@ -201,7 +238,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
     <button id="mEdit" aria-pressed="true">꾸미기</button>
     <button id="mVisit" aria-pressed="false">구경하기</button>
   </div>
-  <button id="meOpen" class="px eo" aria-label="반려동물">🐾<span class="lb"> 반려동물</span></button><button id="tourBtn" class="px">🐾 집 소개<span class="lb"> 듣기</span></button><button id="galBtn" class="b px" aria-label="실제 사진">📷<span class="lb"> 실제 사진</span></button><button id="shareBtn" class="px" aria-label="공유하기">📤<span class="lb"> 공유하기</span></button><button id="clock" class="px" title="한국 시간에 맞춰 빛이 바뀌어요. 누르면 하루가 12초 동안 흘러가요">☀ --:--</button>
+  <button id="meOpen" class="px eo" aria-label="반려동물">🐾<span class="lb"> 반려동물</span></button><button id="tourBtn" class="px">🐾 집 소개<span class="lb"> 듣기</span></button><button id="galBtn" class="b px" aria-label="실제 사진">📷<span class="lb"> 실제 사진</span></button><button id="shareBtn" class="px" aria-label="공유하기">📤<span class="lb"> 공유하기</span></button><button id="gbBtn" class="px" hidden aria-label="방명록">💌<i hidden></i><span class="lb"> 방명록</span></button><button id="doneBtn" class="px" aria-label="완성">✨<span class="lb"> 완성</span></button><button id="sndBtn" class="px snd" aria-pressed="true">🔊</button><button id="clock" class="px" title="한국 시간에 맞춰 빛이 바뀌어요. 누르면 하루가 12초 동안 흘러가요">☀ --:--</button>
 </div>
 <nav id="tabs" aria-label="방"><div class="seg px" id="tabRow"></div></nav>
 <div id="hint"></div>
@@ -210,7 +247,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 <div id="dupBox" role="dialog" aria-modal="true" aria-labelledby="dupH" hidden><div class="dupCard"><h2 class="px" id="dupH">이미 있는 가구 <span id="dupCnt"></span>개를 또 찾았어요</h2><p class="muted" style="margin:4px 0 10px">새 사진에서 방에 이미 있는 가구를 다시 찾았어요. 가구마다 이전 모양을 둘지, 새로 읽은 모양으로 바꿀지, 둘 다 놓을지 골라 주세요. 새 것으로 바꿔도 자리와 제품 링크는 그대로예요.</p>
 <div class="dupAll"><button class="b sm" data-all="old">모두 이전 것</button><button class="b sm" data-all="new">모두 새 것</button><button class="b sm" data-all="both">모두 둘 다</button></div><div id="dupList"></div>
 <div class="btns" style="justify-content:flex-end"><button class="b" id="dupNo">취소</button><button class="b pri" id="dupOk">적용하기</button></div></div></div>
-<div id="sharedBar" hidden><span id="sharedTxt" class="px"></span><button class="b sm pri" id="sharedMine">내 집 만들러 가기</button><button class="b sm" id="sharedTake">이 집을 내 집으로 가져오기</button></div>
+<div id="sharedBar" hidden><span id="sharedTxt" class="px"></span><button class="b sm" id="sharedGb">💌 방명록</button><button class="b sm" id="sharedWants">♥ 찜 0</button><button class="b sm pri" id="sharedMine">내 집 만들러 가기</button><button class="b sm" id="sharedTake">이 집을 내 집으로 가져오기</button></div>
 <div id="shareBox" role="dialog" aria-modal="true" aria-labelledby="shH" hidden><div class="dupCard"><h2 class="px" id="shH">우리 집 공유하기</h2>
 <label class="f" style="margin-top:10px">집 이름<input id="shTitle" maxlength="24" placeholder="예: 하치집"></label>
 <div class="shOpts"><button class="b" id="shCard">🖼 스토리 카드<small>인스타 스토리용 사진</small></button><button class="b" id="shVid">🎬 집 소개 영상<small>반려동물이 방을 소개하는 세로 영상</small></button><button class="b" id="shLinkB">🔗 구경 링크<small>누구나 열어서 3D로 구경해요</small></button></div>
@@ -237,7 +274,8 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 </div>
 <div id="labels"></div>
 
-<aside id="panel">
+<aside id="panel"><button id="grip" type="button" aria-label="패널 크기"><i></i></button>
+  <div id="panelTop"><button class="b sm" id="newHouse">🏠 새 집 만들기</button><button class="b sm" id="myWants" hidden>♥ 찜 0</button><button class="b sm snd" id="sndBtn2" aria-pressed="true">🔊</button></div>
   <div class="sec" id="openSec" hidden style="display:none">
     <h2 class="px">열린 벽</h2>
     <div class="row two">
@@ -363,10 +401,23 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
     <div class="br px" id="cBr"></div>
     <h3 id="cName"></h3>
     <ul id="cBen"></ul>
-    <div class="go" id="cGo"></div><div class="go"><a id="cRl" class="rl" target="_blank" rel="noopener">릴스 보기</a></div><p class="aff" id="cAff"></p>
+    <button class="b" id="cWant" hidden aria-pressed="false">♡ 찜하기</button><div class="go" id="cGo"></div><div class="go"><a id="cRl" class="rl" target="_blank" rel="noopener">릴스 보기</a></div><p class="aff" id="cAff"></p>
   </div>
 </div>
 
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="toast" hidden role="status" aria-live="polite"></div>
+<div id="obBox" hidden role="dialog" aria-modal="true" aria-labelledby="obH"><div class="okCard obCard">
+  <div class="obTop"><span class="px">나의미니집</span><div id="obDots" aria-hidden="true"></div><button class="b sm" id="obSkip" type="button">건너뛰기</button></div>
+  <h2 class="px" id="obH"></h2><p id="obSub" class="muted"></p><div id="obBody"></div>
+  <div class="obNav"><button class="b" id="obBack" type="button">← 이전</button><button class="b pri" id="obNext" type="button">다음</button></div></div></div>
+<div id="gbBox" hidden role="dialog" aria-modal="true" aria-labelledby="gbH"><div class="okCard">
+  <div class="obTop"><h2 class="px" id="gbH">방명록</h2><button class="b sm" id="gbX" type="button" aria-label="닫기">✕</button></div>
+  <form id="gbForm"><div id="gbStick" role="group" aria-label="스티커"></div><input id="gbNick" class="inp" maxlength="20" placeholder="닉네임 (선택)" autocomplete="off"><textarea id="gbBody" class="inp" maxlength="300" rows="3" placeholder="집 구경 소감을 남겨 주세요 (300자)"></textarea><button class="b pri" id="gbSend">남기기</button><p id="gbMsg" class="muted" aria-live="polite"></p><p class="muted tiny">남긴 글은 집주인과 이 집을 구경하는 사람에게 보여요. 개인정보는 쓰지 말아 주세요.</p></form>
+  <div id="gbWants"></div><div id="gbList"></div></div></div>
+<div id="wlBox" hidden role="dialog" aria-modal="true" aria-labelledby="wlH"><div class="okCard">
+  <div class="obTop"><h2 class="px" id="wlH">♥ 내가 찜한 가구</h2><button class="b sm" id="wlX" type="button" aria-label="닫기">✕</button></div>
+  <p class="muted tiny">찜 목록은 이 기기에만 저장돼요.</p><div id="wlList"></div></div></div>
 <div id="okBox" hidden role="dialog" aria-modal="true" aria-labelledby="okH"><form class="okCard" id="okForm">
   <h2 id="okH" class="px">나의미니집을 시작하기 전에</h2>
   <p class="muted">지금은 무료 베타예요. 더 좋은 서비스를 만들기 위해 <b>이름·연락처·사진 없이</b> 어떤 기능을 쓰는지만 익명으로 모아요. 집 배치와 사진은 이 기기에만 저장돼요.</p>
@@ -458,6 +509,7 @@ items:[
  I('office','rug','pet-rug-no-slip-washable-mat',1.4,2.3,0,1.6,1.2,.015,'#cfc6b6','#e2dacb')
 ]};
 let P={}, PL=[];
+let FIRST_RUN=false;try{FIRST_RUN=!localStorage.getItem(KEY)&&!localStorage.getItem(OLDKEY)}catch(e){}
 let openSel=-1, S=init();S.items=S.items.filter(i=>i.kind!=='me');let  undoStack=[], sel=null, mode=location.hash==='#visit'?'visit':'edit', view='all', cur=S.rooms[0].id;
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function uid(){return Math.random().toString(36).slice(2,9)}
@@ -698,7 +750,7 @@ function B(g,w,h,d,x,y,z,c,em,ry,o){w=Math.max(w,.005);h=Math.max(h,.005);d=Math
 const cyc={};
 function CY(g,rt,rb,h,x,y,z,c,em){if(curClear&&!em)em='glass';const k=[rt,rb,h].join('|');const geo2=cyc[k]||(cyc[k]=(()=>{const q=new THREE.CylinderGeometry(rt,rb,h,TOY()?28:8);q.translate(0,h/2,0);return q})());const m=new THREE.Mesh(geo2,M(c,em));m.position.set(x,y,z);m.castShadow=!em;m.receiveShadow=true;g.add(m);return m}
 function SP(g,r,x,y,z,c,em){const m=new THREE.Mesh(new THREE.SphereGeometry(r,28,18),M(c,em));m.position.set(x,y,z);m.castShadow=!em;g.add(m);return m}
-function shade(c,f){const k=new THREE.Color(c);k.multiplyScalar(f);return '#'+k.getHexString()}
+function shade(c,f){const k=new THREE.Color(c);k.multiplyScalar(f);k.r=Math.min(1,k.r);k.g=Math.min(1,k.g);k.b=Math.min(1,k.b);return '#'+k.getHexString()}
 const legs=(g,w,d,h,c,i)=>[-1,1].forEach(a=>[-1,1].forEach(b=>B(g,.045,h,.045,a*(w/2-i),0,b*(d/2-i),c)));
 function base(g,w,h,d,c,c2,top){B(g,w,.08,d,0,0,0,shade(c,.6));B(g,w,h-.12,d,0,.08,0,c);const n=Math.max(1,Math.round(w/.6)),pw=w/n;for(let i=0;i<n;i++){B(g,pw-.03,h-.2,.012,-w/2+pw*(i+.5),.12,d/2,shade(c,.93));B(g,.1,.015,.02,-w/2+pw*(i+.5),h-.2,d/2+.01,'#8a8a8a')}if(top!==false)B(g,w+.02,.04,d+.02,0,h-.04,0,c2)}
 
@@ -746,17 +798,19 @@ const build={
   if(sh.mount==='wall'){scr(w,h,0);return}
   if(sh.mount==='table'){const shh=h-.07;B(g,w*.35,.02,Math.max(.12,d),0,0,0,c2);B(g,.06,.08,.04,0,0,-.01,c2);scr(w,shh,.07);return}
   B(g,w,h,d,0,0,0,c);B(g,w-.04,h-.04,.01,0,.02,d/2,c2,1)},
- mirror(g,w,h,d,c,c2,it){if(it&&it.shape&&it.shape.round){const f=CY(g,w/2,w/2,d,0,h/2,-d/2,c);f.rotation.x=Math.PI/2;f.scale.z=h/w;const gl=CY(g,w/2-.035,w/2-.035,.006,0,h/2,d/2,'#cfe0e6',1);gl.rotation.x=Math.PI/2;gl.scale.z=(h-.07)/(w-.07);return}B(g,w,h,d,0,0,0,c);B(g,w-.04,h-.04,.01,0,.02,d/2,c2,1)},
+ mirror(g,w,h,d,c,c2,it){if(it&&it.shape&&it.shape.round){const f=CY(g,w/2,w/2,d,0,h/2,-d/2,c);f.rotation.x=Math.PI/2;f.scale.z=h/w;const gl=CY(g,w/2-.035,w/2-.035,.006,0,h/2,d/2,'#cfe0e6',1);gl.rotation.x=Math.PI/2;gl.scale.z=(h-.07)/(w-.07);return}B(g,w,h,d,0,0,0,c,null,0,{r:.012});B(g,w-.05,h-.05,.01,0,.025,d/2,c2,1);const st=shade(c2,1.18);B(g,w*.1,h*.55,.004,-w*.18,h*.3,d/2+.006,st,1,0);B(g,w*.05,h*.4,.004,-w*.02,h*.38,d/2+.006,st,1,0);if(w>.4)B(g,w*.7,.025,.05,0,-.02,d/2+.02,c)},
  pendant(g,w,h,d,c,c2,it){const sh=(it&&it.shape)||{},y0=+(it&&it.y)||0,L=Math.max(.05,(S.ceil||2.5)-y0-h),lit=sh.lit!==false?1:null,s=sh.shade||'globe';
   CY(g,.006,.006,L,0,h,0,c2);CY(g,.05,.05,.02,0,h+L-.02,0,c2);
   if(s==='globe'){const m=SP(g,w/2,0,h/2,0,c,lit);m.scale.y=h/w}else if(s==='drum')CY(g,w/2,w/2,h,0,0,0,c,lit);else if(s==='cone')CY(g,w*.12,w/2,h,0,0,0,c,lit);else{CY(g,w*.18,w/2,h*.7,0,h*.3,0,c,lit);CY(g,w*.18,w*.18,h*.3,0,h*.7+.001,0,c)}},
  aircon(g,w,h,d,c,c2){B(g,w,h,d,0,0,-0,c,null,0,{r:.05,tex:null});B(g,w*.92,.012,.01,0,h*.62,d/2,shade(c,.9));B(g,w*.86,.035,d*.5,0,.01,d*.2,shade(c2,.8));B(g,.06,.025,.01,w*.36,h*.78,d/2,'#7fd0a0',1)},
  nightstand(g,w,h,d,c,c2,it){const sh=(it&&it.shape)||{},lg=sh.legs==='four'?.12:0;if(lg)legs(g,w,d,lg,c2,.04);if(sh.clear){B(g,w,h-lg,d,0,lg,0,c);B(g,w-.02,.012,d-.02,0,lg+(h-lg)*.45,0,c);return}
-  B(g,w,h-lg,d,0,lg,0,c);B(g,w-.04,(h-lg)*.32,.012,0,h-(h-lg)*.36,d/2,shade(c,.92));B(g,.08,.015,.015,0,h-(h-lg)*.2,d/2+.01,c2)},
+  const L=lg||.07;if(!lg)for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]])CY(g,.016,.011,L,sx*(w/2-.05),0,sz*(d/2-.05),c2);
+  const bh=h-L-.025;B(g,w-.02,bh,d-.02,0,L,0,c,null,0,{r:.012});B(g,w+.01,.025,d+.01,0,h-.025,0,shade(c,1.08),null,0,{r:.01});
+  for(let i=0;i<2;i++){const fh=bh/2-.025,y=L+.0125+i*(bh/2);B(g,w-.06,fh,.012,0,y+.006,(d-.02)/2,shade(c,.94),null,0,{r:.006});SP(g,.014,0,y+fh/2+.006,(d-.02)/2+.016,c2)}},
  door(g,w,h,d,c,c2){B(g,w+.08,h+.05,d,0,0,0,c2);B(g,w,h,d+.01,0,0,0,c);B(g,.12,.03,.04,w/2-.12,h*.48,d/2+.02,'#8a8a8a')},
  art(g,w,h,d,c,c2,it){const t=texOf(it.slug);if(t){B(g,w,h,d,0,0,0,'#3a3a3a');B(g,w-.04,h-.04,.01,0,.02,d/2,c);const m=new THREE.Mesh(quad,TM(t));m.scale.set(w-.1,h-.1,1);m.position.set(0,.05,d/2+.012);g.add(m);return}B(g,w,h,d,0,0,0,'#3a3a3a');B(g,w-.04,h-.04,.01,0,.02,d/2,c);B(g,w*.55,h*.45,.012,-w*.06,h*.3,d/2+.002,c2);B(g,w*.3,w*.3,.012,w*.18,h*.12,d/2+.004,'#e2b13c')},
  blind(g,w,h,d,c,c2){B(g,w,.08,d,0,h-.08,0,c2);for(let i=0;i<Math.floor((h-.1)/.08);i++)B(g,w,.05,d*.6,0,h-.13-i*.08,0,i%2?c:c2)},
- box(g,w,h,d,c){B(g,w,h,d,0,0,0,c)},
+ box(g,w,h,d,c){const r=Math.min(.03,w*.12,d*.12,h*.2);B(g,w,h*.84,d,0,0,0,c,null,0,{r});B(g,w+.008,h*.16,d+.008,0,h*.84,0,shade(c,1.07),null,0,{r});B(g,w+.01,.006,d+.01,0,h*.835,0,shade(c,.8))},
  sprite(g,w,h,d,c,c2,it){const t=texOf(it.slug,true);if(!t){B(g,w,h,d,0,0,0,c);return}const q=new THREE.Group();q.userData.bill=1;const m=new THREE.Mesh(quad,SPM(t));m.castShadow=true;m.scale.set(w,h,1);q.add(m);g.add(q)},
  dog(g,w,h,d,c,c2){const q=new THREE.Group(),s=w/.6;const b=(...a)=>B(q,...a);b(.4*s,.17*s,.2*s,0,.12*s,0,c);b(.28*s,.06*s,.15*s,.02*s,.1*s,0,c2);[[-.14,-.07],[-.14,.07],[.14,-.07],[.14,.07]].forEach(([x,z])=>b(.05*s,.12*s,.05*s,x*s,0,z*s,c));b(.17*s,.15*s,.17*s,.24*s,.24*s,0,c);b(.08*s,.07*s,.11*s,.35*s,.25*s,0,c2);b(.03*s,.03*s,.04*s,.4*s,.3*s,0,'#222');[-1,1].forEach(i=>{b(.05*s,.07*s,.04*s,.22*s,.39*s,i*.055*s,c);b(.02*s,.02*s,.02*s,.33*s,.33*s,i*.05*s,'#222')});b(.1*s,.1*s,.08*s,-.2*s,.26*s,0,c);b(.06*s,.05*s,.06*s,-.17*s,.36*s,0,c2);q.rotation.y=-Math.PI/2;g.add(q)}
 };
@@ -1265,7 +1319,7 @@ function buildHouse(){S.open=[];FX.length=0;BEAMS.length=0;roomG.clear();openG.c
       for(let i=0;i<n;i++){const c=p+(len-len*.82)/2+ww*(i+.5);const pos=v=>nx?[cx-nx*(T/2+.012*v),0,c]:[c,0,cz-nz*(T/2+.012*v)];
        const gl=new THREE.Mesh(geo,GLM());const pp=pos(1);gl.scale.set(nx?.02:ww-.06,y1-y0,nx?ww-.06:.02);gl.position.set(pp[0],y0,pp[2]);g.add(gl);
        const fr=(sw,sy,y,off)=>{const m=new THREE.Mesh(geo,M('#fafafa'));const qq=pos(2);m.scale.set(nx?.05:sw,sy,nx?sw:.05);m.position.set(qq[0]+(nx?0:off),y,qq[2]+(nx?off:0));g.add(m)};
-       fr(ww,.06,y0-.03,0);fr(ww,.06,y1-.03,0);fr(ww,.05,y0+(y1-y0)*.72,0);fr(.06,y1-y0,y0,-ww/2);fr(.06,y1-y0,y0,ww/2);beam(G,g,nx,nz,at,c,ww-.06,y0,y1)}}
+       fr(ww,.06,y0-.03,0);fr(ww,.06,y1-.03,0);fr(ww,.05,y0+(y1-y0)*.72,0);fr(.06,y1-y0,y0,-ww/2);fr(.06,y1-y0,y0,ww/2);beam(G,g,nx,nz,at,c,ww-.06,y0,y1);curtain(g,nx,nz,at,c,ww-.06,y0,y1)}}
      walls.push(g);G.add(g)}}}}
  // openings: yellow lines on the floor, shown while 벽 열기 is on
  S.open.forEach((o,i)=>{const L=o.b-o.a,m=new THREE.Mesh(geo,i===openSel?openMS:openM);m.renderOrder=5;m.userData.open=i;
@@ -1802,7 +1856,7 @@ function tourEnd(){if(!tour)return;const g=tour.g,h=tour.home;Object.assign(g,h)
 
 // ---------- consent + anonymous usage events (site only; the Claude version collects nothing) ----------
 // Supabase project (Seoul region). Fill url + anon key to start collecting; empty = nothing is sent.
-const BEACON={url:'',key:''},CONSENT_V='2026-12-15',APP_V='nmj-1';
+const BEACON={url:'https://asvdoezqkttenfkrkbcs.supabase.co',key:'sb_publishable_tGdwb0LiokeTJNZEAqjUyw_ylVP8pto'},CONSENT_V='2026-12-15',APP_V='nmj-1';
 const TRACK=/(^|\.)sujinjung\.com$/.test(location.hostname)||/[?&]track=1/.test(location.search);
 const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const rid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
@@ -1897,13 +1951,226 @@ function dayApply(force){if(!SUNB)return;const h=dayFast?dayFast.h:kstHour();if(
 function dayTick(t){if(dayFast){const f=(t-dayFast.t0)/12000;if(f>=1){dayFast=null;$('clock').classList.remove('fast');dayApply(true);return}dayFast.h=(dayFast.h0+f*24)%24;dayApply(true);return}
  if(t-dayT>1000){dayT=t;dayApply(true)}}
 $('clock').onclick=()=>{if(dayFast){dayFast=null;$('clock').classList.remove('fast');dayApply(true);return}const h=kstHour();dayFast={t0:performance.now(),h0:h,h};$('clock').classList.add('fast')};
+
+// ================= 나의미니집: feel, life, onboarding, guestbook =================
+// ---------- sound (synthesised, no files) ----------
+let AC=null,SOUND=LS('nmj-sound')!=='0',sfxLast={};
+function sfx(kind){if(!SOUND)return;const now=performance.now();if(now-(sfxLast[kind]||0)<45)return;sfxLast[kind]=now;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+ const tone=(f0,f1,dur,vol,type,at)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.connect(g);g.connect(AC.destination);const s=t+(at||0);o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(f1,s+dur);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.012);g.gain.exponentialRampToValueAtTime(.0008,s+dur+.09);o.start(s);o.stop(s+dur+.12)};
+ if(kind==='pop')tone(420,860,.08,.11,'sine');else if(kind==='drop'){tone(260,150,.1,.13,'sine');tone(900,700,.03,.03,'triangle',.02)}else if(kind==='tick')tone(1300,1000,.025,.04,'triangle');
+ else if(kind==='on'){tone(640,960,.09,.08,'sine');tone(1280,1500,.06,.03,'sine',.05)}else if(kind==='off')tone(720,360,.12,.08,'sine');else if(kind==='note')tone(880,1320,.12,.07,'triangle');
+ else if(kind==='chime')[523,659,784,1047].forEach((f,i)=>tone(f,f*1.004,.42,.09,'triangle',i*.085));else if(kind==='whoosh'){tone(200,700,.25,.04,'sawtooth')}}catch(e){}}
+function soundUI(){document.querySelectorAll('.snd').forEach(b=>{b.textContent=SOUND?'🔊':'🔇';b.setAttribute('aria-pressed',SOUND);b.title=b.ariaLabel=SOUND?'소리 끄기':'소리 켜기'})}
+document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{SOUND=!SOUND;LSS('nmj-sound',SOUND?'1':'0');soundUI();sfx('tick')});soundUI();
+
+// ---------- bounce / pop-in animations on item groups ----------
+const ANIM=new Map();
+function bounce(id,a){if(objs.get(id))ANIM.set(id,{t0:performance.now(),a:a||1,kind:'b'})}
+function popIn(id,delay){const g=objs.get(id);if(!g)return;g.scale.setScalar(.001);ANIM.set(id,{t0:performance.now()+(delay||0),kind:'in'})}
+function animStep(t){for(const [id,b] of ANIM){const g=objs.get(id);if(!g){ANIM.delete(id);continue}const k=(t-b.t0)/(b.kind==='in'?460:420);if(k<0)continue;
+ if(k>=1){g.scale.set(1,1,1);ANIM.delete(id);continue}
+ if(b.kind==='in'){const e=1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2);const s=Math.max(.001,e);g.scale.set(s,s,s);if(!b.played&&k>.05){b.played=1;sfx('pop')}}
+ else{const s=Math.sin(k*Math.PI*2.6)*(1-k)*.13*b.a;g.scale.set(1-s*.55,1+s,1-s*.55)}}}
+{const _a=addItem;addItem=function(){const r=_a.apply(this,arguments);const it=S.items[S.items.length-1];if(it)popIn(it.id,0);return r}}
+{const _r=rot;rot=function(dg){_r(dg);if(sel){bounce(sel.id,.6);sfx('tick')}}}
+cv.addEventListener('pointerup',()=>{if(drag&&drag.it&&drag.moved){bounce(drag.it.id,(+drag.it.y>0)?1.2:.8);sfx('drop')}},true);
+
+// ---------- confetti + done moment ----------
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');
+ const C=['#e2b13c','#B0703C','#4f7a5f','#a9d4e6','#e8833a','#f3d9b8','#c8553d'],P=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,s:5+Math.random()*6,c:C[Math.random()*C.length|0]}));
+ const t0=performance.now();(function f(t){const k=(t-t0)/2200;x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-k*k);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore()});if(k<1)requestAnimationFrame(f);else c.remove()})(t0)}
+let CAMA=null;function spinTo(dy,ms){CAMA={t0:performance.now(),y0:yaw,y1:yaw+dy,z0:zoom,ms:ms||1400}}
+function camStep(t){if(!CAMA)return;const k=Math.min(1,(t-CAMA.t0)/CAMA.ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;yaw=CAMA.y0+(CAMA.y1-CAMA.y0)*e;zoom=CAMA.z0*(1+Math.sin(k*Math.PI)*.08);frame();if(k>=1)CAMA=null}
+function toast(html,btns,ms){const el=$('toast');el.innerHTML=`<div>${html}</div>`+(btns&&btns.length?`<div class="tb">${btns.map((b,i)=>`<button class="b ${i?'':'pri'}" data-i="${i}">${esc(b[0])}</button>`).join('')}</div>`:'');el.hidden=false;el.classList.remove('out');
+ el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{hide();btns[+b.dataset.i][1]&&btns[+b.dataset.i][1]()});clearTimeout(el._t);const hide=()=>{el.classList.add('out');setTimeout(()=>el.hidden=true,220)};if(ms)el._t=setTimeout(hide,ms)}
+function celebrate(title,sub){confetti();sfx('chime');spinTo(Math.PI/2,1600);toast(`<b class="px">${esc(title)}</b><span>${esc(sub||'')}</span>`,[['공유하기',()=>{track('done_share');openShare()}],['계속 꾸미기',()=>setMode('edit')]],9000)}
+$('doneBtn').onclick=()=>{select(null);setView('all');setMode('visit');track('done',houseSum());setTimeout(()=>celebrate('우리 집 완성! 🎉','이제 친구에게 집들이 링크를 보내 볼까요?'),250)};
+
+// ---------- lamps: tap to switch, auto on at night ----------
+function lampOn(it,k){return it.lampOn===undefined?(k||dayAt(dayFast?dayFast.h:kstHour())).lamp>.35:!!it.lampOn}
+function lampApply(k){itemG.children.forEach(o=>{const L=o.userData.lampL;if(!L)return;const it=S.items.find(i=>i.id===o.userData.id);if(!it)return;const on=lampOn(it,k);L.intensity=on?1.9*Math.max(k.lamp,.55):0;
+ if(!o.userData.glows){const GS=new Set(GLOW.map(x=>x[0]));o.userData.glows=[];o.traverse(m=>{if(m.isMesh&&GS.has(m.material)){const off=m.material.clone();off.emissive=new THREE.Color(0);o.userData.glows.push([m,m.material,off])}})}
+ o.userData.glows.forEach(([m,a,b])=>m.material=on?a:b)})}
+function toggleLamp(it){const on=lampOn(it);it.lampOn=!on;save();dayApply(true);bounce(it.id,.7);sfx(on?'off':'on');track('lamp',{on:!on})}
+cv.addEventListener('dblclick',e=>{if(mode!=='edit')return;const it=hit(e);if(it&&LIGHTS.has(it.kind))toggleLamp(it)});
+
+// ---------- curtains follow the time of day ----------
+const CURT=[];
+function curtain(g,nx,nz,at,c,ww,y0,y1){const col=S.curtain||'#efe4d2',mk=()=>{const m=new THREE.Mesh(geo,M(col));m.castShadow=false;m.receiveShadow=true;m.raycast=()=>{};g.add(m);return m};
+ const L=mk(),Rm=mk(),rod=new THREE.Mesh(geo,M('#8a7a66'));rod.raycast=()=>{};g.add(rod);const off=.1,px=nx?at-nx*off:0,pz=nx?0:at-nz*off,top=y1+.14,hh=top-(y0-.08);
+ rod.scale.set(nx?.03:ww+.12,.025,nx?ww+.12:.03);rod.position.set(nx?px:c,top,nx?c:pz);CURT.push({L,R:Rm,nx,c,ww,px,pz,y:y0-.08,hh})}
+function curtApply(k){const f=Math.min(1,Math.max(0,(k.lamp-.25)/.6));CURT.forEach(q=>{const w=q.ww*(.13+.37*f);[[q.L,-1],[q.R,1]].forEach(([m,s])=>{const a=q.c+s*(q.ww/2-w/2);m.scale.set(q.nx?.035:w,q.hh,q.nx?w:.035);m.position.set(q.nx?q.px:a,q.y,q.nx?a:q.pz)})})}
+{const _b=buildHouse;buildHouse=function(){CURT.length=0;return _b.apply(this,arguments)}}
+
+// ---------- pets wander and nap ----------
+const LIFE=new Map(),SOFT_TOP=new Set(['sofa','bed','beanbag','armchair','rug']);
+function inObstacle(r,x,z,self){for(const o of S.items){if(o===self||o.room!==r.id||o.kind==='rug'||o.kind==='pet'||o.kind==='dog'||wallY(o.kind,o.shape)!==undefined||+o.y>0)continue;const t=(o.rot||0)*Math.PI/180,dx=x-o.x,dz=z-o.z,lx=dx*Math.cos(t)-dz*Math.sin(t),lz=dx*Math.sin(t)+dz*Math.cos(t);if(Math.abs(lx)<+o.w/2+.12&&Math.abs(lz)<+o.d/2+.12)return true}return false}
+function lifePick(p,s,night){const r=RM(p.room);if(!r)return;const beds=S.items.filter(o=>o.room===p.room&&SOFT_TOP.has(o.kind)&&o.kind!=='rug'&&!(+o.y>0));
+ if(beds.length&&Math.random()<(night?.75:.3)){const o=beds[Math.random()*beds.length|0];const lz=-(+o.d)*.05,lx=(Math.random()-.5)*(+o.w)*.4,t=(o.rot||0)*Math.PI/180,x=o.x+lx*Math.cos(t)+lz*Math.sin(t),z=o.z-lx*Math.sin(t)+lz*Math.cos(t);const top=topAt(o,lx,lz);
+  if(top!==null&&top<1.2){s.walk={sx:s.x,sz:s.z,sy:s.y,tx:x,tz:z,ty:top,t0:performance.now()};s.nap=true;return}}
+ for(let i=0;i<30;i++){const x=.3+Math.random()*(r.w-.6),z=.3+Math.random()*(r.d-.6);if(!inObstacle(r,x,z,p)){s.walk={sx:s.x,sz:s.z,sy:s.y,tx:x,tz:z,ty:0,t0:performance.now()};s.nap=false;return}}}
+let zzzTex=null;function zzz(){if(zzzTex)return zzzTex;const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.font='bold 22px Galmuri11, monospace';x.fillStyle='#fff';x.strokeStyle='#1b2a22';x.lineWidth=4;[['z',8,52],['z',26,36],['Z',40,20]].forEach(([t,a,b])=>{x.strokeText(t,a,b);x.fillText(t,a,b)});zzzTex=new THREE.CanvasTexture(c);zzzTex.magFilter=THREE.NearestFilter;return zzzTex}
+function petLife(t){const night=dayAt(dayFast?dayFast.h:kstHour()).lamp>.6;
+ for(const p of S.items){if(p.kind!=='pet'&&p.kind!=='dog')continue;const g=objs.get(p.id);if(!g||!g.visible)continue;
+  if(tour||(drag&&drag.it===p)||(sel===p&&mode==='edit')||document.getElementById('obBox').classList.contains('on')){LIFE.delete(p.id);continue}
+  let s=LIFE.get(p.id);if(!s){s={x:+p.x,z:+p.z,y:+(p.y||0),rot:p.rot||0,until:t+3000+Math.random()*5000};LIFE.set(p.id,s)}
+  if(s.walk){const w=s.walk,D=Math.hypot(w.tx-w.sx,w.tz-w.sz),dur=Math.max(700,D/.55*1000),k=Math.min(1,(t-w.t0)/dur),e=k<.5?2*k*k:1-(-2*k+2)**2/2;
+   s.x=w.sx+(w.tx-w.sx)*e;s.z=w.sz+(w.tz-w.sz)*e;const hop=k>.82?Math.sin((k-.82)/.18*Math.PI)*.18:0;s.y=w.sy+(w.ty-w.sy)*Math.max(0,(k-.82)/.18)+hop;if(D>.05)s.rot=Math.atan2(w.tx-w.sx,w.tz-w.sz)*180/Math.PI;
+   if(k>=1){s.walk=null;s.y=w.ty;s.napping=s.nap;s.until=t+(s.nap?(night?40000:16000):3500+Math.random()*7000)}}
+  else if(t>s.until){s.napping=false;lifePick(p,s,night);if(!s.walk)s.until=t+4000}
+  const r=RM(p.room),bob=s.walk?Math.abs(Math.sin(t/95))*.035:0;g.position.set(r.x+s.x,s.y+bob,r.z+s.z);g.rotation.y=s.rot*Math.PI/180;
+  let zs=g.userData.zzz;if(s.napping&&!zs){zs=new THREE.Sprite(new THREE.SpriteMaterial({map:zzz(),transparent:true,depthTest:false}));zs.scale.set(.32,.32,1);zs.raycast=()=>{};g.add(zs);g.userData.zzz=zs}
+  if(zs){zs.visible=!!s.napping;if(s.napping){zs.position.set(.08,+p.h+.22+Math.sin(t/600)*.05,0);zs.material.opacity=.6+Math.sin(t/400)*.4}}
+  const sq=s.napping?.82:1;if(!ANIM.has(p.id))g.scale.set(1,sq,1)}}
+// grabbing a pet keeps it where it is now
+cv.addEventListener('pointerdown',e=>{if(e.target!==R.domElement)return;const it=hit(e);if(!it)return;if(mode==='edit')sfx('tick');
+ const s=LIFE.get(it.id);if(s&&mode==='edit'){it.x=+s.x.toFixed(3);it.z=+s.z.toFixed(3);it.y=+s.y.toFixed(3)||0;it.rot=Math.round(s.rot);LIFE.delete(it.id);const g=objs.get(it.id);if(g){g.scale.set(1,1,1);if(g.userData.zzz)g.userData.zzz.visible=false}place(it)}
+ if(mode==='visit'&&LIGHTS.has(it.kind))toggleLamp(it);
+ if((it.kind==='pet'||it.kind==='dog')&&mode==='visit'){bounce(it.id,1.4);sfx('pop')}},true);
+
+// ---------- pinch to zoom ----------
+{const pts=new Map();let pinch=null;
+ cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:zoom};drag=null}},true);
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&pts.size===2){const [a,b]=[...pts.values()];zoom=Math.min(5,Math.max(.5,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/Math.max(1,pinch.d)));frame();e.stopImmediatePropagation()}},true);
+ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};cv.addEventListener('pointerup',up,true);cv.addEventListener('pointercancel',up,true)}
+
+// ---------- weather + seasons (Seoul, Open-Meteo; no personal data) ----------
+let WX=null;const WXQ=new URLSearchParams(location.search).get('wx');
+function wxKind(){if(WXQ)return WXQ;if(!WX)return'clear';const c=WX.code;return c>=71&&c<=77||c===85||c===86?'snow':c>=51&&c<=67||c>=80&&c<=82||c>=95?'rain':c===45||c===48?'fog':c>=2?'cloud':'clear'}
+function season(){const m=new Date(Date.now()+9*3600e3).getUTCMonth()+1;return m>=3&&m<=5?['spring','🌸','봄']:m>=6&&m<=8?['summer','🌿','여름']:m>=9&&m<=11?['autumn','🍂','가을']:['winter','❄️','겨울']}
+async function wxLoad(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=weather_code,temperature_2m&timezone=Asia%2FSeoul');const j=await r.json();WX={code:j.current.weather_code,temp:Math.round(j.current.temperature_2m)};skyInit()}catch(e){}}
+const WXKO={clear:'맑음',cloud:'구름',fog:'안개',rain:'비',snow:'눈'},WXIC={rain:'🌧',snow:'🌨',fog:'🌫',cloud:'☁️'};
+{const _d=dayApply;dayApply=function(f){_d(f);const sn=season(),wk=wxKind(),c=$('clock');if(c&&c.firstChild&&!c.dataset.wx){const ic=WXIC[wk];c.insertAdjacentText('afterbegin',(ic?ic+' ':'')+(ic?'':sn[1]+' '))}
+ if(c)c.title=`서울 ${WXKO[wk]}${WX?' '+WX.temp+'°C':''} · ${sn[2]} · 누르면 하루가 12초 동안 흘러가요`;try{const k=dayAt(dayFast?dayFast.h:kstHour());lampApply(k);curtApply(k);SKY.night=k.lamp>.6}catch(e){}}}
+const SKY={p:[],kind:'',night:false};
+function skyInit(){const wk=wxKind(),sn=season()[0];SKY.kind=wk;const c=$('sky'),W=innerWidth,H=innerHeight;c.width=W;c.height=H;
+ const n=wk==='rain'?160:wk==='snow'?120:wk==='cloud'||wk==='fog'?7:(sn==='spring'||sn==='autumn')?22:0;
+ SKY.p=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,v:.5+Math.random(),s:Math.random(),r:Math.random()*6.28}));SKY.stars=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H*.75,s:Math.random()}))}
+function skyStep(t){const c=$('sky'),x=c.getContext('2d'),W=c.width,H=c.height,wk=SKY.kind,sn=season()[0];x.clearRect(0,0,W,H);if(matchMedia('(prefers-reduced-motion: reduce)').matches&&SKY.drawn)return;SKY.drawn=1;
+ if(SKY.night&&(wk==='clear'||wk==='cloud'))SKY.stars.forEach(s=>{x.globalAlpha=.35+.45*Math.abs(Math.sin(t/900+s.s*9));x.fillStyle='#fff';x.fillRect(s.x|0,s.y|0,s.s>.8?3:2,s.s>.8?3:2)});
+ x.globalAlpha=1;
+ if(wk==='rain'){x.strokeStyle='rgba(200,215,235,.55)';x.lineWidth=2;x.beginPath();SKY.p.forEach(p=>{p.y+=9*p.v+6;p.x-=2;if(p.y>H){p.y=-20;p.x=Math.random()*W*1.1}x.moveTo(p.x|0,p.y|0);x.lineTo((p.x-4)|0,(p.y+16)|0)});x.stroke()}
+ else if(wk==='snow'){x.fillStyle='rgba(255,255,255,.85)';SKY.p.forEach(p=>{p.y+=.7*p.v+.4;p.x+=Math.sin(t/900+p.r)*.6;if(p.y>H){p.y=-6;p.x=Math.random()*W}const s=p.s>.6?4:2;x.fillRect(p.x|0,p.y|0,s,s)})}
+ else if(wk==='cloud'||wk==='fog'){SKY.p.forEach((p,i)=>{p.x+=.15*p.v;if(p.x>W+260)p.x=-260;x.fillStyle=SKY.night?'rgba(90,92,98,.35)':'rgba(255,255,255,.28)';const y=(i*97)%(H*.6)+30;for(let k=0;k<4;k++)x.fillRect((p.x+k*38-60)|0,(y-k%2*14)|0,96,30)});if(wk==='fog'){x.fillStyle='rgba(220,222,226,.18)';x.fillRect(0,0,W,H)}}
+ else if(sn==='spring'||sn==='autumn'){if(!SKY.night)SKY.p.forEach(p=>{p.y+=.6*p.v+.3;p.x+=Math.sin(t/700+p.r)*.9;p.r+=.01;if(p.y>H){p.y=-8;p.x=Math.random()*W}x.fillStyle=sn==='spring'?'rgba(248,196,210,.9)':['rgba(214,120,48,.9)','rgba(196,72,40,.85)','rgba(226,177,60,.9)'][(p.s*3)|0];x.fillRect(p.x|0,p.y|0,5,4)})}}
+addEventListener('resize',()=>skyInit());skyInit();if(!TRACK&&!/sujinjung|localhost/.test(location.hostname)){}else wxLoad();setInterval(wxLoad,30*60e3);
+
+// ---------- guestbook (방명록) + 찜 ----------
+const STICK=['🏠','💛','🐾','🌿','✨','😍'];let NOTES=[],WANTN={},gbMode='visit';
+async function sb(path,opt){if(!BEACON.url)throw new Error('no backend');const r=await fetch(BEACON.url+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign({apikey:BEACON.key,'Content-Type':'application/json'},opt&&opt.headers)}));if(!r.ok)throw new Error('http '+r.status);const t=await r.text();return t?JSON.parse(t):null}
+async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function ensureHid(){if(S.hid&&S.hkey)return;S.hid=rid().replace(/-/g,'').slice(0,16);S.hkey=rid().replace(/-/g,'')+rid().replace(/-/g,'').slice(0,8);S.hreg=0;save()}
+async function regHouse(){if(!S.hid||S.hreg||SHARED)return;try{await sb('houses',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({hid:S.hid,key_hash:await sha256(S.hkey)})});S.hreg=1;save()}catch(e){}}
+{const _h=houseForLink;houseForLink=function(){if(!SHARED){ensureHid();regHouse()}const h=_h();delete h.hkey;delete h.hreg;return h}}
+const wantsLS=()=>{try{return JSON.parse(LS('nmj-wants')||'[]')}catch(e){return[]}};
+function relTime(ts){const s=(Date.now()-Date.parse(ts))/1000;return s<60?'방금':s<3600?Math.floor(s/60)+'분 전':s<86400?Math.floor(s/3600)+'시간 전':Math.floor(s/86400)+'일 전'}
+async function loadNotes(){if(!S.hid)return[];try{NOTES=await sb(`notes?select=id,ts,nick,body,sticker&hid=eq.${encodeURIComponent(S.hid)}&order=ts.desc&limit=60`)||[]}catch(e){NOTES=[]}return NOTES}
+async function loadWants(){WANTN={};if(!S.hid)return WANTN;try{(await sb('rpc/want_counts',{method:'POST',body:JSON.stringify({p_hid:S.hid,p_vid:VID})})||[]).forEach(r=>WANTN[r.slug]={n:+r.n,mine:r.mine})}catch(e){}return WANTN}
+function gbRender(){const own=gbMode==='own';$('gbH').textContent=own?'우리 집 방명록':`'${S.title||'이 집'}' 방명록`;
+ $('gbForm').hidden=own;$('gbWants').hidden=!own;
+ if(own){const top=Object.entries(WANTN).sort((a,b)=>b[1].n-a[1].n).slice(0,6);$('gbWants').innerHTML=top.length?'<h3>손님들이 찜한 가구</h3>'+top.map(([s,v])=>{const p=prod(s);return`<div class="gw"><span>${esc(p?p.name_ko:s)}</span><b>♥ ${v.n}</b></div>`}).join(''):''}
+ $('gbList').innerHTML=!S.hid&&own?'<p class="muted">집을 공유하면 방명록이 열려요. 공유 링크로 놀러 온 손님이 글을 남길 수 있어요.</p>':NOTES.length?NOTES.map(n=>`<div class="note" data-id="${n.id}"><span class="nst">${esc(n.sticker||'🏠')}</span><div><b>${esc(n.nick||'손님')}</b> <small>${relTime(n.ts)}</small><p>${esc(n.body)}</p></div>${own?`<button class="b sm" data-hide="${n.id}">숨기기</button>`:''}</div>`).join(''):'<p class="muted">아직 남긴 글이 없어요. 첫 글을 남겨 주세요!</p>';
+ $('gbList').querySelectorAll('[data-hide]').forEach(b=>b.onclick=async()=>{try{const ok=await sb('rpc/hide_note',{method:'POST',body:JSON.stringify({p_id:+b.dataset.hide,p_hid:S.hid,p_key:S.hkey})});if(ok){NOTES=NOTES.filter(n=>n.id!==+b.dataset.hide);gbRender();track('note_hide')}}catch(e){}})}
+async function openGb(m){gbMode=m;$('gbBox').hidden=false;$('gbMsg').textContent='';$('gbList').innerHTML='<p class="muted">불러오는 중…</p>';if(!BEACON.url||!/^https?:/.test(location.protocol)){$('gbList').innerHTML='<p class="muted">방명록은 sujinjung.com/3droom 에서 쓸 수 있어요.</p>';$('gbForm').hidden=true;return}
+ await Promise.all([loadNotes(),m==='own'?loadWants():null]);gbRender();if(m==='own'){LSS('nmj-seen-notes',String(NOTES.length));gbBadge(NOTES.length)}track('gb_open',{mode:m,n:NOTES.length})}
+$('gbX').onclick=()=>$('gbBox').hidden=true;
+$('gbStick').innerHTML=STICK.map((s,i)=>`<button type="button" data-s="${s}" aria-pressed="${i===0}" aria-label="스티커 ${s}">${s}</button>`).join('');
+$('gbStick').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('gbStick').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('gbForm').onsubmit=async e=>{e.preventDefault();const body=$('gbBody').value.trim(),nick=$('gbNick').value.trim().slice(0,20),st=($('gbStick').querySelector('[aria-pressed=true]')||{}).dataset?.s||'🏠';if(!body){$('gbMsg').textContent='한 줄이라도 남겨 주세요.';return}
+ if(!S.hid){$('gbMsg').textContent='이 링크는 예전 방식이라 방명록을 쓸 수 없어요. 집주인에게 새 링크를 받아 주세요.';return}
+ $('gbSend').disabled=true;try{await sb('notes',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({hid:S.hid,vid:VID,nick:nick||null,body:body.slice(0,300),sticker:st})});sfx('note');$('gbBody').value='';$('gbMsg').textContent='남겼어요! 💌';track('note_post',{len:body.length,sticker:st});await loadNotes();gbRender()}catch(err){$('gbMsg').textContent='지금은 남길 수 없어요. 잠시 뒤 다시 해 주세요.'}$('gbSend').disabled=false};
+function gbBadge(n){const seen=+LS('nmj-seen-notes')||0,b=$('gbBtn');b.hidden=SHARED||!S.hid;b.querySelector('i').textContent=n>seen?String(n-seen):'';b.querySelector('i').hidden=!(n>seen)}
+$('gbBtn').onclick=()=>openGb('own');$('sharedGb').onclick=()=>openGb('visit');
+// 찜 on the product card (visitors of a shared house)
+function wantUI(p){const b=$('cWant');b.hidden=!SHARED||!p;if(!p)return;const mine=wantsLS().some(w=>w.slug===p.slug&&w.hid===(S.hid||'')),n=(WANTN[p.slug]||{}).n||0;b.classList.toggle('on',mine);b.innerHTML=`${mine?'♥':'♡'} 찜하기${n?` <small>${n}</small>`:''}`;b.setAttribute('aria-pressed',mine)}
+{const _c=showCard;showCard=function(it){_c(it);wantUI(it&&prod(it.slug))}}
+$('cWant').onclick=async()=>{const p=cardSlug&&prod(cardSlug);if(!p)return;let L=wantsLS();const i=L.findIndex(w=>w.slug===p.slug&&w.hid===(S.hid||''));const W=WANTN[p.slug]||(WANTN[p.slug]={n:0});
+ if(i>=0){L.splice(i,1);W.n=Math.max(0,W.n-1);sfx('off');track('unwant',{slug:p.slug});if(S.hid&&BEACON.url)sb('rpc/unwant',{method:'POST',body:JSON.stringify({p_hid:S.hid,p_slug:p.slug,p_vid:VID})}).catch(()=>{})}
+ else{L.unshift({slug:p.slug,name:p.name_ko,brand:p.brand,img:imgOf(p).startsWith('data:')?'':imgOf(p),links:linksOf(p),hid:S.hid||'',house:S.title||'',t:Date.now()});W.n++;sfx('pop');confettiMini($('cWant'));track('want',{slug:p.slug});if(S.hid&&BEACON.url)sb('wants',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({hid:S.hid,slug:p.slug,vid:VID})}).catch(()=>{})}
+ LSS('nmj-wants',JSON.stringify(L.slice(0,200)));wantUI(p);wantCount()};
+function confettiMini(el){const r=el.getBoundingClientRect();for(let i=0;i<8;i++){const s=document.createElement('span');s.className='heart';s.textContent='♥';s.style.left=r.left+r.width/2+'px';s.style.top=r.top+'px';s.style.setProperty('--dx',(Math.random()-.5)*80+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),800)}}
+function wantCount(){const n=wantsLS().length;['sharedWants','myWants'].forEach(id=>{const b=$(id);if(!b)return;b.hidden=!n&&id==='myWants';b.textContent=`♥ 찜 ${n}`})}
+function openWants(){const L=wantsLS();$('wlBox').hidden=false;$('wlList').innerHTML=L.length?L.map((w,i)=>`<div class="wl"><img src="${esc(w.img||'')}" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(w.name)}</b><small>${esc(w.brand||'')}${w.house?' · '+esc(w.house)+'에서':''}</small><div class="go">${['ohou','coupang','naver','etc'].filter(k=>w.links&&w.links[k]).map(k=>`<a class="st st-${k}" data-st="${k}" data-slug="${esc(w.slug)}" href="${esc(w.links[k])}" target="_blank" rel="noopener sponsored">${k==='etc'?'제품 보기':STORES[k].n}</a>`).join('')}</div></div><button class="b sm" data-rm="${i}" aria-label="찜 빼기">✕</button></div>`).join(''):'<p class="muted">아직 찜한 가구가 없어요. 다른 집을 구경하다가 마음에 드는 가구를 찜해 보세요.</p>';
+ $('wlList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const L2=wantsLS();L2.splice(+b.dataset.rm,1);LSS('nmj-wants',JSON.stringify(L2));openWants();wantCount()});track('wants_open',{n:L.length})}
+$('wlX').onclick=()=>$('wlBox').hidden=true;$('sharedWants').onclick=openWants;$('myWants').onclick=openWants;
+
+// ---------- first-time flow: 30초 만에 내 집 ----------
+const PLANS={
+ one:{n:'원룸',d:'방 하나에 주방과 욕실',open:[],rooms:[['main','원룸',0,0,5.4,4.6,'back','main+kitchen'],['bath','욕실',3.6,3.0,1.8,1.6,'none','bath']]},
+ onehalf:{n:'분리형 원룸',d:'방과 주방이 나뉜 1.5룸',open:[{ax:'x',at:4,a:1.6,b:3.0}],rooms:[['main','방',0,0,4.0,4.4,'back','bedliving'],['kitchen','주방',4.0,0,2.6,4.4,'back','kitchen'],['bath','욕실',4.0,4.4,2.6,1.8,'none','bath']]},
+ two:{n:'투룸',d:'거실, 침실, 작은방',open:[{ax:'x',at:4.8,a:0,b:4.2}],rooms:[['living','거실',0,0,4.8,4.2,'back','living'],['kitchen','주방',4.8,0,2.8,4.2,'back','kitchen'],['bed','침실',0,4.2,3.6,3.2,'left','bed'],['bath','욕실',3.6,4.2,2.0,2.0,'none','bath'],['study','작은방',5.6,4.2,2.0,3.2,'right','study']]},
+ three:{n:'쓰리룸',d:'방 셋에 넓은 거실',open:[{ax:'x',at:5.6,a:0,b:4.4}],rooms:[['living','거실',0,0,5.6,4.4,'back','living'],['kitchen','주방',5.6,0,3.0,4.4,'back','kitchen'],['bed','안방',0,4.4,3.8,3.4,'left','bed'],['bath','욕실',3.8,4.4,2.0,2.2,'none','bath'],['study','작은방',5.8,4.4,2.8,3.4,'right','study'],['bed2','방',8.6,0,3.0,3.4,'right','bed2']]}};
+const STYLES={
+ natural:{n:'내추럴 우드',d:'따뜻한 원목과 올리브',sw:['#c99b67','#f3efe7','#7b7f52','#e9e1d3'],floor:'oak',wall:'#f3efe7',sofa:'#7b7f52',leg:'#6d4c32',wood:'#b98a5c',wood2:'#e8d3b0',fab:'#e9e1d3',acc:'#d19a2a',acc2:'#b0703c',rug:'#d9c7a8',rug2:'#efe6d6',bed:'#f1ede4',kit:'#f4f1ea',top:'#c9a77c',metal:'#2b2b2b',curtain:'#efe4d2',prod:true},
+ white:{n:'화이트 미니멀',d:'밝고 깨끗한 화이트',sw:['#efebe4','#f7f7f5','#e7e4df','#bdb8ae'],floor:'white',wall:'#f7f7f5',sofa:'#e7e4df',leg:'#bdb8ae',wood:'#e9e1d2',wood2:'#f4f2ee',fab:'#ffffff',acc:'#9aa5a0',acc2:'#d8d2c6',rug:'#efece6',rug2:'#e2ddd4',bed:'#ffffff',kit:'#ffffff',top:'#e9e6e0',metal:'#d9d6cf',curtain:'#ffffff'},
+ vintage:{n:'빈티지 미드센추리',d:'월넛, 머스터드, 틸',sw:['#7a5034','#f1e7d3','#c46a2f','#2f6f68'],floor:'walnut',wall:'#f1e7d3',sofa:'#c46a2f',leg:'#4a2f1c',wood:'#7a4e2d',wood2:'#a8714a',fab:'#e8d9b5',acc:'#2f6f68',acc2:'#e2b13c',rug:'#b5523b',rug2:'#e8d9b5',bed:'#e8d9b5',kit:'#e9dfc8',top:'#7a4e2d',metal:'#3a2a1e',curtain:'#d9b26a'},
+ modern:{n:'모던 그레이',d:'차분한 그레이와 블랙',sw:['#9a9a98','#e9e9e7','#5b5d60','#c8a26a'],floor:'grey',wall:'#e9e9e7',sofa:'#5b5d60',leg:'#222222',wood:'#3a3a3a',wood2:'#6b6b6b',fab:'#d6d3cd',acc:'#c8a26a',acc2:'#8a8f94',rug:'#bdbab3',rug2:'#9a978f',bed:'#d9d7d2',kit:'#4a4c50',top:'#e9e7e2',metal:'#1d1d1d',curtain:'#c9c7c2'}};
+function pickProd(kind){const it=START.items.find(i=>i.kind===kind&&i.slug);return it||null}
+function genHouse(planId,styleId,petSel){const P=PLANS[planId],st=STYLES[styleId],rooms=[],items=[],ceil=2.6;
+ P.rooms.forEach(([id,name,x,z,w,d,win,role])=>rooms.push({id,name,x,z,w,d,h:ceil,win,floor:role==='bath'?'grey':role==='kitchen'?(styleId==='natural'?'tile':st.floor):st.floor,wall:role==='bath'?'#f4f2ef':st.wall}));
+ const col=k=>({sofa:[st.sofa,st.leg],armchair:[st.acc,st.leg],beanbag:[st.acc2,st.acc2],table:[st.wood,st.wood],chair:[st.acc,st.wood],bed:[st.wood,st.bed],cabinet:[st.wood2,st.wood],nightstand:[st.wood2,st.wood],shelf:[st.wood,st.acc],wardrobe:[st.wood2,st.wood],rug:[st.rug,st.rug2],plant:['#4f7a3a',styleId==='modern'?'#2b2b2b':'#e9e4da'],floorlamp:[st.metal,'#fff1cf'],lamp:['#fff3d6',st.wood],tv:['#1d1d1d','#3a4f66'],counter:[st.kit,st.top],sink:[st.kit,st.top],stove:[st.kit,st.top],uppercab:[st.kit,st.top],fridge:[styleId==='modern'?'#3a3c40':'#e8e8e6','#9a9a9a'],desk:[st.wood2,st.wood],office:[st.fab,'#4a4a4a'],art:['#f3efe6',st.acc],toilet:['#fbfbfa','#e6e6e4'],vanity:[st.wood2,'#fbfbfa'],mirror:['#c9c9c9','#dfe9ee'],shower:['#e8eef0','#9aa3a8'],washer:['#f4f4f2','#2b2b2b'],door:['#f1efe9','#b8b2a6'],stool:[st.wood,st.wood],appliance:['#bfc3c7','#333333']}[k]||(DEF[k]||DEF.box).slice(3,5));
+ const put=(room,kind,x,z,rot,over)=>{const D=DEF[kind]||DEF.box,[c,c2]=col(kind);let it={id:uid(),room,kind,slug:null,x,z,rot:rot||0,w:D[0],d:D[1],h:D[2],c,c2};
+  if(st.prod){const pr=pickProd(kind);if(pr&&!(over&&over.noprod))it=Object.assign(it,{slug:pr.slug,w:pr.w,d:pr.d,h:pr.h,c:pr.c,c2:pr.c2},pr.shape?{shape:pr.shape}:{})}
+  if(over){const o=Object.assign({},over);delete o.noprod;Object.assign(it,o)}if(WALLY[kind]&&it.y===undefined)it.y=WALLY[kind];if(kind==='pendant'){it.mount='ceiling';it.y=+(ceil-it.h-.45).toFixed(2);it.shape={shade:'globe',lit:true}}if(kind==='desk')it.mon=1;items.push(it);return it};
+ const back=(r,k,x,o)=>{const D=(o&&o.d)||(DEF[k]||DEF.box)[1];return put(r.id,k,x,+(D/2+.04).toFixed(2),0,o)},left=(r,k,z,o)=>{const D=(o&&o.d)||(DEF[k]||DEF.box)[1];return put(r.id,k,+(D/2+.04).toFixed(2),z,90,o)},right=(r,k,z,o)=>{const D=(o&&o.d)||(DEF[k]||DEF.box)[1];return put(r.id,k,+(r.w-D/2-.04).toFixed(2),z,270,o)};
+ const R=id=>rooms.find(r=>r.id===id);
+ for(const [id,,,,,,,role] of P.rooms){const r=R(id),w=r.w,d=r.d;
+  if(role==='living'){put(id,'rug',w*.45,d*.55,90,{w:2.0,d:1.5,h:.015});const so=left(r,'sofa',d*.55);put(id,'table',+so.x+1.15,d*.55,90,{w:.9,d:.5,h:.42,noprod:true,name:'커피 테이블'});right(r,'cabinet',d*.55,{w:1.6,d:.4,h:.5,noprod:true,name:'TV 장'});right(r,'tv',d*.55,{y:.62,w:1.2});put(id,'plant',.38,.38,0);put(id,'floorlamp',.3,Math.max(.4,d*.55-1.35),0);back(r,'shelf',w*.62);put(id,'art',.05,d*.55,90,{y:1.3,noprod:true});put(id,'armchair',w*.6,d-.55,200)}
+  else if(role==='kitchen'){back(r,'stove',.4,{w:.7,noprod:true});back(r,'sink',1.3,{w:1.0,noprod:true});const cw=Math.min(1.2,w-.85-1.84);if(cw>=.35)back(r,'counter',+(1.82+cw/2).toFixed(2),{w:+cw.toFixed(2),noprod:true});put(id,'fridge',w-.42,.42,0);back(r,'uppercab',1.2,{w:2.0,noprod:true});
+   const tz=d*.62;put(id,'table',w*.45,tz,0,{w:1.0,d:.7,h:.74});put(id,'chair',w*.45-.25,tz+.62,180);put(id,'chair',w*.45+.25,tz+.62,180);put(id,'pendant',w*.45,tz,0,{noprod:true})}
+  else if(role==='bed'||role==='bed2'){const bw=role==='bed'?1.6:1.1,b=back(r,'bed',w*.45,{w:bw,d:2.05});put(id,'nightstand',+b.x-bw/2-.3,.3,0,{noprod:true});put(id,'lamp',+b.x-bw/2-.3,.3,0,{y:.4});put(id,'rug',+b.x,2.1,0,{w:Math.min(2.2,w-.4),d:1.2,h:.015,noprod:true});right(r,'wardrobe',d*.5);if(role==='bed')put(id,'plant',w-.35,d-.35,0)}
+  else if(role==='study'){back(r,'desk',w*.5,{w:Math.min(1.4,w-.3),d:.65});put(id,'office',w*.5,1.15,180);put(id,'lamp',w*.5+Math.min(1.4,w-.3)/2-.2,.3,0,{y:.73,noprod:true,c:'#f1efe9',c2:'#fff3d6'});right(r,'shelf',d*.6,{w:.8});put(id,'plant',.35,d-.35,0)}
+  else if(role==='bath'){back(r,'toilet',.38,{noprod:true});back(r,'vanity',w-.5,{noprod:true});back(r,'mirror',w-.5,{y:1.1,noprod:true});if(d>=1.9)put(id,'shower',.5,d-.5,0,{w:.9,d:.9});put(id,'rug',w*.5,d*.55,0,{w:.7,d:.45,h:.015,noprod:true,c:st.rug,c2:st.rug2})}
+  else if(role==='bedliving'){const b=back(r,'bed',1.0,{w:1.4,d:2.0});put(id,'nightstand',+b.x+1.0,.3,0,{noprod:true});put(id,'lamp',+b.x+1.0,.3,0,{y:.4});put(id,'rug',w*.6,d*.7,0,{w:1.8,d:1.3,h:.015});right(r,'cabinet',d*.7,{w:1.2,d:.4,h:.5,noprod:true});right(r,'tv',d*.7,{y:.62,w:1.0});put(id,'beanbag',w*.45,d-.6,160);put(id,'plant',.35,d-.35,0)}
+  else if(role==='main+kitchen'){const b=back(r,'bed',1.0,{w:1.4,d:2.0});put(id,'nightstand',+b.x+1.0,.3,0,{noprod:true});put(id,'lamp',+b.x+1.0,.3,0,{y:.4});
+   right(r,'fridge',.42,{noprod:true});right(r,'counter',1.25,{w:.9,noprod:true});right(r,'sink',2.2,{w:1.0,noprod:true});right(r,'stove',3.0,{w:.6,noprod:true});right(r,'uppercab',1.9,{w:2.2,noprod:true});
+   put(id,'table',2.3,3.2,0,{w:.9,d:.6,h:.72});put(id,'chair',2.05,3.7,180);put(id,'chair',2.55,3.7,180);put(id,'rug',1.2,3.0,90,{w:1.6,d:1.1,h:.015});put(id,'plant',.35,d-.35,0);put(id,'floorlamp',.3,2.4,0)}}
+ if(petSel&&petSel.type){const r=rooms[0],sz=petSize(petSel),pt={id:uid(),room:r.id,kind:'pet',slug:null,pet:{type:petSel.type,breed:petSel.breed,name:petSel.name||''},x:r.w/2,z:r.d/2,rot:0,w:sz[0],d:sz[1],h:sz[2],c:'#ffffff',c2:'#ffffff'};items.push(pt)}
+ return{rooms,items,ceil,curtain:st.curtain,open:clone(P.open||[])}}
+const OB={step:0,plan:null,style:null,pet:{type:null,breed:null,name:''}};
+function planSvg(p){const R=PLANS[p].rooms,mx=Math.max(...R.map(r=>r[2]+r[4])),mz=Math.max(...R.map(r=>r[3]+r[5])),s=Math.min(110/mx,80/mz),C={bath:'#cfe4ec',kitchen:'#f3e2c4'};
+ return`<svg viewBox="-2 -2 ${mx*s+4} ${mz*s+4}" width="${(mx*s+4)|0}" height="${(mz*s+4)|0}" aria-hidden="true">${R.map(r=>`<rect x="${r[2]*s}" y="${r[3]*s}" width="${r[4]*s}" height="${r[5]*s}" fill="${C[r[7]]||'#e9d6b5'}" stroke="#5a4030" stroke-width="2"/>${r[4]*s<30?'':`<text x="${(r[2]+r[4]/2)*s}" y="${(r[3]+r[5]/2)*s+4}" text-anchor="middle" font-size="10" fill="#3a2a1e">${r[1]}</text>`}`).join('')}</svg>`}
+function obRender(){const st=OB.step,b=$('obBody');$('obDots').innerHTML=[0,1,2].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('');$('obBack').hidden=st===0;
+ if(st===0){$('obH').textContent='어떤 집에 살아요?';$('obSub').textContent='구조를 고르면 방을 만들어 드려요. 크기는 나중에 바꿀 수 있어요.';
+  b.innerHTML='<div class="obGrid">'+Object.entries(PLANS).map(([k,p])=>`<button class="obOpt" data-k="${k}" aria-pressed="${OB.plan===k}">${planSvg(k)}<b>${p.n}</b><small>${p.d}</small></button>`).join('')+'</div>'}
+ else if(st===1){$('obH').textContent='어떤 느낌이 좋아요?';$('obSub').textContent='바닥, 벽, 가구 색이 이 느낌으로 채워져요.';
+  b.innerHTML='<div class="obGrid">'+Object.entries(STYLES).map(([k,s])=>`<button class="obOpt" data-k="${k}" aria-pressed="${OB.style===k}"><span class="sw">${s.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${s.n}</b><small>${s.d}</small></button>`).join('')+'</div>'}
+ else{$('obH').textContent='같이 사는 아이가 있나요?';$('obSub').textContent='반려동물이 집에서 돌아다니고, 손님에게 집을 소개해 줘요.';const t=OB.pet.type;
+  b.innerHTML=`<div class="obRow">${[['dog','🐶 강아지'],['cat','🐱 고양이'],['', '없어요']].map(([k,n])=>`<button class="chip" data-t="${k}" aria-pressed="${(t||'')===k&&OB.pet.type!==null}">${n}</button>`).join('')}</div>`+
+   (t?`<div class="obRow wrap">${PETS[t].b.slice(0,10).map(([id,n])=>`<button class="chip" data-b="${id}" aria-pressed="${OB.pet.breed===id}">${n}</button>`).join('')}</div><label class="f">이름<input id="obName" maxlength="12" placeholder="예: 하치" value="${esc(OB.pet.name)}"></label>`:'')}
+ $('obNext').textContent=st===2?'집 만들기 ✨':'다음';$('obNext').disabled=st===0?!OB.plan:st===1?!OB.style:OB.pet.type===null||(OB.pet.type&&!OB.pet.breed);
+ b.querySelectorAll('.obOpt').forEach(x=>x.onclick=()=>{if(st===0)OB.plan=x.dataset.k;else OB.style=x.dataset.k;sfx('tick');obRender()});
+ b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{OB.pet.type=x.dataset.t;OB.pet.breed=x.dataset.t?PETS[x.dataset.t].b[0][0]:null;sfx('tick');obRender()});
+ b.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{OB.pet.breed=x.dataset.b;sfx('tick');obRender()});const nm=$('obName');if(nm)nm.oninput=()=>OB.pet.name=nm.value.trim()}
+function openOb(){OB.step=0;$('obBox').classList.add('on');$('obBox').hidden=false;obRender();track('ob_open')}
+$('obNext').onclick=()=>{if(OB.step<2){OB.step++;obRender();track('ob_step',{step:OB.step,plan:OB.plan,style:OB.style});return}obBuild()};
+$('obBack').onclick=()=>{OB.step=Math.max(0,OB.step-1);obRender()};
+$('obSkip').onclick=()=>{$('obBox').classList.remove('on');$('obBox').hidden=true;S.petSeen=1;save();track('ob_skip',{step:OB.step})};
+function obBuild(){const h=genHouse(OB.plan,OB.style,OB.pet.type?OB.pet:null);snap();const keep={photos:S.photos,custom:S.custom,pcol:S.pcol,plinks:S.plinks,hidden:S.hidden};
+ S=fixIds(Object.assign({style:'toy',sv:2,open:[],petSeen:1},keep,h));sel=null;view='all';cur=S.rooms[0].id;rebuildAll();size();save();$('obBox').classList.remove('on');$('obBox').hidden=true;
+ track('ob_done',{plan:OB.plan,style:OB.style,pet:OB.pet.type||'none',breed:OB.pet.breed||'',items:S.items.length});
+ const order=[...S.items].sort((a,b)=>(a.kind==='rug'?-1:0)-(b.kind==='rug'?-1:0)||(+a.y||0)-(+b.y||0));order.forEach((it,i)=>popIn(it.id,250+i*55));yaw=Math.PI/4-.9;spinTo(.9,250+order.length*55+600);sfx('whoosh');
+ setTimeout(()=>{confetti();sfx('chime');toast(`<b class="px">우리 집이 생겼어요! 🎉</b><span>가구를 끌어서 옮기고, 눌러서 색과 크기를 바꿔 보세요. 마음에 들면 ✨ 완성을 눌러요.</span>`,[['꾸미기 시작',()=>setMode('edit')],['구경하기',()=>setMode('visit')]],12000)},300+order.length*55+700)}
+$('newHouse').onclick=()=>{OB.plan=OB.style=null;OB.pet={type:null,breed:null,name:''};openOb()};
+
+// ---------- phone bottom sheet ----------
+const SHEET=['peek','half','full'];let sheet='half';
+function setSheet(s){sheet=s;document.body.dataset.sheet=s;$('grip').setAttribute('aria-label','패널 크기: '+{peek:'작게',half:'중간',full:'크게'}[s]);setTimeout(()=>size(),260)}
+$('grip').onclick=()=>{setSheet(SHEET[(SHEET.indexOf(sheet)+1)%3]);sfx('tick')};
+{let y0=null,h0=0;$('grip').addEventListener('pointerdown',e=>{y0=e.clientY;h0=$('panel').getBoundingClientRect().height;$('grip').setPointerCapture(e.pointerId)});
+ $('grip').addEventListener('pointermove',e=>{if(y0===null)return;const h=Math.min(innerHeight*.88,Math.max(110,h0-(e.clientY-y0)));if(Math.abs(e.clientY-y0)>6){$('panel').style.height=h+'px';document.body.style.setProperty('--sh',h+'px')}});
+ $('grip').addEventListener('pointerup',e=>{if(y0===null)return;const moved=Math.abs(e.clientY-y0)>6,h=$('panel').getBoundingClientRect().height;y0=null;$('panel').style.height='';document.body.style.removeProperty('--sh');if(moved){const f=h/innerHeight;setSheet(f<.3?'peek':f<.66?'half':'full');e.preventDefault();e.stopPropagation()}},true)}
+{const _s=select;select=function(it){_s(it);if(it&&mode==='edit'&&sheet==='peek'&&innerWidth<=760)setSheet('half')}}
+setSheet('half');new ResizeObserver(()=>{if(R)size()}).observe(stage);
+gbBadge(0);wantCount();
+
 function loop(t){requestAnimationFrame(loop);if(document.hidden)return;
  S.items.forEach(i=>{if(i.kind==='dog'&&!(drag&&drag.it===i)){const g=objs.get(i.id);if(g)g.position.y=(i.y||0)+Math.abs(Math.sin((t-t0)/380))*.02}});
  S.items.forEach(i=>{if(i.kind==='sprite'){const g=objs.get(i.id);const q=g&&g.children.find(c=>c.userData.bill);if(q)q.rotation.y=yaw-(i.rot||0)*Math.PI/180}});
- dayTick(t);tourStep(t);updateLabels();if(selBox)selBox.update();PIPE.render(scene,cam);if(REC)REC.draw();meRender()}
+ dayTick(t);tourStep(t);petLife(t);animStep(t);camStep(t);skyStep(t);updateLabels();if(selBox)selBox.update();PIPE.render(scene,cam);if(REC)REC.draw();meRender()}
 
 Promise.all([sharedIn().then(ok=>ok||houseIn()),fetch('products.json').then(r=>r.json()).then(list=>{PL=list;list.forEach(p=>P[p.slug]=p)}).catch(()=>{}),]).finally(()=>{
- prodOptions();renderCat();rebuildAll();setMode(SHARED?'visit':mode);loadPhotos();if(SHARED){sharedUI();track('shared_open',{sid:S.sid||null,items:S.items.length})}$('load').remove();requestAnimationFrame(loop);if(mode==='edit'&&!S.petSeen&&!SHARED)openMe()});
+ prodOptions();renderCat();rebuildAll();setMode(SHARED?'visit':mode);loadPhotos();if(SHARED){sharedUI();track('shared_open',{sid:S.sid||null,items:S.items.length})}$('load').remove();requestAnimationFrame(loop);if(mode==='edit'&&!SHARED&&FIRST_RUN)openOb();else if(mode==='edit'&&!S.petSeen&&!SHARED)openMe();dayApply(true)});
 }
 </script>
 </body>
