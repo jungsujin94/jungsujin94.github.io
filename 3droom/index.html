@@ -20,7 +20,7 @@ html,body{height:100%}
 body{margin:0;background:radial-gradient(120% 90% at 45% 40%,light-dark(#3d5a4a,#22342b),var(--bg) 70%);color:var(--ink);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;overflow:hidden}
 .px{font-family:"Galmuri11","Galmuri9",monospace}
 #stage{position:fixed;inset:0;right:var(--pw,0px);left:var(--gw,0px)}
-body.gal{--gw:196px}body.gal #bar,body.gal #tabs,body.gal #hint,body.gal #cam,body.gal #tour{left:calc(var(--gw) + 12px)}body.gal #tabs{max-width:calc(100% - var(--pw,0px) - var(--gw) - 24px)}
+body.gal{--gw:196px}body.gal #bar,body.gal #tabs,body.gal #hint,body.gal #cam,body.gal #tour{left:calc(var(--gw) + 12px)}body.gal #tabs,body.gal #bar{max-width:calc(100% - var(--pw,0px) - var(--gw) - 24px)}
 #gal{position:fixed;left:0;top:0;bottom:0;width:var(--gw);background:light-dark(#22352b,#111b16);border-right:1px solid #0004;z-index:6;display:none;flex-direction:column;padding:14px 10px 10px;gap:8px}
 body.gal #gal{display:flex}#gal h2{margin:0;color:#fff;font-size:13px;display:flex;justify-content:space-between;align-items:baseline}#gal h2 small{color:#fff9;font-weight:400}
 #galList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
@@ -112,7 +112,9 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
   #bar h1{font-size:17px}#bar h1 .logo{width:28px}#tabs{top:60px}
 }
 #bar #tourBtn{background:#e8b33a;color:#2b2418}
-#bar #clock{background:#0000;border:1px solid #fff6;color:#fff;font-variant-numeric:tabular-nums;min-width:96px}#bar #clock.fast{border-color:#e2b13c;color:#e2b13c}
+@media (pointer:coarse){#bar button,#tabRow button{min-height:44px}}
+@media (max-width:600px){#bar #clock{min-width:0;padding-inline:8px}#bar #clock .ap{display:none}}
+#bar #clock{min-height:38px;background:#0000;border:1px solid #fff6;color:#fff;font-variant-numeric:tabular-nums;min-width:96px}#bar #clock.fast{border-color:#e2b13c;color:#e2b13c}
 body{transition:background 1.2s linear}
 #dupBox{position:fixed;inset:0;z-index:40;background:#0009;display:grid;place-items:center;padding:16px}#dupBox[hidden]{display:none}
 .dupCard{background:var(--panel);color:var(--ink);border-radius:14px;padding:18px 18px 14px;width:min(640px,100%);max-height:92vh;overflow:auto;box-shadow:0 6px 0 #0003,0 14px 40px #0006}
@@ -1347,7 +1349,7 @@ function setMount(it,m){const ceil=S.ceil||2.5;
 document.querySelectorAll('#mountRow [data-m]').forEach(b=>b.onclick=()=>edit(s=>setMount(s,b.dataset.m)));
 function edit(fn){if(!sel)return;snap();fn(sel);rebuild(sel);clampIt(sel);place(sel);updateBoxes();renderAll();save()}
 $('sFace').onchange=()=>edit(s=>s.face=$('sFace').checked);
-for(const k in sf)$(k).addEventListener('change',()=>edit(s=>{const v=$(k).value;s[sf[k]]=/c/.test(sf[k])?v:Math.max(0,+v||0);if(k==='sy'&&!s.mount&&s.y>0&&stackY(s)!==s.y)s.mount=s.y>(S.ceil||2.5)-+s.h-.6?'ceiling':'wall'}));
+for(const k in sf)$(k).addEventListener('change',()=>edit(s=>{const v=$(k).value;s[sf[k]]=/c/.test(sf[k])?v:k==='sy'?+Math.min(S.ceil||2.5,Math.max(0,+v||0)).toFixed(2):+Math.min(8,Math.max(.05,+v||+s[sf[k]]||.05)).toFixed(2);if(k!=='sy'&&/c/.test(sf[k])===false)$(k).value=s[sf[k]];if(k==='sy'&&!s.mount&&s.y>0&&stackY(s)!==s.y)s.mount=s.y>(S.ceil||2.5)-+s.h-.6?'ceiling':'wall'}));
 $('sKindSel').onchange=()=>edit(s=>s.kind=$('sKindSel').value);
 $('sRoom').onchange=()=>edit(s=>{s.room=$('sRoom').value;cur=s.room;const r=RM(s.room);s.x=r.w/2;s.z=r.d/2});
 $('sProd').onchange=()=>edit(s=>s.slug=$('sProd').value||null);
@@ -1372,7 +1374,7 @@ $('cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(p.custom){S.items.forEach(i=>{if(i.slug===p.slug){i.name=i.name||p.name_ko;i.slug=null;n++}});delete S.custom[p.slug]}else S.hidden=[...new Set([...(S.hidden||[]),p.slug])];
   save();renderCat();prodOptions();renderAll();$('saveMsg').textContent=`'${p.name_ko}'을(를) 목록에서 뺐어요.${n?' 방에 놓인 '+n+'개는 그대로 있어요.':''} 되돌리려면 Ctrl+Z.`;return}
  const p=prod(b.dataset.s);if(p)placeProd(p)};
-function renderTabs(){$('tabRow').innerHTML=`<button data-v="all" aria-pressed="${view==='all'}">집 전체</button>`+S.rooms.map(r=>`<button data-v="${esc(r.id)}" aria-pressed="${view===r.id}">${esc(r.name)}</button>`).join('')+(mode==='edit'?'<button class="add" data-v="+">＋</button>':'')}
+function renderTabs(){$('tabRow').innerHTML=`<button data-v="all" aria-pressed="${view==='all'}">집 전체</button>`+S.rooms.map(r=>`<button data-v="${esc(r.id)}" aria-pressed="${view===r.id}">${esc(r.name)}</button>`).join('')+(mode==='edit'?'<button class="add" data-v="+" aria-label="방 추가" title="방 추가">＋</button>':'')}
 $('tabRow').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='+'){$('addRoom').click();return}setView(b.dataset.v)};
 function setView(v){view=v;if(v!=='all')cur=v;if(sel&&v!=='all'&&sel.room!==v)sel=null;showCard(null);zoom=1;S.items.forEach(place);frame();updateBoxes();renderAll()}
 function renderList(){$('list').innerHTML=S.items.filter(i=>i.room===cur).map(i=>`<button data-id="${esc(i.id)}" class="${i===sel?'on':''}">${esc(nameOf(i))}</button>`).join('')||'<span class="muted">아직 비어 있어요.</span>'}
@@ -1760,6 +1762,7 @@ function tourStep(t){const w=tour&&tour.walk;if(!w)return;const k=Math.min(1,(t-
  g.x=+(w.sx+(w.tx-w.sx)*e).toFixed(3);g.z=+(w.sz+(w.tz-w.sz)*e).toFixed(3);if(k<1){g.rot=Math.round(Math.atan2(w.tx-w.sx,w.tz-w.sz)*180/Math.PI)}else{g.rot=Math.round(Math.atan2(-Math.sin(yaw),-Math.cos(yaw))*180/Math.PI);tour.walk=null}
  place(g);const o=objs.get(g.id);if(o&&k<1)o.position.y=(g.y||0)+Math.abs(Math.sin(t/90))*.04}
 function tourEnd(){if(!tour)return;const g=tour.g,h=tour.home;Object.assign(g,h);place(g);const v=tour.view;tour=null;$('tour').classList.remove('on');document.body.classList.remove('touring');setView(v)}
+{const fit=()=>{const b=$('bar').getBoundingClientRect();$('tabs').style.top=Math.round(b.bottom+8)+'px'};new ResizeObserver(fit).observe($('bar'));addEventListener('resize',fit)}
 $('tourBtn').onclick=tourStart;$('tourX').onclick=tourEnd;$('tourNext').onclick=()=>tourGo(tour.i+1);$('tourPrev').onclick=()=>tourGo(tour.i-1);
 $('tourIts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const it=S.items.find(i=>i.id===b.dataset.id);if(it)showCard(it)};
 
@@ -1807,9 +1810,9 @@ function dayApply(force){if(!SUNB)return;const h=dayFast?dayFast.h:kstHour();if(
  const e=Math.max(28,Math.min(70,k.el))*Math.PI/180,tn=Math.tan(e);beamPM.color.copy(k.sC);beamSM.color.copy(k.sC);beamPM.opacity=k.beam;beamSM.opacity=k.beam*.32;
  BEAMS.forEach(b=>{const d0=Math.min(1.4,b.y0/tn),d1=Math.min(2.3,b.y1/tn);b.p.parent.scale.set(b.w,1,1);b.p.position.z=d0;b.p.scale.set(1,1,Math.max(.05,d1-d0));b.sh.scale.set(b.w,b.y1,d1)});
  FX.forEach(m=>m.visible=k.beam>.01);
- const hh=Math.floor(h),mm=Math.floor((h-hh)*60),ic=h>=19||h<5?'🌙':h<10?'🌅':h<16?'☀':'🌇';$('clock').textContent=`${ic} ${hh<12?'오전':'오후'} ${(hh+11)%12+1}:${String(mm).padStart(2,'0')}`}
+ const hh=Math.floor(h),mm=Math.floor((h-hh)*60),ic=h>=19||h<5?'🌙':h<10?'🌅':h<16?'☀':'🌇';$('clock').innerHTML=`${ic} <span class="ap">${hh<12?'오전':'오후'} </span>${(hh+11)%12+1}:${String(mm).padStart(2,'0')}`}
 function dayTick(t){if(dayFast){const f=(t-dayFast.t0)/12000;if(f>=1){dayFast=null;$('clock').classList.remove('fast');dayApply(true);return}dayFast.h=(dayFast.h0+f*24)%24;dayApply(true);return}
- if(t-dayT>1000){dayT=t;dayApply(false)}}
+ if(t-dayT>1000){dayT=t;dayApply(true)}}
 $('clock').onclick=()=>{if(dayFast){dayFast=null;$('clock').classList.remove('fast');dayApply(true);return}const h=kstHour();dayFast={t0:performance.now(),h0:h,h};$('clock').classList.add('fast')};
 function loop(t){requestAnimationFrame(loop);if(document.hidden)return;
  S.items.forEach(i=>{if(i.kind==='dog'&&!(drag&&drag.it===i)){const g=objs.get(i.id);if(g)g.position.y=(i.y||0)+Math.abs(Math.sin((t-t0)/380))*.02}});
