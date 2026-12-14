@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>오늘나의집</title>
-<meta name="claude:search" content="오늘나의집 (My House Today): an interactive 3D model of a whole small home, in a soft toy-like diorama style: living room, kitchen, office, bedroom and bathroom, each with furniture you can drag, rotate, resize and recolor. Tabs jump between the full house cutaway and a single room; visit mode lets people look around and click furniture to open a product card with a shop link. A floor-plan view and room handles let you move and resize rooms exactly; a smaller room laid over a bigger one cuts it into an L shape, and walls can be opened by clicking them, and you start by making your own character (hair, skin, clothes, accessories) and adding pets by type and breed (dogs, cats, birds, rabbits, hamsters and more), who then stands in the house; you can add a product by pasting its shop link (and its photo for new products). Rooms can be rotated in 90 degree steps. Like an isometric dollhouse or room planner.">
+<title>나의미니집</title>
+<meta name="claude:search" content="나의미니집 (My Mini House): an interactive 3D model of a whole small home, in a soft toy-like diorama style: living room, kitchen, office, bedroom and bathroom, each with furniture you can drag, rotate, resize and recolor. Tabs jump between the full house cutaway and a single room; visit mode lets people look around and click furniture to open a product card with a shop link. A floor-plan view and room handles let you move and resize rooms exactly; a smaller room laid over a bigger one cuts it into an L shape, and walls can be opened by clicking them, and you start by making your own character (hair, skin, clothes, accessories) and adding pets by type and breed (dogs, cats, birds, rabbits, hamsters and more), who then stands in the house; you can add a product by pasting its shop link (and its photo for new products). Rooms can be rotated in 90 degree steps. Like an isometric dollhouse or room planner.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 30' shape-rendering='crispEdges'><g stroke='%231b2a22' stroke-width='1' stroke-linejoin='round'><path d='M4 18 16 12 16 2 4 8Z' fill='%23fff3dc'/><path d='M16 12 28 18 28 8 16 2Z' fill='%23f0dcb8'/><path d='M4 18 16 24 16 27 4 21Z' fill='%238f5a2e'/><path d='M16 24 28 18 28 21 16 27Z' fill='%23a66a37'/><path d='M4 18 16 12 28 18 16 24Z' fill='%23c98a4f'/><path d='M20 9 25 11.5 25 15 20 12.5Z' fill='%23a9d4e6'/><path d='M11 19 16 16.5 21 19 16 21.5Z' fill='%23e2b13c'/><path d='M7 13 11 11 11 14 7 16Z' fill='%234f7a5f'/></g></svg>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
@@ -86,9 +86,9 @@ input[type=color]{padding:2px 4px}
 #card .br{font-size:12px;color:var(--car)}
 #card h3{margin:2px 0 8px;font-size:17px;line-height:1.35;font-weight:600}
 #card ul{margin:0 0 12px;padding-left:18px;font-size:14px}
-#card .go{display:flex;gap:8px}
+#card .go{display:flex;gap:8px;flex-wrap:wrap}#card .go+.go{margin-top:8px}#card .go[hidden]{display:none}#card .aff{margin:8px 0 0;font-size:11.5px;line-height:1.45;color:var(--mute)}#card .aff:empty{display:none}
 #card .go a{flex:1;height:44px;border-radius:10px;display:grid;place-items:center;text-decoration:none;font-size:14px;font-weight:600}
-.oh{background:#469DF5;color:#fff}.rl{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.oh,.st{background:#469DF5;color:#fff}.st{min-width:44%}.st-coupang{background:#e4352a}.st-naver{background:#03a94d}.st-etc{background:#6b736d}.rl{background:var(--field);color:var(--ink);border:1px solid var(--line)}
 textarea{width:100%;height:110px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:12px/1.4 ui-monospace,monospace;padding:8px;margin-top:8px}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:#fff;font-size:16px;z-index:9;pointer-events:none}
 #cam .t{width:auto;padding:0 12px;font-size:13px}
@@ -113,9 +113,17 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
 }
 #bar #tourBtn{background:#e8b33a;color:#2b2418}
 @media (pointer:coarse){#bar button,#tabRow button{min-height:44px}}
-@media (max-width:600px){#bar #clock{min-width:0;padding-inline:8px}#bar #clock .ap{display:none}}
+@media (max-width:600px){#bar #clock{min-width:0;padding-inline:8px}#bar #clock .ap{display:none}#bar .lb{display:none}#bar{gap:6px}#bar button{padding-inline:11px}}
 #bar #clock{min-height:38px;background:#0000;border:1px solid #fff6;color:#fff;font-variant-numeric:tabular-nums;min-width:96px}#bar #clock.fast{border-color:#e2b13c;color:#e2b13c}
 body{transition:background 1.2s linear}
+#okBox,#fbBox{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:16px}#okBox[hidden],#fbBox[hidden]{display:none}
+.okCard{background:var(--panel);color:var(--ink);border-radius:16px;padding:20px;width:min(440px,100%);max-height:92vh;overflow:auto;box-shadow:0 6px 0 #0003,0 14px 40px #0006;display:flex;flex-direction:column;gap:10px}
+.okCard h2{margin:0;font-size:19px}.okCard p{margin:0;font-size:14px}.okCard>label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}.okCard input[type=checkbox]{width:20px;height:20px;accent-color:var(--car);flex:none}
+.okAll{border-bottom:1px solid var(--line);padding-bottom:6px}.okCard a{color:var(--car)}.okMore{font-size:13px;color:var(--mute)}.okMore summary{cursor:pointer;min-height:32px;display:flex;align-items:center}.okMore ul{margin:4px 0 0;padding-left:18px}
+.okCard .b.pri{min-height:48px;font-size:16px}.okCard .b:disabled{opacity:.45;cursor:not-allowed}
+.fbStars{display:flex;gap:4px}.fbStars button{font-size:30px;line-height:1;background:none;border:0;color:var(--line);cursor:pointer;min-width:44px;min-height:44px}.fbStars button.on{color:var(--mus)}
+#legal{font-size:12px;color:var(--mute);margin:10px 0 4px;display:flex;gap:10px;flex-wrap:wrap}#legal a,#legal button{color:var(--mute);background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+
 #dupBox{position:fixed;inset:0;z-index:40;background:#0009;display:grid;place-items:center;padding:16px}#dupBox[hidden]{display:none}
 .dupCard{background:var(--panel);color:var(--ink);border-radius:14px;padding:18px 18px 14px;width:min(640px,100%);max-height:92vh;overflow:auto;box-shadow:0 6px 0 #0003,0 14px 40px #0006}
 .dupCard h2{margin:0;font-size:16px}.dupAll{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
@@ -188,12 +196,12 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 <div id="load" class="px">집 불러오는 중…</div>
 <div id="stage"></div>
 <div id="bar">
-  <h1 class="px"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 30" shape-rendering="crispEdges"><g stroke="#1b2a22" stroke-width="1" stroke-linejoin="round"><path d="M4 18 16 12 16 2 4 8Z" fill="#fff3dc"/><path d="M16 12 28 18 28 8 16 2Z" fill="#f0dcb8"/><path d="M4 18 16 24 16 27 4 21Z" fill="#8f5a2e"/><path d="M16 24 28 18 28 21 16 27Z" fill="#a66a37"/><path d="M4 18 16 12 28 18 16 24Z" fill="#c98a4f"/><path d="M20 9 25 11.5 25 15 20 12.5Z" fill="#a9d4e6"/><path d="M11 19 16 16.5 21 19 16 21.5Z" fill="#e2b13c"/><path d="M7 13 11 11 11 14 7 16Z" fill="#4f7a5f"/></g></svg><span>오늘나의집</span></h1>
+  <h1 class="px"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 30" shape-rendering="crispEdges"><g stroke="#1b2a22" stroke-width="1" stroke-linejoin="round"><path d="M4 18 16 12 16 2 4 8Z" fill="#fff3dc"/><path d="M16 12 28 18 28 8 16 2Z" fill="#f0dcb8"/><path d="M4 18 16 24 16 27 4 21Z" fill="#8f5a2e"/><path d="M16 24 28 18 28 21 16 27Z" fill="#a66a37"/><path d="M4 18 16 12 28 18 16 24Z" fill="#c98a4f"/><path d="M20 9 25 11.5 25 15 20 12.5Z" fill="#a9d4e6"/><path d="M11 19 16 16.5 21 19 16 21.5Z" fill="#e2b13c"/><path d="M7 13 11 11 11 14 7 16Z" fill="#4f7a5f"/></g></svg><span>나의미니집</span></h1>
   <div class="seg px" role="group" aria-label="모드">
     <button id="mEdit" aria-pressed="true">꾸미기</button>
     <button id="mVisit" aria-pressed="false">구경하기</button>
   </div>
-  <button id="meOpen" class="px eo">🐾 반려동물</button><button id="tourBtn" class="px">🐾 집 소개 듣기</button><button id="galBtn" class="b px">📷 실제 사진</button><button id="shareBtn" class="px">📤 공유하기</button><button id="clock" class="px" title="한국 시간에 맞춰 빛이 바뀌어요. 누르면 하루가 12초 동안 흘러가요">☀ --:--</button>
+  <button id="meOpen" class="px eo" aria-label="반려동물">🐾<span class="lb"> 반려동물</span></button><button id="tourBtn" class="px">🐾 집 소개<span class="lb"> 듣기</span></button><button id="galBtn" class="b px" aria-label="실제 사진">📷<span class="lb"> 실제 사진</span></button><button id="shareBtn" class="px" aria-label="공유하기">📤<span class="lb"> 공유하기</span></button><button id="clock" class="px" title="한국 시간에 맞춰 빛이 바뀌어요. 누르면 하루가 12초 동안 흘러가요">☀ --:--</button>
 </div>
 <nav id="tabs" aria-label="방"><div class="seg px" id="tabRow"></div></nav>
 <div id="hint"></div>
@@ -285,7 +293,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
         <input id="pcFile" type="file" accept="image/*" hidden>
       </div>
       <div id="mountRow"><span class="ml">놓는 곳</span><div class="mseg" role="group" aria-label="놓는 곳"><button data-m="floor">바닥</button><button data-m="wall">벽에 걸기</button><button data-m="ceiling">천장에 달기</button></div><label class="f mh">바닥에서 m<input id="sy" type="number" step="0.05" min="0"></label></div>
-      <div class="btns"><button class="b pri" id="rotR">↻ 가구 돌리기</button><button class="b" id="dup">복제</button><button class="b warn" id="del">삭제</button></div><button class="b pri" id="to3d" hidden style="width:100%;margin-top:8px">3D 가구로 바꾸기</button><div id="lnkSec" hidden style="margin-top:10px"><label class="f">제품 링크<input id="itLink" placeholder="이 가구의 제품 링크를 붙여 넣어요" autocomplete="off"></label><p class="muted" id="itLinkMsg" style="margin:4px 0 0"></p></div>
+      <div class="btns"><button class="b pri" id="rotR">↻ 가구 돌리기</button><button class="b" id="dup">복제</button><button class="b warn" id="del">삭제</button></div><button class="b pri" id="to3d" hidden style="width:100%;margin-top:8px">3D 가구로 바꾸기</button><div id="lnkSec" hidden style="margin-top:10px"><div class="ml" style="font-size:13px;color:var(--mute)">구매 링크 (구경하는 사람에게 보여요)</div><label class="f">오늘의집<input id="lkOhou" data-st="ohou" class="lk" placeholder="오늘의집 큐레이터 링크" autocomplete="off"></label><label class="f">쿠팡 파트너스<input id="lkCoupang" data-st="coupang" class="lk" placeholder="link.coupang.com/a/…" autocomplete="off"></label><label class="f">네이버 스마트스토어<input id="lkNaver" data-st="naver" class="lk" placeholder="smartstore.naver.com/… 또는 naver.me/…" autocomplete="off"></label><p class="muted" id="itLinkMsg" style="margin:4px 0 0"></p></div>
       <details class="more"><summary>더 보기</summary>
         <div class="row two">
           <label class="f">모양<select id="sKindSel"></select></label>
@@ -318,7 +326,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 
   <div class="sec">
     <div class="btns"><button class="b" id="undo">되돌리기</button><button class="b" id="copy">배치 복사</button><button class="b pri" id="houseOut">집 파일 받기</button></div>
-    <p class="muted" id="saveMsg">고친 배치는 이 브라우저에 자동 저장돼요. 모두에게 보이게 하려면 '배치 복사' 후 Claude에게 붙여넣어 주세요.</p>
+    <p id="legal"><button type="button" id="fbOpen">💬 의견 보내기</button><a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a><a href="terms.html" target="_blank" rel="noopener">이용약관</a></p><p class="muted" id="saveMsg">고친 배치는 이 브라우저에 자동 저장돼요. 모두에게 보이게 하려면 '배치 복사' 후 Claude에게 붙여넣어 주세요.</p>
     <details class="more"><summary>배치 붙여넣기 · 처음으로</summary>
       <textarea id="json" aria-label="배치 JSON" placeholder="복사한 배치를 여기에 붙여넣고 '적용'"></textarea>
       <div class="btns" style="margin-top:6px"><button class="b" id="imp">적용</button><button class="b warn" id="reset">처음 배치로</button></div>
@@ -355,10 +363,31 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
     <div class="br px" id="cBr"></div>
     <h3 id="cName"></h3>
     <ul id="cBen"></ul>
-    <div class="go"><a id="cOh" class="oh" target="_blank" rel="noopener">오늘의집에서 보기</a><a id="cRl" class="rl" target="_blank" rel="noopener">릴스 보기</a></div>
+    <div class="go" id="cGo"></div><div class="go"><a id="cRl" class="rl" target="_blank" rel="noopener">릴스 보기</a></div><p class="aff" id="cAff"></p>
   </div>
 </div>
 
+<div id="okBox" hidden role="dialog" aria-modal="true" aria-labelledby="okH"><form class="okCard" id="okForm">
+  <h2 id="okH" class="px">나의미니집을 시작하기 전에</h2>
+  <p class="muted">지금은 무료 베타예요. 더 좋은 서비스를 만들기 위해 <b>이름·연락처·사진 없이</b> 어떤 기능을 쓰는지만 익명으로 모아요. 집 배치와 사진은 이 기기에만 저장돼요.</p>
+  <label class="okAll"><input type="checkbox" id="okAll"> <b>모두 동의해요</b></label>
+  <label><input type="checkbox" class="okReq" id="okAge"> [필수] 만 14세 이상이에요</label>
+  <label><input type="checkbox" class="okReq" id="okTerms"> [필수] <a href="terms.html" target="_blank" rel="noopener">이용약관</a>에 동의해요</label>
+  <label><input type="checkbox" class="okReq" id="okPriv"> [필수] <a href="privacy.html" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의해요</label>
+  <details class="okMore"><summary>무엇을 모으나요?</summary><ul>
+   <li><b>항목</b>: 무작위 익명 ID, 서비스 이용기록(누른 기능, 만든 가구·방 수, 머문 시간, 오류), 기기 정보(브라우저·운영체제·화면 크기·언어), 들어온 경로, 보내 주신 의견</li>
+   <li><b>목적</b>: 서비스 개선과 이용 통계</li><li><b>보관</b>: 모은 날부터 1년 뒤 삭제</li>
+   <li>동의하지 않으면 이 서비스를 쓸 수 없어요. 언제든 동의를 철회하고 기록 삭제를 요청할 수 있어요.</li></ul></details>
+  <button class="b pri" id="okGo" disabled>동의하고 시작하기</button>
+</form></div>
+<div id="fbBox" hidden role="dialog" aria-modal="true" aria-labelledby="fbH"><form class="okCard" id="fbForm">
+  <h2 id="fbH" class="px">의견 보내기</h2>
+  <p class="muted">어떤 점이 좋았고, 무엇이 아쉬웠나요? 이름이나 연락처는 적지 말아 주세요.</p>
+  <div class="fbStars" role="group" aria-label="만족도"><button type="button" data-r="1" aria-label="1점">★</button><button type="button" data-r="2" aria-label="2점">★</button><button type="button" data-r="3" aria-label="3점">★</button><button type="button" data-r="4" aria-label="4점">★</button><button type="button" data-r="5" aria-label="5점">★</button></div>
+  <label class="f">다시 쓸 것 같나요?<select id="fbAgain"><option value="">고르기</option><option>꼭 다시 쓸래요</option><option>아마도</option><option>잘 모르겠어요</option><option>아니요</option></select></label>
+  <textarea id="fbText" maxlength="800" placeholder="자유롭게 적어 주세요"></textarea>
+  <div class="btns"><button class="b pri" id="fbSend">보내기</button><button type="button" class="b" id="fbX">닫기</button></div><p class="muted" id="fbMsg"></p>
+</form></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -470,7 +499,7 @@ function rr(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);
 function drawCard(x,o){const g=x.createLinearGradient(0,0,0,CH);g.addColorStop(0,'#456552');g.addColorStop(1,'#1c2b23');x.fillStyle=g;x.fillRect(0,0,CW,CH);
  x.imageSmoothingEnabled=false;x.drawImage(R.domElement,0,(o.shift||0),CW,CH);x.imageSmoothingEnabled=true;
  const tg=x.createLinearGradient(0,0,0,330);tg.addColorStop(0,'#1c2b23ee');tg.addColorStop(1,'#1c2b2300');x.fillStyle=tg;x.fillRect(0,0,CW,330);
- x.fillStyle='#e2b13c';x.font='34px Galmuri11, monospace';x.textAlign='center';x.fillText(o.kicker||'오늘나의집 · 3D 집 구경',CW/2,118);
+ x.fillStyle='#e2b13c';x.font='34px Galmuri11, monospace';x.textAlign='center';x.fillText(o.kicker||'나의미니집 · 3D 집 구경',CW/2,118);
  x.fillStyle='#fff';x.font='bold 84px Galmuri11, "Apple SD Gothic Neo","Malgun Gothic",sans-serif';x.fillText(o.title,CW/2,214);
  if(o.photos&&o.photos.length){const n=o.photos.length,pw=280,ph=210,gap=26,x0=(CW-(n*pw+(n-1)*gap))/2;o.photos.forEach((im,i)=>{const X=x0+i*(pw+gap),Y=1500+(i%2?18:0),a=(i-(n-1)/2)*.05;
    x.save();x.translate(X+pw/2,Y+ph/2);x.rotate(a);x.fillStyle='#fff';x.shadowColor='#0006';x.shadowBlur=24;x.fillRect(-pw/2-12,-ph/2-12,pw+24,ph+58);x.shadowBlur=0;
@@ -1246,8 +1275,8 @@ function buildHouse(){S.open=[];FX.length=0;BEAMS.length=0;roomG.clear();openG.c
 function bounds(rs){let a=1e9,b=1e9,c=-1e9,e=-1e9,h=2.5;rs.forEach(r=>{a=Math.min(a,r.x);b=Math.min(b,r.z);c=Math.max(c,r.x+r.w);e=Math.max(e,r.z+r.d);h=Math.max(h,r.h)});return{cx:(a+c)/2,cz:(b+e)/2,w:c-a,d:e-b,h}}
 
 function size(){const r=stage.getBoundingClientRect(),px=Math.max(1,PIXEL/(devicePixelRatio||1));R.setSize(Math.max(1,Math.ceil(r.width/px)),Math.max(1,Math.ceil(r.height/px)),false);frame()}
-function frame(){const r=stage.getBoundingClientRect(),a=r.width/Math.max(1,r.height);const vis=view==='all'?S.rooms:[RM(view)];const b=bounds(vis);
- const ext=Math.max(b.w,b.d,b.h*1.2)*(view==='all'?.72:.85)/zoom;const hw=a>1?ext*a:ext,hh=a>1?ext:ext/a;Object.assign(cam,{left:-hw,right:hw,top:hh,bottom:-hh});cam.updateProjectionMatrix();
+function frame(){const r=stage.getBoundingClientRect();let it=0,ib=0;if(r.width<=760){const tb=$('tabs').getBoundingClientRect(),cb=$('cam').getBoundingClientRect();it=Math.max(0,tb.bottom-r.top+4);ib=cb.height?Math.max(0,r.bottom-cb.top+4):0;if(it+ib>r.height*.6)it=ib=0}const vh=Math.max(1,r.height-it-ib),a=r.width/vh;const vis=view==='all'?S.rooms:[RM(view)];const b=bounds(vis);
+ const ext=Math.max(b.w,b.d,b.h*1.2)*(view==='all'?.72:.85)/zoom*(it?.8:1);const hw=a>1?ext*a:ext,hh=a>1?ext:ext/a,upp=2*hh/vh;Object.assign(cam,{left:-hw,right:hw,top:(it+vh/2)*upp,bottom:-(ib+vh/2)*upp});cam.updateProjectionMatrix();
  const ty=plan?0:b.h*.25,D=40;cam.position.set(b.cx+D*Math.sin(yaw)*Math.cos(pitch),ty+D*Math.sin(pitch),b.cz+D*Math.cos(yaw)*Math.cos(pitch));cam.lookAt(b.cx,ty,b.cz);
  cam.updateMatrixWorld();if(R){const ps=(cam.right-cam.left)/Math.max(1,R.domElement.width),v=new THREE.Vector3().applyMatrix4(cam.matrixWorldInverse),e=cam.matrixWorld.elements;
   const dx=v.x-Math.round(v.x/ps)*ps,dy=v.y-Math.round(v.y/ps)*ps;cam.position.x+=e[0]*dx+e[4]*dy;cam.position.y+=e[1]*dx+e[5]*dy;cam.position.z+=e[2]*dx+e[6]*dy;cam.updateMatrixWorld()}
@@ -1304,8 +1333,16 @@ $('to3d').onclick=()=>sel&&to3D(sel);
 const CLAUDE_URL='https://claude.ai/artifact/GEdhnHef7Jt8Cg33Y3Ko6P';
 $('roomPhoto').onclick=()=>{if(!sampler){$('roomPhMsg').innerHTML=`사진을 읽는 AI는 Claude 버전에서 내 Claude 계정으로 쓸 수 있어요. <a href="${CLAUDE_URL}" target="_blank" rel="noopener">Claude 버전 열기 ↗</a> · 다 꾸미면 '📤 공유하기 → 구경 링크'로 여기로 가져올 수 있어요.`;return}$('roomFile').click()};
 $('roomFile').onchange=()=>{fillRoom([...$('roomFile').files]);$('roomFile').value=''};
-$('itLink').oninput=()=>{const t=$('itLink').value.trim(),u=urlIn(t);if(u&&sel)attachLink(sel,u,t)};
-function pcUI(){{const p=sel&&prod(sel.slug);const has=p&&/^https:\/\//.test(p.url||'');$('lnkSec').hidden=!(sel&&!KEEP.has(sel.kind)&&mode==='edit');$('itLink').placeholder=has?'다른 링크로 바꾸려면 여기에 붙여 넣어요':'이 가구의 제품 링크를 붙여 넣어요';if(document.activeElement!==$('itLink'))$('itLinkMsg').textContent=has?'링크 연결됨 ✓':''}$('to3d').hidden=!(sel&&mode==='edit'&&(sel.kind==='sprite'&&prod(sel.slug)||sampler&&((prod(sel.slug)&&prod(sel.slug).photo)||sel.crop)));if(!$('to3d').disabled)$('to3d').textContent=sel&&sel.kind==='sprite'?'3D 가구로 바꾸기':sel&&sel.parts?'📷 사진 보고 다시 만들기':'📷 사진 보고 자세히 만들기';const on=!!(sel&&sel.slug&&prod(sel.slug)&&sel.kind!=='sprite'&&!sel.parts);$('pcSec').hidden=!on;if(!on)return;const L=PCOL()[sel.slug]||[];
+const STORES={ohou:{n:'오늘의집',re:/(^|\.)(ohou\.se|ozip\.me)$/},coupang:{n:'쿠팡',re:/(^|\.)(coupang\.com|coupa\.ng)$/},naver:{n:'네이버',re:/(^|\.)(naver\.com|naver\.me)$/}};
+function storeOf(u){try{const h=new URL(u).hostname;for(const k in STORES)if(STORES[k].re.test(h))return k}catch(e){}return null}
+function linksOf(p){if(!p)return{};const o={};if(/^https:\/\//.test(p.url||'')){const k=storeOf(p.url)||'etc';o[k]=p.url}Object.assign(o,p.links||{});const q=(S.plinks||{})[p.slug]||{};for(const k in q){if(q[k])o[k]=q[k];else delete o[k]}return o}
+document.querySelectorAll('#lnkSec .lk').forEach(inp=>inp.addEventListener('change',()=>{if(!sel)return;const m=t=>$('itLinkMsg').textContent=t,t=inp.value.trim(),want=inp.dataset.st;
+ if(!t){const p=prod(sel.slug);if(p){snap();S.plinks=S.plinks||{};(S.plinks[p.slug]=S.plinks[p.slug]||{})[want]='';save();m(STORES[want].n+' 링크를 뺐어요.')}return}
+ const u=urlIn(t);if(!u){m('https:// 로 시작하는 링크를 붙여 넣어 주세요.');return}const st=storeOf(u);
+ if(st&&st!==want){m(`${STORES[st].n} 링크라서 ${STORES[st].n} 칸에 넣었어요.`)}const k=st||want;
+ if(!prod(sel.slug)){const p=findByLink(u,t);if(p){snap();sel.slug=p.slug;save()}else attachLink(sel,u,t)}
+ const p=prod(sel.slug);if(p){snap();S.plinks=S.plinks||{};(S.plinks[p.slug]=S.plinks[p.slug]||{})[k]=u;save();renderAll();if(!(st&&st!==want))m(STORES[k]?STORES[k].n+' 링크를 붙였어요. 구경하기에서 이 가구를 누르면 보여요.':'링크를 붙였어요.')}pcUI()}));
+function pcUI(){{const p=sel&&prod(sel.slug);const L=linksOf(p);$('lnkSec').hidden=!(sel&&!KEEP.has(sel.kind)&&mode==='edit');document.querySelectorAll('#lnkSec .lk').forEach(i=>{if(document.activeElement!==i)i.value=L[i.dataset.st]||''});if(!document.activeElement||!document.activeElement.classList.contains('lk'))$('itLinkMsg').textContent=''}$('to3d').hidden=!(sel&&mode==='edit'&&(sel.kind==='sprite'&&prod(sel.slug)||sampler&&((prod(sel.slug)&&prod(sel.slug).photo)||sel.crop)));if(!$('to3d').disabled)$('to3d').textContent=sel&&sel.kind==='sprite'?'3D 가구로 바꾸기':sel&&sel.parts?'📷 사진 보고 다시 만들기':'📷 사진 보고 자세히 만들기';const on=!!(sel&&sel.slug&&prod(sel.slug)&&sel.kind!=='sprite'&&!sel.parts);$('pcSec').hidden=!on;if(!on)return;const L=PCOL()[sel.slug]||[];
  $('pcSw').innerHTML=L.map((o,i)=>`<button data-i="${i}" title="${(o.n||o.c).replace(/"/g,'')}" aria-label="${(o.n||o.c).replace(/"/g,'')}" aria-pressed="${(sel.c||'').toLowerCase()===o.c.toLowerCase()}" style="background:${o.c}"></button>`).join('');
  const cur=L.find(o=>(sel.c||'').toLowerCase()===o.c.toLowerCase());
  $('pcMsg').textContent=pcWait?'색상 옵션 부분 캡처를 붙여넣기(Ctrl+V)하거나 파일을 골라 주세요.':L.length?(cur&&cur.n?'지금 색: '+cur.n:'동그라미를 누르면 그 색으로 바뀌어요.'):'쇼핑몰의 색상 옵션 부분을 캡처해서 넣으면, 그 제품에 있는 색만 골라 쓸 수 있어요.'}
@@ -1434,8 +1471,8 @@ $('wallMode').onclick=()=>setWallMode(!wallMode);
 
 function showCard(it){const p=it&&prod(it.slug);if(!p){$('card').classList.remove('on');return}
  $('cImg').src=imgOf(p);$('cBr').textContent=p.brand+' · '+p.category;$('cName').textContent=p.name_ko;
- $('cBen').innerHTML=(p.benefits||[]).map(b=>`<li>${esc(b)}</li>`).join('');const okU=/^https:\/\//.test(p.url||'');$('cOh').href=okU?p.url:'#';$('cOh').style.display=okU?'':'none';$('cOh').textContent=/ohou\.se|ozip\.me/.test(p.url||'')?'오늘의집에서 보기':'제품 페이지 보기';
- $('cRl').href=p.reel_url||'#';$('cRl').style.display=/^https:\/\//.test(p.reel_url||'')?'':'none';$('card').classList.add('on')}
+ $('cBen').innerHTML=(p.benefits||[]).map(b=>`<li>${esc(b)}</li>`).join('');const L=linksOf(p),ks=['ohou','coupang','naver','etc'].filter(k=>L[k]);$('cGo').innerHTML=ks.map(k=>`<a class="st st-${k}" data-st="${k}" data-slug="${esc(p.slug)}" href="${esc(L[k])}" target="_blank" rel="noopener sponsored">${k==='etc'?'제품 페이지 보기':STORES[k].n+'에서 보기'}</a>`).join('');$('cGo').hidden=!ks.length;$('cAff').textContent=(L.coupang?'이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. ':'')+(ks.some(k=>k!=='coupang')?'링크로 구매하면 집주인이 일정액의 수수료를 받을 수 있어요.':'');
+ $('cRl').href=p.reel_url||'#';$('cRl').style.display=/^https:\/\//.test(p.reel_url||'')?'':'none';$('cRl').parentElement.hidden=!/^https:\/\//.test(p.reel_url||'');$('card').classList.add('on')}
 $('cX').onclick=()=>showCard(null);
 function setMode(m){mode=m;document.body.classList.toggle('edit',m==='edit');$('itemRot').hidden=!(sel&&m==='edit');$('mEdit').setAttribute('aria-pressed',m==='edit');$('mVisit').setAttribute('aria-pressed',m==='visit');
  if(m!=='edit'&&roomMode){roomMode=false;$('mvRoom').setAttribute('aria-pressed',false)}if(m!=='edit'&&wallMode)setWallMode(false);setHint();
@@ -1762,7 +1799,53 @@ function tourStep(t){const w=tour&&tour.walk;if(!w)return;const k=Math.min(1,(t-
  g.x=+(w.sx+(w.tx-w.sx)*e).toFixed(3);g.z=+(w.sz+(w.tz-w.sz)*e).toFixed(3);if(k<1){g.rot=Math.round(Math.atan2(w.tx-w.sx,w.tz-w.sz)*180/Math.PI)}else{g.rot=Math.round(Math.atan2(-Math.sin(yaw),-Math.cos(yaw))*180/Math.PI);tour.walk=null}
  place(g);const o=objs.get(g.id);if(o&&k<1)o.position.y=(g.y||0)+Math.abs(Math.sin(t/90))*.04}
 function tourEnd(){if(!tour)return;const g=tour.g,h=tour.home;Object.assign(g,h);place(g);const v=tour.view;tour=null;$('tour').classList.remove('on');document.body.classList.remove('touring');setView(v)}
-{const fit=()=>{const b=$('bar').getBoundingClientRect();$('tabs').style.top=Math.round(b.bottom+8)+'px'};new ResizeObserver(fit).observe($('bar'));addEventListener('resize',fit)}
+
+// ---------- consent + anonymous usage events (site only; the Claude version collects nothing) ----------
+// Supabase project (Seoul region). Fill url + anon key to start collecting; empty = nothing is sent.
+const BEACON={url:'',key:''},CONSENT_V='2026-12-15',APP_V='nmj-1';
+const TRACK=/(^|\.)sujinjung\.com$/.test(location.hostname)||/[?&]track=1/.test(location.search);
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const rid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+let VID=LS('nmj-vid');if(!VID){VID=rid();LSS('nmj-vid',VID);LSS('nmj-first',new Date().toISOString())}
+const SID=rid(),T0=Date.now(),VISITS=(+LS('nmj-visits')||0)+1;LSS('nmj-visits',VISITS);
+let consented=(()=>{try{return JSON.parse(LS('nmj-consent')||'null')?.v===CONSENT_V}catch(e){return false}})(),EQ=[],PRE=[],flushT=null,EDITS=0,ACTIVE=0,lastAct=Date.now();
+function track(name,props){if(!TRACK)return;const e={client_ts:new Date().toISOString(),vid:VID,sid:SID,name:String(name).slice(0,60),props:props||{},page:location.pathname,app_v:APP_V};if(!consented){if(PRE.length<200)PRE.push(e);return}EQ.push(e);if(EQ.length>=20)flush();else if(!flushT)flushT=setTimeout(flush,8000)}
+function flush(beacon){clearTimeout(flushT);flushT=null;if(!EQ.length||!BEACON.url||!BEACON.key){EQ.length=Math.min(EQ.length,300);return}const body=JSON.stringify(EQ.splice(0,50));
+ fetch(BEACON.url.replace(/\/$/,'')+'/rest/v1/events',{method:'POST',keepalive:!!beacon,headers:{'Content-Type':'application/json',apikey:BEACON.key,Authorization:'Bearer '+BEACON.key,Prefer:'return=minimal'},body}).catch(()=>{})}
+function devInfo(){const u=navigator.userAgent,os=/iPhone|iPad|iPod/.test(u)?'ios':/Android/.test(u)?'android':/Mac OS/.test(u)?'mac':/Windows/.test(u)?'windows':'other',br=/KAKAOTALK/.test(u)?'kakao':/Instagram/.test(u)?'instagram':/NAVER/.test(u)?'naver-app':/Edg\//.test(u)?'edge':/SamsungBrowser/.test(u)?'samsung':/CriOS|Chrome/.test(u)?'chrome':/Safari/.test(u)?'safari':/Firefox/.test(u)?'firefox':'other';
+ return{os,br,mobile:matchMedia('(pointer:coarse)').matches,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,lang:navigator.language,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,pwa:matchMedia('(display-mode: standalone)').matches}}
+function houseSum(){const it=S.items||[];return{rooms:S.rooms.length,items:it.length,pets:it.filter(i=>i.kind==='pet'||i.kind==='dog').length,products:it.filter(i=>i.slug).length,custom:Object.keys(S.custom||{}).length,links:Object.values(S.plinks||{}).reduce((a,o)=>a+Object.values(o).filter(Boolean).length,0),photos:(S.photos||[]).length,changed:EDITS}}
+if(TRACK){const q=new URLSearchParams(location.search),utm={};['utm_source','utm_medium','utm_campaign','utm_content'].forEach(k=>{if(q.get(k))utm[k]=q.get(k).slice(0,60)});
+ track('session_start',Object.assign({ref:document.referrer?new URL(document.referrer).hostname:'',entry:/^#h=/.test(location.hash)?'shared':location.hash==='#visit'?'visit':'home',visit_n:VISITS,first:LS('nmj-first'),days_since_first:Math.floor((Date.now()-Date.parse(LS('nmj-first')||Date.now()))/864e5)},utm,devInfo()));
+ if(!consented){$('okBox').hidden=false;setTimeout(()=>$('okAll').focus(),50)}
+ ['pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+ setInterval(()=>{if(!document.hidden&&Date.now()-lastAct<60000)ACTIVE+=5},5000);
+ addEventListener('error',e=>track('js_error',{msg:String(e.message).slice(0,200),src:String(e.filename||'').split('/').pop(),line:e.lineno}));
+ addEventListener('unhandledrejection',e=>track('js_error',{msg:String(e.reason&&e.reason.message||e.reason).slice(0,200),kind:'promise'}));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){track('session_end',Object.assign({active_s:ACTIVE,total_s:Math.round((Date.now()-T0)/1000),mode},houseSum()));flush(true)}});
+ // every button/link press, named by its id or by its group and value
+ document.addEventListener('click',e=>{const b=e.target.closest('button,a,summary');if(!b||b.closest('#okBox'))return;const grp=b.closest('[id]');let id=b.id||((grp&&grp.id)||'')+':'+(b.dataset.v||b.dataset.s||b.dataset.m||b.dataset.r||b.dataset.st||b.dataset.x||(b.textContent||'').trim().slice(0,16));
+  if(b.classList.contains('st'))track('buy_click',{store:b.dataset.st,slug:b.dataset.slug,mode});else if(b.id==='cRl')track('reel_click',{slug:cardSlug});else track('ui',{id:id.slice(0,60),mode,view:view==='all'?'all':'room'})},true);
+ document.addEventListener('change',e=>{const t=e.target;if(t.type==='file')track('file_pick',{id:t.id,n:t.files?t.files.length:0})},true);
+ let qT=null;$('q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(()=>{const v=$('q').value.trim();if(v&&!/https?:/.test(v))track('search',{q:v.slice(0,40),n:document.querySelectorAll('#cat .ci').length})},1500)});
+}
+let cardSlug=null;
+{const _a=addItem;addItem=function(k,sl,o){const r=_a.apply(this,arguments);track('item_add',{kind:k,product:!!sl});return r}}
+{const _s=snap;snap=function(){EDITS++;return _s.apply(this,arguments)}}
+{const _c=showCard;showCard=function(it){_c(it);const p=it&&prod(it.slug);if(p){cardSlug=p.slug;track('card_open',{slug:p.slug,custom:!!p.custom,stores:Object.keys(linksOf(p)),mode})}}}
+{const _h=houseForLink;houseForLink=function(){const h=_h();h.sid=rid().slice(0,12);track('share_link',{sid:h.sid,items:(h.items||[]).length});return h}}
+// consent form
+{const req=[...document.querySelectorAll('.okReq')],upd=()=>{$('okGo').disabled=!req.every(c=>c.checked);$('okAll').checked=req.every(c=>c.checked)};
+ $('okAll').onchange=()=>{req.forEach(c=>c.checked=$('okAll').checked);upd()};req.forEach(c=>c.onchange=upd);
+ $('okForm').onsubmit=e=>{e.preventDefault();if(!req.every(c=>c.checked))return;const rec={v:CONSENT_V,t:new Date().toISOString()};LSS('nmj-consent',JSON.stringify(rec));consented=true;$('okBox').hidden=true;
+  track('consent',{v:CONSENT_V,age14:true,terms:true,privacy:true});PRE.forEach(e=>EQ.push(e));PRE=[];flush()}}
+// feedback
+{let rate=0;const st=[...document.querySelectorAll('.fbStars button')];st.forEach(b=>b.onclick=()=>{rate=+b.dataset.r;st.forEach(x=>x.classList.toggle('on',+x.dataset.r<=rate))});
+ $('fbOpen').onclick=()=>{$('fbBox').hidden=false;$('fbMsg').textContent='';$('fbText').focus()};$('fbX').onclick=()=>$('fbBox').hidden=true;
+ $('fbForm').onsubmit=e=>{e.preventDefault();const t=$('fbText').value.trim();if(!rate&&!t){$('fbMsg').textContent='별점이나 의견을 하나라도 남겨 주세요.';return}
+  if(!TRACK){$('fbMsg').textContent='의견은 sujinjung.com/3droom 에서 보낼 수 있어요.';return}track('feedback',Object.assign({rating:rate,again:$('fbAgain').value,text:t.slice(0,800)},houseSum()));flush();$('fbMsg').textContent='고마워요! 잘 받았어요.';$('fbText').value='';setTimeout(()=>$('fbBox').hidden=true,1200)}}
+if(!TRACK)$('fbOpen').hidden=true;
+{const fit=()=>{const b=$('bar').getBoundingClientRect();$('tabs').style.top=Math.round(b.bottom+8)+'px';if(R)frame()};new ResizeObserver(fit).observe($('bar'));addEventListener('resize',fit)}
 $('tourBtn').onclick=tourStart;$('tourX').onclick=tourEnd;$('tourNext').onclick=()=>tourGo(tour.i+1);$('tourPrev').onclick=()=>tourGo(tour.i-1);
 $('tourIts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const it=S.items.find(i=>i.id===b.dataset.id);if(it)showCard(it)};
 
@@ -1820,7 +1903,7 @@ function loop(t){requestAnimationFrame(loop);if(document.hidden)return;
  dayTick(t);tourStep(t);updateLabels();if(selBox)selBox.update();PIPE.render(scene,cam);if(REC)REC.draw();meRender()}
 
 Promise.all([sharedIn().then(ok=>ok||houseIn()),fetch('products.json').then(r=>r.json()).then(list=>{PL=list;list.forEach(p=>P[p.slug]=p)}).catch(()=>{}),]).finally(()=>{
- prodOptions();renderCat();rebuildAll();setMode(SHARED?'visit':mode);loadPhotos();if(SHARED)sharedUI();$('load').remove();requestAnimationFrame(loop);if(mode==='edit'&&!S.petSeen&&!SHARED)openMe()});
+ prodOptions();renderCat();rebuildAll();setMode(SHARED?'visit':mode);loadPhotos();if(SHARED){sharedUI();track('shared_open',{sid:S.sid||null,items:S.items.length})}$('load').remove();requestAnimationFrame(loop);if(mode==='edit'&&!S.petSeen&&!SHARED)openMe()});
 }
 </script>
 </body>
