@@ -173,6 +173,9 @@ button:active:not(:disabled){transform:scale(.96)}
 #kindBox{position:fixed;inset:0;z-index:41;background:#0009;display:grid;place-items:center;padding:16px}#kindBox[hidden]{display:none}
 .kindGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}.kindGrid .b{padding:10px 6px;font-size:14px}
 #wallBox{position:fixed;inset:0;z-index:41;background:#0009;display:grid;place-items:center;padding:16px}#wallBox[hidden]{display:none}
+#wallBox .wallCard{max-width:720px;width:100%;max-height:92vh;overflow:auto}.wallTop{display:flex;gap:14px;align-items:flex-start}#wallMap{flex:none;border-radius:8px;background:var(--field)}
+#wallRows{flex:1;display:grid;gap:8px;min-width:0}.wRow{display:flex;gap:8px;align-items:center}.wRow img{width:84px;height:62px;object-fit:cover;border-radius:6px;flex:none}.wRow .mseg{flex:1;flex-wrap:wrap}.wRow .mseg button{padding:7px 4px;font-size:12px}
+@media(max-width:640px){.wallTop{flex-direction:column;align-items:center}}
 #wallPlan{display:grid;grid-template-columns:1fr 2fr 1fr;grid-template-rows:auto 120px auto;gap:6px;margin:6px 0 10px}#wallPlan [data-w=back]{grid-column:1/4}#wallPlan [data-w=front]{grid-column:1/4}
 #wallPlan .b{font-size:13px;padding:8px}#wallPlan .b.on{outline:3px solid var(--mus)}#wallMid{border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center;padding:4px}
 #mountRow{display:grid;grid-template-columns:1fr 92px;gap:4px 8px;align-items:end;margin:8px 0 2px}#mountRow .ml{grid-column:1/3;font-size:12px;color:var(--mute)}
@@ -257,9 +260,11 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 <div id="recCover" hidden><div class="px" id="recTxt">영상 만드는 중…</div><div id="recBar"><i></i></div></div>
 <div id="kindBox" role="dialog" aria-modal="true" aria-labelledby="kindH" hidden><div class="dupCard"><h2 class="px" id="kindH">어떤 가구인가요?</h2><p class="muted" id="kindMsg" style="margin:4px 0 10px"></p><div class="kindGrid" id="kindGrid"></div>
 <div class="btns" style="justify-content:space-between"><button class="b sm" id="kindSprite">사진 그대로 세우기</button><button class="b" id="kindNo">취소</button></div></div></div>
-<div id="wallBox" role="dialog" aria-modal="true" aria-labelledby="wallH" hidden><div class="dupCard"><h2 class="px" id="wallH">사진이 어느 벽을 보고 찍었나요?</h2><p class="muted" style="margin:4px 0 10px">첫 번째 사진에서 <b>가장 멀리 정면으로 보이는 벽</b>을 골라 주세요. 그래야 가구가 맞는 벽에 붙어요.</p>
-<div id="wallPlan"><button class="b" data-w="back"></button><button class="b" data-w="left"></button><div id="wallMid"></div><button class="b" data-w="right"></button><button class="b" data-w="front"></button></div>
-<div class="btns" style="justify-content:flex-end"><button class="b" id="wallNo">취소</button></div></div></div>
+<div id="wallBox" role="dialog" aria-modal="true" aria-labelledby="wallH" hidden><div class="dupCard wallCard"><h2 class="px" id="wallH">사진마다 어느 벽을 보고 찍었나요?</h2>
+<p class="muted" style="margin:4px 0 8px">각 사진에서 <b>정면 멀리 보이는 벽</b>을 골라 주세요. 여러 방향에서 찍은 사진을 함께 맞춰서 가구를 실제 자리에 놓아요. 모르면 '모름'으로 두면 Claude가 다른 사진과 비교해서 맞춰요.</p>
+<div class="wallTop"><canvas id="wallMap" width="220" height="180" aria-label="방 평면도"></canvas><div id="wallRows"></div></div>
+<p class="muted" id="wallHint" style="margin:6px 0 0"></p>
+<div class="btns" style="justify-content:flex-end"><button class="b" id="wallNo">취소</button><button class="b pri" id="wallGo">가구 찾기 시작</button></div></div></div>
 <div id="busy" role="status" aria-live="polite" hidden><div class="bzIcon" aria-hidden="true"><span>🐾</span><span>🐾</span><span>🐾</span></div><div class="bzBody"><div class="bzTop"><b id="bzT"></b><span id="bzE"></span></div><span id="bzS"></span><div class="bzBar"><i id="bzBar"></i></div></div></div>
 <div id="tour" role="dialog" aria-label="집 소개"><div class="tw px" id="tourWho"></div><p id="tourTxt"></p><div id="tourIts"></div>
  <div class="tb"><button class="b" id="tourPrev">◀</button><button class="b pri px" id="tourNext">다음 방 ▶</button><button class="b" id="tourX" aria-label="소개 그만 듣기">그만</button></div></div>
@@ -1627,9 +1632,31 @@ const FACING={camera:0,right:90,away:180,left:270},KEEP=new Set(['pet','dog','do
 const WALL_KO={back:'뒤 벽',left:'왼쪽 벽',right:'오른쪽 벽',front:'앞 벽'};
 function wallsWith(r){const tag={back:[],left:[],right:[],front:[]};if(tag[r.win])tag[r.win].push('창문');
  S.items.filter(i=>i.room===r.id&&i.kind==='door').forEach(i=>{const d={back:+i.z,front:r.d-i.z,left:+i.x,right:r.w-i.x},k=Object.keys(d).sort((a,b)=>d[a]-d[b])[0];if(!tag[k].includes('문'))tag[k].push('문')});return tag}
-function pickWall(r){return new Promise(done=>{const tag=wallsWith(r),B=$('wallBox');
- B.querySelectorAll('[data-w]').forEach(b=>{const w=b.dataset.w;b.textContent=WALL_KO[w]+(tag[w].length?' · '+tag[w].join('·'):'');b.classList.toggle('on',w===(r.photoWall||'back'));b.onclick=()=>{B.hidden=true;r.photoWall=w;done(w)}});
- $('wallMid').textContent=`${r.name}\n위에서 본 모습`;$('wallNo').onclick=()=>{B.hidden=true;done(null)};B.hidden=false;B.querySelector('.on').focus()})}
+// top-down plan of the room for Claude and for the dialog: x from the left wall, z from the back wall, metres
+function planCanvas(r,items,px){px=px||560;const pad=46,k=(px-2*pad)/Math.max(r.w,r.d),W=r.w*k,D=r.d*k,c=document.createElement('canvas');c.width=Math.round(W+2*pad);c.height=Math.round(D+2*pad);
+ const g=c.getContext('2d'),X=x=>pad+x*k,Z=z=>pad+z*k,big=px>300;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+ g.strokeStyle='#e4e4e4';g.lineWidth=1;for(let x=0;x<=r.w+1e-6;x+=.5){g.beginPath();g.moveTo(X(x),Z(0));g.lineTo(X(x),Z(r.d));g.stroke()}for(let z=0;z<=r.d+1e-6;z+=.5){g.beginPath();g.moveTo(X(0),Z(z));g.lineTo(X(r.w),Z(z));g.stroke()}
+ g.strokeStyle='#222';g.lineWidth=big?4:3;g.strokeRect(X(0),Z(0),W,D);
+ const tag=wallsWith(r),seg={back:[X(0),Z(0),X(r.w),Z(0)],front:[X(0),Z(r.d),X(r.w),Z(r.d)],left:[X(0),Z(0),X(0),Z(r.d)],right:[X(r.w),Z(0),X(r.w),Z(r.d)]};
+ if(seg[r.win]){const [a,b,c2,d]=seg[r.win];g.strokeStyle='#4aa3df';g.lineWidth=big?9:6;g.beginPath();g.moveTo(a+(c2-a)*.15,b+(d-b)*.15);g.lineTo(a+(c2-a)*.85,b+(d-b)*.85);g.stroke()}
+ S.items.filter(i=>i.room===r.id&&i.kind==='door').forEach(i=>{g.fillStyle='#c0392b';g.fillRect(X(+i.x)-.45*k,Z(+i.z)-.08*k,.9*k,.16*k)});
+ g.fillStyle='#222';g.font=`bold ${big?15:11}px sans-serif`;g.textAlign='center';g.textBaseline='middle';
+ const lab=w=>(big?w.toUpperCase()+' WALL':WALL_KO[w])+(tag[w].length?(big?' ('+tag[w].map(t=>t==='창문'?'window':'door').join(', ')+')':' · '+tag[w].join('·')):'');
+ g.fillText(lab('back'),X(r.w/2),pad/2);g.fillText(lab('front'),X(r.w/2),c.height-pad/2);
+ g.save();g.translate(pad/2,Z(r.d/2));g.rotate(-Math.PI/2);g.fillText(lab('left'),0,0);g.restore();g.save();g.translate(c.width-pad/2,Z(r.d/2));g.rotate(Math.PI/2);g.fillText(lab('right'),0,0);g.restore();
+ if(big){g.font='11px sans-serif';g.fillStyle='#777';for(let x=0;x<=r.w+1e-6;x+=1)g.fillText(x.toFixed(0)+'m',X(x),Z(0)+10);for(let z=1;z<=r.d+1e-6;z+=1)g.fillText(z.toFixed(0)+'m',X(0)+14,Z(z))}
+ (items||[]).forEach((it,n)=>{const t=(it.rot||0)*Math.PI/180;g.save();g.translate(X(+it.x),Z(+it.z));g.rotate(-t);g.fillStyle=it.mount==='ceiling'?'#f5c54266':it.mount==='wall'?'#9b59b666':'#e67e2266';g.strokeStyle='#333';g.lineWidth=1.5;
+  g.fillRect(-it.w*k/2,-it.d*k/2,it.w*k,it.d*k);g.strokeRect(-it.w*k/2,-it.d*k/2,it.w*k,it.d*k);g.fillStyle='#c0392b';g.fillRect(-it.w*k/2,it.d*k/2-3,it.w*k,3);g.restore();
+  g.fillStyle='#000';g.font='bold 13px sans-serif';g.fillText(String(n),X(+it.x),Z(+it.z))});
+ return c}
+function pickWalls(r,imgs){return new Promise(done=>{const B=$('wallBox'),dirs=imgs.map((f,k)=>k===0&&r.photoWall?r.photoWall:null);
+ const map=planCanvas(r,[],220),cv=$('wallMap');cv.width=map.width;cv.height=map.height;cv.getContext('2d').drawImage(map,0,0);
+ const urls=imgs.map(f=>URL.createObjectURL(f)),opts=[['back','뒤 벽'],['left','왼쪽 벽'],['right','오른쪽 벽'],['front','앞 벽'],['','모름']];
+ const draw=()=>{$('wallRows').innerHTML=urls.map((u,k)=>`<div class="wRow"><img src="${u}" alt="사진 ${k+1}"><div class="mseg" role="group" aria-label="사진 ${k+1} 방향">${opts.map(([w,l])=>`<button data-k="${k}" data-w="${w}" aria-pressed="${(dirs[k]||'')===w}">${l}</button>`).join('')}</div></div>`).join('');
+  $('wallRows').querySelectorAll('button').forEach(b=>b.onclick=()=>{dirs[+b.dataset.k]=b.dataset.w||null;draw()});
+  const n=dirs.filter(Boolean).length;$('wallGo').disabled=!n;$('wallHint').textContent=n?(n<imgs.length?'모름으로 둔 사진은 Claude가 다른 사진과 비교해서 방향을 찾아요.':''):'적어도 한 장은 방향을 골라 주세요. 그래야 가구가 맞는 벽에 붙어요.'};
+ const end=v=>{B.hidden=true;urls.forEach(u=>URL.revokeObjectURL(u));done(v)};
+ draw();$('wallGo').onclick=()=>{const f=dirs.findIndex(Boolean);if(f===0)r.photoWall=dirs[0];end(dirs)};$('wallNo').onclick=()=>end(null);B.hidden=false;$('wallGo').focus()})}
 // the first photo's own frame (px from its left wall, pz from its far wall, in metres) to and from room coordinates
 function frameOf(r,wall){const W=r.w,D=r.d;return{
  back:{W,D,rot:0,to:(a,b)=>[a,b],from:(x,z)=>[x,z],map:{far:'back',left:'left',right:'right',near:'front'}},
@@ -1638,34 +1665,49 @@ function frameOf(r,wall){const W=r.w,D=r.d;return{
  front:{W,D,rot:180,to:(a,b)=>[W-a,D-b],from:(x,z)=>[W-x,D-z],map:{far:'front',left:'right',right:'left',near:'back'}}}[wall]}
 function snapWalls(it,walls){const r=RM(it.room),a=(it.rot||0)*Math.PI/180,hw=(Math.abs(Math.cos(a))*it.w+Math.abs(Math.sin(a))*it.d)/2,hd=(Math.abs(Math.sin(a))*it.w+Math.abs(Math.cos(a))*it.d)/2;
  for(const w of walls){if(w==='back')it.z=+hd.toFixed(3);else if(w==='front')it.z=+(r.d-hd).toFixed(3);else if(w==='left')it.x=+hw.toFixed(3);else if(w==='right')it.x=+(r.w-hw).toFixed(3)}}
+const FACE_ROOM={front:0,right:90,back:180,left:270},SEES={back:'the back wall (it looks toward the back wall; the left wall is on its left, the right wall on its right)',left:'the left wall (it looks toward the left wall; the front wall is on its left, the back wall on its right)',right:'the right wall (it looks toward the right wall; the back wall is on its left, the front wall on its right)',front:'the front wall (it looks toward the front wall; the right wall is on its left, the left wall on its right)'};
+const blobOf=c=>new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));
 async function fillRoom(files){const r=RM(cur),m=t=>$('roomPhMsg').textContent=t;if(!files.length)return;if(!sampler){m('이 기능은 Claude 안에서 열었을 때 쓸 수 있어요.');return}
- const wall=await pickWall(r);if(!wall){m('취소했어요.');return}const F=frameOf(r,wall),ceil=S.ceil||2.5;
- $('roomPhoto').disabled=true;m(`Claude가 사진 속 ${r.name} 가구를 하나씩 찾고 있어요… (30초~1분)`);busy(`${r.name} 사진을 읽는 중`,'Claude가 사진 속 가구를 하나씩 찾고 있어요',45,$('roomPhoto'));
- try{const imgs=await Promise.all(files.slice(0,4).map(shrinkImg));
+ const imgs=await Promise.all(files.slice(0,4).map(shrinkImg));
+ const dirs=await pickWalls(r,imgs);if(!dirs){m('취소했어요.');return}const ceil=S.ceil||2.5,W=r.w,D=r.d,P=imgs.length;
+ $('roomPhoto').disabled=true;m(`Claude가 사진 속 ${r.name} 가구를 하나씩 찾고 있어요… (30초~1분)`);busy(`${r.name} 사진을 읽는 중`,P>1?`사진 ${P}장을 맞춰 보며 가구를 찾고 있어요 (1/2)`:'Claude가 사진 속 가구를 하나씩 찾고 있어요 (1/2)',P>1?60:45,$('roomPhoto'));
+ try{const plan=await blobOf(planCanvas(r,[]));
   const old=S.items.filter(i=>i.room===r.id&&!KEEP.has(i.kind)),merge=old.some(i=>i.fromPhoto),
-   known=merge?` This room was already built from earlier photos. Pieces already in it, with px/pz in the same frame as above: ${JSON.stringify(old.map(i=>{const [a,b]=F.from(+i.x,+i.z);return{id:i.id,name:itName(i),kind:i.kind,px:+a.toFixed(2),pz:+b.toFixed(2),colour:i.c}}))}. For each piece you list, if it is the same physical piece as one already in the room, add "same":"<that id>" and describe it again in full detail from these photos.`:'';
-  const prompt=`These photos show one room of a real home ("${r.name}"). The first photo looks toward one wall of the room, the "far" wall. In that photo's view the room is ${F.W.toFixed(2)} m wide (from the left wall to the right wall) and ${F.D.toFixed(2)} m deep (from the far wall to the "near" wall behind the camera); the ceiling is ${ceil} m high. Rebuild the room for a 3D home planner: list every piece of furniture, lighting (ceiling lights too), rug, plant, appliance (wall air conditioners too) and wall decor you can see; merge duplicates seen in several photos. Leave out small loose props such as laptops, phones, cups, books, tissue boxes and remote controls. List every chair as its own item and describe each one's own design and colours.
+   known=merge?` This room was already built from earlier photos. Pieces already in it, in the same plan coordinates: ${JSON.stringify(old.map(i=>({id:i.id,name:itName(i),kind:i.kind,x:+(+i.x).toFixed(2),z:+(+i.z).toFixed(2),colour:i.c})))}. For each piece you list, if it is the same physical piece as one already in the room, add "same":"<that id>" and describe it again in full detail from these photos.`:'';
+  const views=dirs.map((w,k)=>`Photo ${k+1} faces ${w?SEES[w]:'an unknown direction: work it out by matching the window, door and furniture with the other photos and the plan'}.`).join(' ');
+  const prompt=`Images 1-${P} are photos of one room of a real home ("${r.name}"), taken from different spots and angles. Image ${P+1} is the room's floor plan seen from above: the room is ${W.toFixed(2)} m wide (x, from the LEFT wall at x=0 to the RIGHT wall at x=${W.toFixed(2)}) and ${D.toFixed(2)} m deep (z, from the BACK wall at z=0 to the FRONT wall at z=${D.toFixed(2)}); grid lines every 0.5 m; the window is drawn blue and doors red. The ceiling is ${ceil} m high. ${views}
+Rebuild the room for a 3D home planner: list every piece of furniture, lighting (ceiling lights too), rug, plant, appliance (wall air conditioners too) and wall decor you can see in any photo. One real piece seen in several photos is ONE item: use all the photos together to fix where it really stands. Leave out small loose props such as laptops, phones, cups, books, tissue boxes and remote controls. List every chair as its own item and describe each one's own design and colours.
+To place things truly: for each photo, work out where the camera stands and which walls it sees; use the window, door, corners and big pieces as landmarks shared between photos; use real sizes (a double bed is about 1.4-1.6 m wide and 2 m long, a door 0.9 m wide) to measure distances; check that pieces do not overlap and fit inside the room.
 Reply with JSON only, no prose: {"items":[...]} with at most 25 items, where each item has ${ITEM_SPEC} ${ITEM_RULES}
-Each item also has: "px": metres from the left wall to the item's centre and "pz": metres from the far wall to its centre (as seen in the first photo, inside the room size above; estimate from the item's real size and what is next to it); "against": the walls the item stands flat against or touches, from "far","left","right","near" (a bed whose head is on the far wall has "far"); "facing": "camera"|"away"|"left"|"right", the way the item's front points in the first photo (a bed's front is its foot end); "mount": "floor"|"wall" (hung on a wall)|"ceiling" (hanging from the ceiling)|"on" (standing on another listed item); "on": the 0-based index in your list of the item it stands on, when mount is "on"; "y": for wall and ceiling items, metres from the floor to the item's bottom; "img": index of the photo where it is seen best (0 = first); "box": [left,top,right,bottom] of the item in that photo as 0-1 fractions.
+Each item also has: "x","z": the plan coordinates in metres of the item's centre; "against": the walls it stands flat against or touches, from "back","left","right","front"; "facing": the wall its front points toward, "front"|"back"|"left"|"right" (a bed's front is its foot end, a sofa's front is where you sit facing, a wardrobe's front is its doors); "mount": "floor"|"wall" (hung on a wall)|"ceiling" (hanging from the ceiling)|"on" (standing on another listed item); "on": the 0-based index in your list of the item it stands on, when mount is "on"; "y": for wall and ceiling items, metres from the floor to the item's bottom; "img": index of the photo where it is seen best (0 = first photo); "box": [left,top,right,bottom] of the item in that photo as 0-1 fractions.
 Colours: give each surface's true colour as it would look in neutral daylight. Ignore warm or cool light casts, glow and shadows: a white mattress in orange lamp light is still white.${known}`;
-  const res=await ask(prompt,imgs);busy(null,'찾은 가구를 3D로 만들어 자리에 놓는 중…');const L=(res&&Array.isArray(res.items)?res.items:[]).slice(0,25),made=[],byIdx=new Map();
-  L.forEach((x,k)=>{const q=cleanRead(x);if(!q)return;const cl=(v,lo,hi,f)=>{v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):f};
-   const [X,Z]=F.to(cl(x.px,0,F.W,F.W/2),cl(x.pz,0,F.D,F.D/2)),rot=((FACING[x.facing]??0)+F.rot)%360;
+  const res=await ask(prompt,[...imgs,plan]);busy(null,'찾은 가구를 3D로 만들어 자리에 놓는 중…');const L=(res&&Array.isArray(res.items)?res.items:[]).slice(0,25),made=[],byIdx=new Map();
+  const cl=(v,lo,hi,f)=>{v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):f},walls=a=>(Array.isArray(a)?a:[]).filter(w=>FACE_ROOM[w]!==undefined);
+  L.forEach((x,k)=>{const q=cleanRead(x);if(!q)return;
    let mount=['wall','ceiling','on'].includes(x.mount)?x.mount:'floor';if(q.kind==='pendant')mount='ceiling';else if(q.kind==='aircon'||q.kind==='art'||q.kind==='mirror')mount='wall';
    const y=mount==='wall'?cl(x.y,.05,ceil-q.h,WALLY[q.kind]||1.2):mount==='ceiling'?cl(x.y,1,ceil-q.h-.05,ceil-q.h-.45):q.kind==='tv'&&wallY(q.kind,q.shape)!==undefined?WALLY.tv:0;
-   const it={id:uid(),room:r.id,kind:q.kind,slug:null,name:q.name||undefined,x:+X.toFixed(2),z:+Z.toFixed(2),rot,w:q.w,d:q.d,h:q.h,c:q.c,c2:q.c2,shape:q.shape||undefined,parts:q.parts,pbox:q.pbox,y:+y.toFixed(2),
-    mount:mount==='wall'||mount==='ceiling'?mount:undefined,fromPhoto:1,same:typeof x.same==='string'?x.same:undefined,_img:x.img,_box:x.box,_against:(Array.isArray(x.against)?x.against:[]).map(w=>F.map[w]).filter(Boolean),_onIdx:mount==='on'?+x.on:undefined};
+   const it={id:uid(),room:r.id,kind:q.kind,slug:null,name:q.name||undefined,x:+cl(x.x,0,W,W/2).toFixed(2),z:+cl(x.z,0,D,D/2).toFixed(2),rot:FACE_ROOM[x.facing]??0,w:q.w,d:q.d,h:q.h,c:q.c,c2:q.c2,shape:q.shape||undefined,parts:q.parts,pbox:q.pbox,y:+y.toFixed(2),
+    mount:mount==='wall'||mount==='ceiling'?mount:undefined,fromPhoto:1,same:typeof x.same==='string'?x.same:undefined,_img:x.img,_box:x.box,_against:walls(x.against),_onIdx:mount==='on'?+x.on:undefined};
    byIdx.set(k,it);made.push(it)});
-  made.forEach(it=>{if(it._onIdx!==undefined){const o=byIdx.get(it._onIdx);if(o&&o!==it&&!o.mount)it._on=o}delete it._onIdx;
-   if(it.mount==='wall'&&!it._against.length){const d={back:+it.z,front:r.d-it.z,left:+it.x,right:r.w-it.x};it._against=[Object.keys(d).sort((a,b)=>d[a]-d[b])[0]]}
-   if(it._against.length){snapWalls(it,it._against)}delete it._against});
-  await cropAll(made,imgs);
+  const fit=list=>list.forEach(it=>{if(it.mount==='wall'&&!it._against.length)it._against=[nearestWall(it)];if(it.mount==='wall'){const w=it._against[0];it.rot={back:0,front:180,left:90,right:270}[w]}if(it._against.length)snapWalls(it,it._against)});
+  made.forEach(it=>{if(it._onIdx!==undefined){const o=byIdx.get(it._onIdx);if(o&&o!==it&&!o.mount)it._on=o}delete it._onIdx});fit(made);
   if(!made.length){m('사진에서 가구를 찾지 못했어요. 방이 더 넓게 보이는 사진으로 해 주세요.');busyEnd(false,'가구를 찾지 못했어요','방이 더 넓게 보이는 사진으로 다시 해 주세요.');return}
+  // check: draw what we placed on the plan and let Claude compare it with the photos
+  busy(null,'놓은 자리를 사진과 비교해서 고치는 중… (2/2)');
+  try{const draft=await blobOf(planCanvas(r,made));
+   const chk=await ask(`Images 1-${P} are photos of a room. Image ${P+1} is our floor plan of it seen from above with the pieces we placed, numbered: x from the LEFT wall (0) to the RIGHT wall (${W.toFixed(2)} m), z from the BACK wall (0) to the FRONT wall (${D.toFixed(2)} m), grid every 0.5 m, window blue, doors red; a red edge marks each piece's front; orange = floor, purple = on a wall, yellow = ceiling. ${views} The pieces: ${JSON.stringify(made.map((it,n)=>({i:n,name:itName(it),kind:it.kind,x:it.x,z:it.z,w:it.w,d:it.d,facing:Object.keys(FACE_ROOM).find(f=>FACE_ROOM[f]===it.rot)||'front'})))}.
+Compare the plan with the photos, piece by piece: is each piece at the right spot, against the right wall, turned the right way, the right size, and placed correctly relative to its neighbours, the window and the door? Reply with JSON only: {"fix":[{"i":<number>,"x":..,"z":..,"facing":..,"against":[..],"w":..,"d":..}]} listing only pieces that need changing, with only the fields that change. {"fix":[]} if all are right.`,[...imgs,draft]);
+   (chk&&Array.isArray(chk.fix)?chk.fix:[]).forEach(f=>{const it=made[+f.i];if(!it)return;if(isFinite(+f.x))it.x=+cl(f.x,0,W,it.x).toFixed(2);if(isFinite(+f.z))it.z=+cl(f.z,0,D,it.z).toFixed(2);
+    if(FACE_ROOM[f.facing]!==undefined&&it.mount!=='wall')it.rot=FACE_ROOM[f.facing];if(Array.isArray(f.against))it._against=walls(f.against);
+    if(+f.w>.05&&+f.w<6)it.w=+(+f.w).toFixed(2);if(+f.d>.01&&+f.d<6)it.d=+(+f.d).toFixed(2);it._fixed=1});
+   fit(made.filter(it=>it._fixed));made.forEach(it=>delete it._fixed)}catch(e){if(e&&e.code==='not_granted')throw e}
+  made.forEach(it=>delete it._against);
+  await cropAll(made,imgs);
   if(merge){busyEnd(null);if(await mergeRoom(r,old,made,m)){keepPhotos(imgs,r.id);busyEnd(true,`${r.name}을(를) 업데이트했어요`)}return}
   made.forEach(it=>delete it.same);
   snap();S.items=S.items.filter(i=>i.room!==r.id||KEEP.has(i.kind));made.forEach(it=>{S.items.push(it);clampIt(it)});settle(made);sel=null;rebuildAll();
   S.items.filter(i=>i.room===r.id&&KEEP.has(i.kind)&&(i.kind==='pet'||i.kind==='dog')).forEach(g=>{[g.x,g.z]=freeSpot(r,g);place(g)});
-  save();setView(r.id);keepPhotos(imgs,r.id);busyEnd(true,`가구 ${made.length}개를 놓았어요`,'하나씩 눌러서 자리·크기를 다듬어 주세요.');m(`가구 ${made.length}개를 사진대로 놓았어요. 하나씩 눌러서 자리·크기를 다듬고, 링크가 있으면 '제품 링크'에 붙여 주세요. 되돌리려면 Ctrl+Z.`)}
+  save();setView(r.id);keepPhotos(imgs,r.id);busyEnd(true,`가구 ${made.length}개를 놓았어요`,'하나씩 눌러서 자리·크기를 다듬어 주세요.');m(`가구 ${made.length}개를 사진대로 놓았어요. 하나씩 눌러서 자리·크기를 다듬어 주세요. 되돌리려면 Ctrl+Z.`)}
  catch(e){if(e&&e.code==='not_granted')sampler=null;m('사진을 읽지 못했어요. 다시 해 주세요.');busyEnd(false,'사진을 읽지 못했어요','잠시 뒤 다시 해 주세요.')}
  finally{$('roomPhoto').disabled=false;if(bzTimer)busyEnd(null)}}
 // a card over the room while Claude works: what it is doing, a bar that creeps toward the usual time, seconds so far
