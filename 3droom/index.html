@@ -191,7 +191,7 @@ button:active:not(:disabled){transform:scale(.96)}
 .mseg button[aria-pressed=true]{background:var(--mus);color:#2a1d05;font-weight:600}#mountRow .mh{margin:0}#mountRow .mseg{grid-column:1/3}#mountRow .mh{grid-column:1/3;max-width:160px}
 #busy{position:fixed;z-index:30;top:128px;left:calc(var(--gw,0px) + (100vw - var(--gw,0px) - var(--pw,0px))/2);transform:translateX(-50%);width:min(440px,calc(100vw - var(--gw,0px) - var(--pw,0px) - 24px));
  background:var(--panel);color:var(--ink);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 0 #0003,0 18px 44px #0006;border:2px solid var(--mus)}#busy[hidden]{display:none}
-#savedTip{position:fixed;right:calc(var(--pw,0px) + 16px);bottom:116px;z-index:60;background:var(--panel);color:var(--ink);border:1px solid #5a9a5e;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px #0003;opacity:0;transition:opacity .25s;pointer-events:none}
+#savedTip{position:fixed;right:calc(var(--pw,0px) + 16px);bottom:116px;z-index:39;background:var(--panel);color:var(--ink);border:1px solid #5a9a5e;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px #0003;opacity:0;transition:opacity .25s;pointer-events:none}
 #savedTip.on{opacity:1}body:has(#card.on) #savedTip{bottom:auto;top:76px}
 @media(max-width:760px){#savedTip{bottom:calc(44vh + 66px)}}
 #busy.done{border-color:#5a9a5e}#busy.fail{border-color:#c0392b}
@@ -211,7 +211,7 @@ button:active:not(:disabled){transform:scale(.96)}
 .shOpts{display:grid;gap:8px;margin:12px 0 6px}.shOpts .b{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;font-size:15px}.shOpts small{font-size:12px;color:var(--mute);font-weight:400}
 #shPrev{display:block;max-width:180px;margin:6px auto;border-radius:10px;box-shadow:0 4px 14px #0004}#shLinkRow{display:flex;gap:6px}#shLink{flex:1;min-width:0;font:inherit;font-size:12px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
 #sharedBar{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:14px;background:var(--panel);border-radius:12px;padding:8px 10px 8px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 0 #0003,0 14px 40px #0005;max-width:calc(100% - 24px)}#sharedBar[hidden]{display:none}
-body.shared #mEdit,body.shared #hint,body.shared #cam{display:none}body.shared #tour{bottom:76px}
+body.shared #mEdit,body.shared #hint,body.shared #cam,body.shared #doneBtn{display:none}body.shared #tour{bottom:76px}
 body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}body.rec #labels,body.rec #tour{visibility:hidden}
 #recCover{position:fixed;inset:0;z-index:60;background:#1c2b23;color:#fff;display:grid;place-content:center;gap:14px;text-align:center;font-size:18px}#recCover[hidden]{display:none}
 #recBar{width:260px;height:10px;border-radius:6px;background:#fff3;overflow:hidden}#recBar i{display:block;height:100%;width:0;background:var(--mus);transition:width .3s}
@@ -272,6 +272,18 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 #tip.dn::before{bottom:auto;top:-20px;transform:scaleY(-1)}#tip.dn::after{bottom:auto;top:-12px;transform:scaleY(-1)}
 #card.pin .im{height:0;border:0;background:none;overflow:visible}#card.pin .im img{display:none}#card.pin .bd{padding-top:12px}#card.pin .br,#card.pin h3{padding-right:30px}
 #card.pin a.ic.rl{width:auto;padding:0 8px}#tip img{display:none}#tip{padding:8px 12px}
+#lkBox{position:fixed;inset:0;z-index:41;background:#0009;display:grid;place-items:center;padding:16px}
+.lkCard{max-width:560px;width:100%;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.lkAff{margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--mus) 22%,var(--field));font-size:13.5px;line-height:1.5}
+#lkList{display:flex;flex-direction:column;gap:6px}
+.lkRow{display:grid;grid-template-columns:48px 1fr;gap:4px 10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+.lkRow img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;grid-row:1/3}
+.lkRow .nm{font-size:14px;font-weight:600;line-height:1.3}.lkRow .nm small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.lkRow input{grid-column:2;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;font-size:14px;width:100%;min-width:0}
+.lkRow .ok{grid-column:2;font-size:13px;color:#2f7d3a;font-weight:600}.lkRow .er{grid-column:2;font-size:12px;color:#c0392b}
+.lkRow.done{opacity:.7}.lkEmpty{text-align:center;padding:20px 8px;color:var(--mute)}
+#lkOpen i{font-style:normal;background:#e0566b;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}
+#affBar{position:fixed;z-index:6;left:14px;max-width:min(460px,calc(100% - var(--pw,0px) - 28px));padding:5px 10px;border-radius:8px;background:#0006;color:#fff;font-size:12px;line-height:1.45;pointer-events:none}@media(max-width:760px){#affBar{font-size:11px;padding:4px 8px}}
 </style>
 </head>
 <body class="edit">
@@ -302,6 +314,11 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 <div id="recCover" hidden><div class="px" id="recTxt">영상 만드는 중…</div><div id="recBar"><i></i></div></div>
 <div id="kindBox" role="dialog" aria-modal="true" aria-labelledby="kindH" hidden><div class="dupCard"><h2 class="px" id="kindH">어떤 가구인가요?</h2><p class="muted" id="kindMsg" style="margin:4px 0 10px"></p><div class="kindGrid" id="kindGrid"></div>
 <div class="btns" style="justify-content:space-between"><button class="b sm" id="kindSprite">사진 그대로 세우기</button><button class="b" id="kindNo">취소</button></div></div></div>
+<div id="lkBox" role="dialog" aria-modal="true" aria-labelledby="lkH" hidden><div class="dupCard lkCard"><h2 class="px" id="lkH">링크가 없는 가구</h2>
+<p class="lkAff">💰 여기 넣은 링크로 방문자가 구매하면 <b>내가 수수료를 받을 수 있어요.</b> 그래서 구경하는 사람에게는 "집주인이 수수료를 받을 수 있어요"라는 안내가 항상 보여요.</p>
+<p class="muted" style="margin:0">오늘의집 큐레이터 링크, 쿠팡 파트너스 링크, 네이버 링크 중 아무거나 붙여 넣으면 가게를 알아서 찾아요.</p>
+<div id="lkList"></div><div class="btns" style="justify-content:flex-end"><button class="b pri" id="lkX">닫기</button></div></div></div>
+<div id="affBar" hidden></div>
 <div id="wallBox" role="dialog" aria-modal="true" aria-labelledby="wallH" hidden><div class="dupCard wallCard"><h2 class="px" id="wallH">사진마다 어느 벽을 보고 찍었나요?</h2>
 <p class="muted" style="margin:4px 0 8px">각 사진에서 <b>정면 멀리 보이는 벽</b>을 골라 주세요. 여러 방향에서 찍은 사진을 함께 맞춰서 가구를 실제 자리에 놓아요. 모르면 '모름'으로 두면 Claude가 다른 사진과 비교해서 맞춰요.</p>
 <div class="wallTop"><canvas id="wallMap" width="220" height="180" aria-label="방 평면도"></canvas><div id="wallRows"></div></div>
@@ -322,7 +339,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 <div id="labels"></div>
 
 <aside id="panel"><button id="grip" type="button" aria-label="패널 크기"><i></i></button>
-  <div id="panelTop"><button class="b sm" id="newHouse">🏠 새 집 만들기</button><button class="b sm" id="myWants" hidden>♥ 찜 0</button><button class="b sm snd" id="sndBtn2" aria-pressed="true">🔊</button></div>
+  <div id="panelTop"><button class="b sm" id="newHouse">🏠 새 집 만들기</button><button class="b sm" id="lkOpen">🔗 링크 넣기</button><button class="b sm" id="myWants" hidden>♥ 찜 0</button><button class="b sm snd" id="sndBtn2" aria-pressed="true">🔊</button></div>
   <div class="sec" id="openSec" hidden style="display:none">
     <h2 class="px">열린 벽</h2>
     <div class="row two">
@@ -567,7 +584,7 @@ function fromV1(o){const s=fixIds(clone(START));const lv=s.rooms[0];Object.assig
 function valid(s){return s&&Array.isArray(s.rooms)&&s.rooms.length&&Array.isArray(s.items)}
 function init(){try{const s=JSON.parse(localStorage.getItem(KEY));if(valid(s))return fixIds(s);const o=JSON.parse(localStorage.getItem(OLDKEY));if(o&&o.room&&Array.isArray(o.items))return fromV1(o)}catch(e){}return fixIds(clone(START))}
 let savedT=0;function savedTip(){if(performance.now()<2500)return;const t=document.getElementById('savedTip');if(!t)return;t.classList.add('on');clearTimeout(savedT);savedT=setTimeout(()=>t.classList.remove('on'),1400)}
-let SHARED=false;function save(){if(SHARED)return;try{localStorage.setItem(KEY,JSON.stringify(S));savedTip()}catch(e){}}
+let SHARED=false;function save(){if(SHARED)return;try{localStorage.setItem(KEY,JSON.stringify(S));savedTip()}catch(e){}try{lkCount()}catch(e){}}
 // the published house: house.json next to this page (layout + real photos). Visitors get it; a newer file replaces their local edits.
 // ---- sharing: a link that carries the whole house, a story card, a tour video ----
 const SITE=/(^|\.)sujinjung\.com$/.test(location.hostname)?location.origin+location.pathname:'https://sujinjung.com/3droom/';
@@ -1444,14 +1461,14 @@ document.querySelectorAll('#lnkSec .lk').forEach(inp=>inp.addEventListener('chan
  if(!t){const p=prod(sel.slug);if(p){snap();S.plinks=S.plinks||{};(S.plinks[p.slug]=S.plinks[p.slug]||{})[want]='';save();m(STORES[want].n+' 링크를 뺐어요.')}return}
  const u=urlIn(t);if(!u){m('https:// 로 시작하는 링크를 붙여 넣어 주세요.');return}const st=storeOf(u);
  if(st&&st!==want){m(`${STORES[st].n} 링크라서 ${STORES[st].n} 칸에 넣었어요.`)}const k=st||want;
- if(!prod(sel.slug)){const p=findByLink(u,t);if(p){snap();sel.slug=p.slug;save()}else attachLink(sel,u,t)}
- const p=prod(sel.slug);if(p){snap();S.plinks=S.plinks||{};(S.plinks[p.slug]=S.plinks[p.slug]||{})[k]=u;save();renderAll();if(!(st&&st!==want))m(STORES[k]?STORES[k].n+' 링크를 붙였어요. 구경하기에서 이 가구를 누르면 보여요.':'링크를 붙였어요.')}pcUI()}));
+ let snapped=false;if(!prod(sel.slug)){const p=findByLink(u,t);if(p){snap();sel.slug=p.slug;save()}else attachLink(sel,u,t);snapped=true}
+ const p=prod(sel.slug);if(p){if(!snapped)snap();S.plinks=S.plinks||{};(S.plinks[p.slug]=S.plinks[p.slug]||{})[k]=u;save();renderAll();if(!(st&&st!==want))m(STORES[k]?STORES[k].n+' 링크를 붙였어요. 구경하기에서 이 가구를 누르면 보여요.':'링크를 붙였어요.')}pcUI()}));
 function pcUI(){{const p=sel&&prod(sel.slug);const L=linksOf(p);if(document.activeElement!==$('lkPrice'))$('lkPrice').value=p?priceOf(p):'';if(document.activeElement!==$('lkMedia'))$('lkMedia').value=p?mediaOf(p):'';$('lnkSec').hidden=!(sel&&!KEEP.has(sel.kind)&&mode==='edit');document.querySelectorAll('#lnkSec .lk').forEach(i=>{if(document.activeElement!==i)i.value=L[i.dataset.st]||''});if(!document.activeElement||!document.activeElement.classList.contains('lk'))$('itLinkMsg').textContent=''}$('to3d').hidden=!(sel&&mode==='edit'&&(sel.kind==='sprite'&&prod(sel.slug)||sampler&&((prod(sel.slug)&&prod(sel.slug).photo)||sel.crop)));if(!$('to3d').disabled)$('to3d').textContent=sel&&sel.kind==='sprite'?'3D 가구로 바꾸기':sel&&sel.parts?'📷 사진 보고 다시 만들기':'📷 사진 보고 자세히 만들기';const on=!!(sel&&sel.slug&&prod(sel.slug)&&sel.kind!=='sprite'&&!sel.parts);$('pcSec').hidden=!on;if(!on)return;const L=PCOL()[sel.slug]||[];
  $('pcSw').innerHTML=L.map((o,i)=>`<button data-i="${i}" title="${(o.n||o.c).replace(/"/g,'')}" aria-label="${(o.n||o.c).replace(/"/g,'')}" aria-pressed="${(sel.c||'').toLowerCase()===o.c.toLowerCase()}" style="background:${o.c}"></button>`).join('');
  const cur=L.find(o=>(sel.c||'').toLowerCase()===o.c.toLowerCase());
  $('pcMsg').textContent=pcWait?'색상 옵션 부분 캡처를 붙여넣기(Ctrl+V)하거나 파일을 골라 주세요.':L.length?(cur&&cur.n?'지금 색: '+cur.n:'동그라미를 누르면 그 색으로 바뀌어요.'):'쇼핑몰의 색상 옵션 부분을 캡처해서 넣으면, 그 제품에 있는 색만 골라 쓸 수 있어요.'}
 $('pcSw').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b||!sel)return;const o=(PCOL()[sel.slug]||[])[+b.dataset.i];if(o)edit(s=>s.c=o.c)};
-$('pcAdd').onchange=e=>{if(!sel)return;snap();(PCOL()[sel.slug]=PCOL()[sel.slug]||[]).push({n:'',c:e.target.value});edit(s=>s.c=e.target.value)};
+$('pcAdd').onchange=e=>{if(!sel)return;(PCOL()[sel.slug]=PCOL()[sel.slug]||[]).push({n:'',c:e.target.value});edit(s=>s.c=e.target.value)};
 $('pcShot').onclick=()=>{pcWait=true;pcUI();$('pcFile').click()};
 $('pcFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)takeColors(f)};
 async function takeColors(blob){if(!sel)return;const slug=sel.slug;pcWait=false;$('pcMsg').textContent=sampler?'Claude가 색상 옵션을 읽는 중…':'사진에서 색을 뽑는 중…';
@@ -1470,7 +1487,7 @@ async function takeColors(blob){if(!sel)return;const slug=sel.slug;pcWait=false;
 
 // ---------- UI ----------
 $('unsel').onclick=()=>select(null);
-$('sKindSel').innerHTML=Object.keys(KIND_KO).map(k=>`<option value="${k}">${KIND_KO[k]}</option>`).join('');
+$('sKindSel').innerHTML=Object.keys(KIND_KO).filter(k=>k!=='me').map(k=>`<option value="${k}">${KIND_KO[k]}</option>`).join('');
 $('addKind').innerHTML='<option value="">모양 고르기…</option>'+Object.keys(KIND_KO).filter(k=>k!=='sprite'&&k!=='me'&&k!=='pet').map(k=>`<option value="${k}">${KIND_KO[k]}</option>`).join('');
 function select(it){sel=it;if(it)cur=it.room;updateBoxes();renderAll()}
 const sf={sw:'w',sd:'d',sh:'h',sy:'y',sc:'c',sc2:'c2'};
@@ -1540,8 +1557,8 @@ function rotateRoom(id){snap();const r=RM(id),w=r.w,d=r.d;
  r.w=d;r.d=w;r.win=WROT[r.win]||'none';
  S.items.forEach(i=>{if(i.room===r.id)clampIt(i);place(i)});buildHouse();updateBoxes();renderAll();save()}
 $('rotRoom').onclick=()=>rotateRoom(cur);
-$('delRoom').onclick=()=>{if(S.rooms.length<2)return;snap();const id=cur;S.rooms=S.rooms.filter(r=>r.id!==id);S.items=S.items.filter(i=>i.room!==id);cur=S.rooms[0].id;sel=null;view='all';rebuildAll();save();$('saveMsg').textContent='방을 지웠어요. 되돌리기로 살릴 수 있어요.'};
-function undo(){const s=undoStack.pop();if(!s)return;openSel=-1;const id=sel&&sel.id,st=S.style;S=fixIds(JSON.parse(s));if(S.style!==st){mats={};makeRenderer();size()}sel=S.items.find(i=>i.id===id)||null;if(!S.rooms.some(r=>r.id===cur))cur=S.rooms[0].id;if(view!=='all'&&!S.rooms.some(r=>r.id===view))view='all';rebuildAll();updateBoxes();save()}
+$('delRoom').onclick=()=>{if(S.rooms.length<2)return;snap();const id=cur;S.rooms=S.rooms.filter(r=>r.id!==id);S.items=S.items.filter(i=>i.room!==id);if(Array.isArray(S.photos))S.photos=S.photos.filter(p=>p.room!==id);cur=S.rooms[0].id;sel=null;view='all';rebuildAll();save();$('saveMsg').textContent='방을 지웠어요. 되돌리기로 살릴 수 있어요.'};
+function undo(){const s=undoStack.pop();if(!s)return;openSel=-1;const id=sel&&sel.id,st=S.style;S=fixIds(JSON.parse(s));try{prodOptions();renderCat()}catch(e){}if(S.style!==st){mats={};makeRenderer();size()}sel=S.items.find(i=>i.id===id)||null;if(!S.rooms.some(r=>r.id===cur))cur=S.rooms[0].id;if(view!=='all'&&!S.rooms.some(r=>r.id===view))view='all';rebuildAll();updateBoxes();save()}
 $('undo').onclick=undo;
 $('copy').onclick=async()=>{const t=JSON.stringify({ceil:S.ceil,me:S.me,pcol:S.pcol,custom:S.custom,open:S.open,rooms:S.rooms,items:S.items.map(({id,...r})=>r)});$('json').value=t;try{await navigator.clipboard.writeText(t);$('saveMsg').textContent='복사했어요. Claude에게 붙여넣으면 이 배치를 기본으로 만들어 줄게요.'}catch(e){$('json').select();$('saveMsg').textContent='아래 칸의 글을 직접 복사해 주세요.'}};
 $('imp').onclick=()=>{try{const o=JSON.parse($('json').value);let s;if(valid(o))s=fixIds(o);else if(o&&o.room&&Array.isArray(o.items))s=fromV1(o);else throw 0;snap();S=s;sel=null;view='all';cur=S.rooms[0].id;mats={};makeRenderer();prodOptions();renderCat();rebuildAll();size();save();$('saveMsg').textContent='배치를 적용했어요.'}catch(e){$('saveMsg').textContent='배치 글을 읽지 못했어요. 복사한 내용 전체를 붙여넣어 주세요.'}};
@@ -1591,6 +1608,26 @@ function posCard(){const C=$('card');if(!cardIt||!C.classList.contains('on'))ret
  const y=Math.max(T,Math.min(B-H,ay-H*.4)),ty=Math.max(18,Math.min(H-18,ay-y));
  C.classList.toggle('lt',lt);C.style.left=Math.round(x)+'px';C.style.top=Math.round(y)+'px';C.style.setProperty('--ty',ty+'px');C.style.setProperty('--tc','var(--panel)')}
 $('cX').onclick=()=>showCard(null);
+// pieces in the house that have no purchase link yet, grouped so identical pieces are linked once
+function unlinkedGroups(){const g=new Map();S.items.forEach(it=>{if(KEEP.has(it.kind))return;const p=prod(it.slug);if(p&&Object.keys(linksOf(p)).length)return;
+ const k=it.slug?'s:'+it.slug:'n:'+it.kind+'|'+itName(it);if(!g.has(k))g.set(k,[]);g.get(k).push(it)});return[...g.values()]}
+function lkCount(){const n=unlinkedGroups().length;$('lkOpen').innerHTML='🔗 링크 넣기'+(n?`<i>${n}</i>`:'')}
+function linkGroup(its,u,t){const st=storeOf(u)||'etc';let p=prod(its[0].slug);snap();
+ if(!p){p=findByLink(u,t);if(!p){const it=its[0],id='c-'+uid();S.custom[id]={slug:id,custom:true,name_ko:itName(it),brand:hostName(u)||'내 제품',category:KIND_KO[it.kind]||'기타',url:u,kind:it.kind,w:it.w,d:it.d,h:it.h,c:it.c,c2:it.c2,shape:it.shape,y:it.y||0};p=S.custom[id];prodOptions()}}
+ its.forEach(i=>{i.slug=p.slug});S.plinks=S.plinks||{};(S.plinks[p.slug]=S.plinks[p.slug]||{})[st]=u;save();renderAll();renderCat();return{p,st}}
+function openLinks(){const G=unlinkedGroups(),L=$('lkList');$('lkBox').hidden=false;
+ if(!G.length){L.innerHTML='<div class="lkEmpty">🎉 모든 가구에 링크가 있어요.</div>';return}
+ L.innerHTML=G.map((its,k)=>{const it=its[0],rooms=[...new Set(its.map(i=>RM(i.room).name))].join(', ');
+  return `<div class="lkRow" data-k="${k}"><img alt="" src="${esc(thumb(it,96,96))}"><div class="nm">${esc(itName(it))}<small>${esc(rooms)}${its.length>1?` · ${its.length}개`:''}</small></div><input type="url" inputmode="url" placeholder="구매 링크 붙여넣기" aria-label="${esc(itName(it))} 구매 링크" autocomplete="off"></div>`}).join('');
+ L.querySelectorAll('.lkRow input').forEach(inp=>inp.addEventListener('change',()=>{const row=inp.closest('.lkRow'),its=G[+row.dataset.k],t=inp.value.trim();row.querySelector('.er')?.remove();if(!t)return;
+  const u=urlIn(t);if(!u||!/^https:\/\//.test(u)){inp.insertAdjacentHTML('afterend','<div class="er">https:// 로 시작하는 링크를 붙여 넣어 주세요.</div>');return}
+  const {st}=linkGroup(its,u,t);row.classList.add('done');inp.outerHTML=`<div class="ok">✓ ${st==='etc'?'링크':STORES[st].n+' 링크'}를 붙였어요</div>`;lkCount()}));
+ setTimeout(()=>{const f=L.querySelector('input');if(f&&matchMedia('(pointer:fine)').matches)f.focus()},50)}
+$('lkOpen').onclick=openLinks;$('lkX').onclick=()=>{$('lkBox').hidden=true;lkCount()};$('lkBox').addEventListener('click',e=>{if(e.target.id==='lkBox')$('lkX').onclick()});
+// visitors always see that the owner may earn a commission from these links
+function affUpdate(){const B=$('affBar');let on=false,cp=false;if(mode==='visit'){for(const it of S.items){const L=linksOf(prod(it.slug));if(Object.keys(L).length){on=true;if(L.coupang)cp=true}}}
+ B.hidden=!on;if(!on)return;const t='🔗 제품 링크로 구매하면 집주인이 수수료를 받을 수 있어요.'+(cp?' 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.':'');if(B.textContent!==t)B.textContent=t}
+function affPos(){const B=$('affBar');if(B.hidden)return;const t=$('tabs').getBoundingClientRect(),y=Math.round((t.height?t.bottom:$('bar').getBoundingClientRect().bottom)+8)+'px';if(B.style.top!==y)B.style.top=y}
 // hover bubble for visitors: thumbnail, name, price
 function fmtPrice(v){const t=String(v??'').trim();if(/^\d[\d,]*$/.test(t)){const n=+t.replace(/,/g,'');return n?n.toLocaleString('ko-KR')+'원':''}return t}
 function mediaOf(p){const o=(S.pmedia||{})[p.slug],u=o!=null?o:(p.reel_url||'');return /^https:\/\//.test(u)?u:''}
@@ -1605,12 +1642,12 @@ function tip(it,e){if(it&&it===cardIt)it=null;const T=$('tip'),p=it&&mode==='vis
   T.querySelector('b').textContent=p.name_ko||itName(it);
   const pr=priceOf(p),L=linksOf(p),k=['ohou','coupang','naver'].find(k=>L[k]),el=T.querySelector('.pr');el.textContent=pr||(k?STORES[k].n+'에서 보기':'눌러서 자세히 보기');el.classList.toggle('no',!pr);T.classList.add('on')}
  if(!e)return;const w=T.offsetWidth,h=T.offsetHeight;let x=e.clientX-14,y=e.clientY-h-18,dn=false;if(y<8){y=e.clientY+22;dn=true}x=Math.max(8,Math.min(innerWidth-w-8,x));T.classList.toggle('dn',dn);T.style.left=x+'px';T.style.top=y+'px'}
-function setMode(m){mode=m;document.body.classList.toggle('edit',m==='edit');$('itemRot').hidden=!(sel&&m==='edit');$('mEdit').setAttribute('aria-pressed',m==='edit');$('mVisit').setAttribute('aria-pressed',m==='visit');
+function setMode(m){mode=m;setTimeout(()=>{affUpdate();lkCount()},0);document.body.classList.toggle('edit',m==='edit');$('itemRot').hidden=!(sel&&m==='edit');$('mEdit').setAttribute('aria-pressed',m==='edit');$('mVisit').setAttribute('aria-pressed',m==='visit');
  if(m!=='edit'&&roomMode){roomMode=false;$('mvRoom').setAttribute('aria-pressed',false)}if(m!=='edit'&&wallMode)setWallMode(false);setHint();
- if(m==='edit'){showCard(null);history.replaceState(null,'',location.pathname+location.search)}else{select(null);history.replaceState(null,'','#visit')}setHover(null);renderTabs();if(typeof renderGal==='function')try{renderGal()}catch(e){}requestAnimationFrame(size)}
+ if(m==='edit'){showCard(null);history.replaceState(null,'',location.pathname+location.search)}else{select(null);if(!SHARED)history.replaceState(null,'','#visit')}setHover(null);renderTabs();if(typeof renderGal==='function')try{renderGal()}catch(e){}requestAnimationFrame(size)}
 function setHint(){$('hint').textContent=mode!=='edit'?'빈 곳을 끌어서 둘러보고, 가구를 누르면 제품 정보가 나와요. 위의 방 이름을 누르면 그 방으로 들어가요.':wallMode?'없앨 벽을 누르면 그 벽이 열려요(옆 방과 맞닿은 만큼). 노란 줄을 누르면 길이를 바꾸거나 벽을 다시 세울 수 있어요.':roomMode?'방 가운데를 끌면 움직이고, 가장자리를 끌면 크기가 바뀌어요. 큰 방 위에 작은 방을 겹치면 그만큼 잘려서 ㄱ자 방이 돼요. 방을 누르고 R = 90° 회전.':plan?'위에서 내려다본 평면도예요. 방 옮기기를 켜면 치수를 보며 방을 맞출 수 있어요.':'가구를 끌어서 옮기고(다른 방으로도 돼요), 빈 곳을 끌면 집이 돌아가요. R 회전 · Del 삭제 · Ctrl+Z 되돌리기'}
 $('mEdit').onclick=()=>setMode('edit');$('mVisit').onclick=()=>setMode('visit');
-addEventListener('hashchange',()=>setMode(location.hash==='#visit'?'visit':'edit'));
+addEventListener('hashchange',()=>{if(/^#h=/.test(location.hash)){location.reload();return}if(SHARED)return;setMode(location.hash==='#visit'?'visit':'edit')});
 new ResizeObserver(size).observe(stage);
 
 // ---------- add a product from its shop link ----------
@@ -2006,7 +2043,7 @@ function tourLine(st,i,n,g){const ty=g.kind==='pet'?(g.pet&&g.pet.type)||'dog':'
  const list=st.its.length>3?nm.join(', ')+' 등이':josa(nm.join(', '),'이','가');
  if(i===0)return `${v} 어서 오세요, 저는 ${josa(petName(g),'이에요','예요')}. 먼저 ${josa(st.r.name,'을','를')} 보여 드릴게요. 여기엔 ${list} 있어요.`;
  return `${v} 여기는 ${josa(st.r.name,'이에요','예요')}. ${list} 있어요.`+(i===n-1?' 집 구경 즐거우셨나요?':'')}
-async function tourStart(){const g=guide();if(!g){openMe();$('petMsg').textContent='집을 소개해 줄 아이를 먼저 데려와 주세요.';return}
+async function tourStart(){const g=guide();if(!g&&SHARED){toast('<span>이 집에는 집을 소개해 줄 반려동물이 아직 없어요.</span>',[],2600);return}if(!g){openMe();$('petMsg').textContent='집을 소개해 줄 아이를 먼저 데려와 주세요.';return}
  const stops=tourStops();if(!stops.length){$('saveMsg').textContent='소개할 제품이 아직 없어요. 제품을 먼저 놓아 주세요.';return}
  tour={g,stops,i:0,home:{room:g.room,x:g.x,z:g.z,rot:g.rot,y:g.y||0},lines:null,view};sel=null;$('tour').classList.add('on');document.body.classList.add('touring');tourGo(0);
  if(typeof sampler!=='undefined'&&sampler){try{const ty=g.kind==='pet'?breedOf(g.pet)[1]:'시바견';
@@ -2322,7 +2359,7 @@ function openOb(){OB.step=0;$('obBox').classList.add('on');$('obBox').hidden=fal
 $('obNext').onclick=()=>{if(OB.step<2){OB.step++;obRender();track('ob_step',{step:OB.step,plan:OB.plan,style:OB.style});return}obBuild()};
 $('obBack').onclick=()=>{OB.step=Math.max(0,OB.step-1);obRender()};
 $('obSkip').onclick=()=>{$('obBox').classList.remove('on');$('obBox').hidden=true;S.petSeen=1;save();track('ob_skip',{step:OB.step})};
-function obBuild(){const h=genHouse(OB.plan,OB.style,OB.pet.type?OB.pet:null);snap();const keep={photos:S.photos,custom:S.custom,pcol:S.pcol,plinks:S.plinks,hidden:S.hidden};
+function obBuild(){const h=genHouse(OB.plan,OB.style,OB.pet.type?OB.pet:null);snap();const keep={photos:S.photos,custom:S.custom,pcol:S.pcol,plinks:S.plinks,pprice:S.pprice,pmedia:S.pmedia,hidden:S.hidden};
  S=fixIds(Object.assign({style:'toy',sv:2,open:[],petSeen:1},keep,h));sel=null;view='all';cur=S.rooms[0].id;rebuildAll();size();save();$('obBox').classList.remove('on');$('obBox').hidden=true;
  track('ob_done',{plan:OB.plan,style:OB.style,pet:OB.pet.type||'none',breed:OB.pet.breed||'',items:S.items.length});
  const order=[...S.items].sort((a,b)=>(a.kind==='rug'?-1:0)-(b.kind==='rug'?-1:0)||(+a.y||0)-(+b.y||0));order.forEach((it,i)=>popIn(it.id,250+i*55));yaw=Math.PI/4-.9;spinTo(.9,250+order.length*55+600);sfx('whoosh');
@@ -2343,7 +2380,7 @@ gbBadge(0);wantCount();
 function loop(t){requestAnimationFrame(loop);if(document.hidden)return;
  S.items.forEach(i=>{if(i.kind==='dog'&&!(drag&&drag.it===i)){const g=objs.get(i.id);if(g)g.position.y=(i.y||0)+Math.abs(Math.sin((t-t0)/380))*.02}});
  S.items.forEach(i=>{if(i.kind==='sprite'){const g=objs.get(i.id);const q=g&&g.children.find(c=>c.userData.bill);if(q)q.rotation.y=yaw-(i.rot||0)*Math.PI/180}});
- dayTick(t);tourStep(t);petLife(t);animStep(t);camStep(t);skyStep(t);updateLabels();posCard();if(selBox)selBox.update();PIPE.render(scene,cam);if(REC)REC.draw();meRender()}
+ dayTick(t);tourStep(t);petLife(t);animStep(t);camStep(t);skyStep(t);updateLabels();posCard();affPos();if(selBox)selBox.update();PIPE.render(scene,cam);if(REC)REC.draw();meRender()}
 
 Promise.all([sharedIn().then(ok=>ok||houseIn()),fetch('products.json').then(r=>r.json()).then(list=>{PL=list;list.forEach(p=>P[p.slug]=p)}).catch(()=>{}),]).finally(()=>{
  prodOptions();renderCat();rebuildAll();setMode(SHARED?'visit':mode);loadPhotos();if(SHARED){sharedUI();track('shared_open',{sid:S.sid||null,items:S.items.length})}$('load').remove();requestAnimationFrame(loop);if(mode==='edit'&&!SHARED&&FIRST_RUN)openOb();else if(mode==='edit'&&!S.petSeen&&!SHARED)openMe();dayApply(true)});
