@@ -1627,7 +1627,7 @@ async function readPhoto(blob,u,step){step=step||(()=>{});
   return b&&b.parts?b:a}
  catch(e){return null}}
 // a photo of a whole room: find every piece of furniture and lay the room out like the photo
-async function shrinkImg(f){const im=await loadImg(f),k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}
+async function shrinkImg(f){const im=await loadImg(f),k=Math.min(1,1100/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}
 const FACING={camera:0,right:90,away:180,left:270},KEEP=new Set(['pet','dog','door','blind','me']);
 const WALL_KO={back:'뒤 벽',left:'왼쪽 벽',right:'오른쪽 벽',front:'앞 벽'};
 function wallsWith(r){const tag={back:[],left:[],right:[],front:[]};if(tag[r.win])tag[r.win].push('창문');
@@ -1667,11 +1667,25 @@ function snapWalls(it,walls){const r=RM(it.room),a=(it.rot||0)*Math.PI/180,hw=(M
  for(const w of walls){if(w==='back')it.z=+hd.toFixed(3);else if(w==='front')it.z=+(r.d-hd).toFixed(3);else if(w==='left')it.x=+hw.toFixed(3);else if(w==='right')it.x=+(r.w-hw).toFixed(3)}}
 const FACE_ROOM={front:0,right:90,back:180,left:270},SEES={back:'the back wall (it looks toward the back wall; the left wall is on its left, the right wall on its right)',left:'the left wall (it looks toward the left wall; the front wall is on its left, the back wall on its right)',right:'the right wall (it looks toward the right wall; the back wall is on its left, the front wall on its right)',front:'the front wall (it looks toward the front wall; the right wall is on its left, the left wall on its right)'};
 const blobOf=c=>new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));
+// a long answer can be cut off mid-JSON: keep every item that was finished
+function salvageItems(t){t=String(t||'');const a=t.indexOf('[',t.indexOf('"items"'));if(a<0)return null;let d=0,q=false,esc=false,last=-1;
+ for(let i=a;i<t.length;i++){const ch=t[i];if(q){if(esc)esc=false;else if(ch==='\\')esc=true;else if(ch==='"')q=false;continue}
+  if(ch==='"')q=true;else if(ch==='{'||ch==='[')d++;else if(ch==='}'||ch===']'){d--;if(d===1&&ch==='}')last=i;if(d===0)break}}
+ if(last<0)return null;try{return{items:JSON.parse(t.slice(a,last+1)+']')}}catch(e){return null}}
+const errNote=e=>e&&(e.code||e.message)?` (${String(e.code||'')}${e.code&&e.message?': ':''}${String(e.message||'').slice(0,80)})`:'';
+// one room read: full set first, then smaller requests if Claude refuses the size, keeping what a cut-off answer finished
+async function askRoom(prompt,imgs,plan){let lim=null;try{lim=sampler.limits?await sampler.limits():null}catch(e){}
+ const max=lim&&typeof lim.images==='number'?lim.images:lim&&lim.images&&+lim.images.max||0,tries=[];
+ const full=[...imgs,plan];tries.push(max&&full.length>max?[...imgs.slice(0,Math.max(1,max-1)),plan]:full);tries.push([...imgs.slice(0,2),plan]);tries.push([imgs[0]]);
+ let err=null;for(const set of tries){for(const tier of ['complex','default']){
+  try{askRoom.used=set.filter(x=>x!==plan);return await sampler.json(prompt.replace(/Images 1-\d+ are photos/,`Images 1-${set.length-(set.includes(plan)?1:0)} are photos`).replace(/Image \d+ is the room's floor plan/,set.includes(plan)?`Image ${set.length} is the room's floor plan`:'(No plan image is attached; use the coordinates described here.) The floor plan'),{images:set,modelTier:tier})}
+  catch(e){err=e;if(e&&e.code==='not_granted')throw e;if(e&&e.text){const sv=salvageItems(e.text);if(sv&&sv.items.length)return sv}if(e&&e.code==='rate_limited')throw e}}}
+ throw err||new Error('no answer')}
 async function fillRoom(files){const r=RM(cur),m=t=>$('roomPhMsg').textContent=t;if(!files.length)return;if(!sampler){m('이 기능은 Claude 안에서 열었을 때 쓸 수 있어요.');return}
  const imgs=await Promise.all(files.slice(0,4).map(shrinkImg));
  const dirs=await pickWalls(r,imgs);if(!dirs){m('취소했어요.');return}const ceil=S.ceil||2.5,W=r.w,D=r.d,P=imgs.length;
  $('roomPhoto').disabled=true;m(`Claude가 사진 속 ${r.name} 가구를 하나씩 찾고 있어요… (30초~1분)`);busy(`${r.name} 사진을 읽는 중`,P>1?`사진 ${P}장을 맞춰 보며 가구를 찾고 있어요 (1/2)`:'Claude가 사진 속 가구를 하나씩 찾고 있어요 (1/2)',P>1?60:45,$('roomPhoto'));
- try{const plan=await blobOf(planCanvas(r,[]));
+ try{const plan=await blobOf(planCanvas(r,[],480));
   const old=S.items.filter(i=>i.room===r.id&&!KEEP.has(i.kind)),merge=old.some(i=>i.fromPhoto),
    known=merge?` This room was already built from earlier photos. Pieces already in it, in the same plan coordinates: ${JSON.stringify(old.map(i=>({id:i.id,name:itName(i),kind:i.kind,x:+(+i.x).toFixed(2),z:+(+i.z).toFixed(2),colour:i.c})))}. For each piece you list, if it is the same physical piece as one already in the room, add "same":"<that id>" and describe it again in full detail from these photos.`:'';
   const views=dirs.map((w,k)=>`Photo ${k+1} faces ${w?SEES[w]:'an unknown direction: work it out by matching the window, door and furniture with the other photos and the plan'}.`).join(' ');
@@ -1681,7 +1695,7 @@ To place things truly: for each photo, work out where the camera stands and whic
 Reply with JSON only, no prose: {"items":[...]} with at most 25 items, where each item has ${ITEM_SPEC} ${ITEM_RULES}
 Each item also has: "x","z": the plan coordinates in metres of the item's centre; "against": the walls it stands flat against or touches, from "back","left","right","front"; "facing": the wall its front points toward, "front"|"back"|"left"|"right" (a bed's front is its foot end, a sofa's front is where you sit facing, a wardrobe's front is its doors); "mount": "floor"|"wall" (hung on a wall)|"ceiling" (hanging from the ceiling)|"on" (standing on another listed item); "on": the 0-based index in your list of the item it stands on, when mount is "on"; "y": for wall and ceiling items, metres from the floor to the item's bottom; "img": index of the photo where it is seen best (0 = first photo); "box": [left,top,right,bottom] of the item in that photo as 0-1 fractions.
 Colours: give each surface's true colour as it would look in neutral daylight. Ignore warm or cool light casts, glow and shadows: a white mattress in orange lamp light is still white.${known}`;
-  const res=await ask(prompt,[...imgs,plan]);busy(null,'찾은 가구를 3D로 만들어 자리에 놓는 중…');const L=(res&&Array.isArray(res.items)?res.items:[]).slice(0,25),made=[],byIdx=new Map();
+  const res=await askRoom(prompt,imgs,plan);busy(null,'찾은 가구를 3D로 만들어 자리에 놓는 중…');const L=(res&&Array.isArray(res.items)?res.items:[]).slice(0,25),made=[],byIdx=new Map();
   const cl=(v,lo,hi,f)=>{v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):f},walls=a=>(Array.isArray(a)?a:[]).filter(w=>FACE_ROOM[w]!==undefined);
   L.forEach((x,k)=>{const q=cleanRead(x);if(!q)return;
    let mount=['wall','ceiling','on'].includes(x.mount)?x.mount:'floor';if(q.kind==='pendant')mount='ceiling';else if(q.kind==='aircon'||q.kind==='art'||q.kind==='mirror')mount='wall';
@@ -1695,8 +1709,8 @@ Colours: give each surface's true colour as it would look in neutral daylight. I
   // check: draw what we placed on the plan and let Claude compare it with the photos
   busy(null,'놓은 자리를 사진과 비교해서 고치는 중… (2/2)');
   try{const draft=await blobOf(planCanvas(r,made));
-   const chk=await ask(`Images 1-${P} are photos of a room. Image ${P+1} is our floor plan of it seen from above with the pieces we placed, numbered: x from the LEFT wall (0) to the RIGHT wall (${W.toFixed(2)} m), z from the BACK wall (0) to the FRONT wall (${D.toFixed(2)} m), grid every 0.5 m, window blue, doors red; a red edge marks each piece's front; orange = floor, purple = on a wall, yellow = ceiling. ${views} The pieces: ${JSON.stringify(made.map((it,n)=>({i:n,name:itName(it),kind:it.kind,x:it.x,z:it.z,w:it.w,d:it.d,facing:Object.keys(FACE_ROOM).find(f=>FACE_ROOM[f]===it.rot)||'front'})))}.
-Compare the plan with the photos, piece by piece: is each piece at the right spot, against the right wall, turned the right way, the right size, and placed correctly relative to its neighbours, the window and the door? Reply with JSON only: {"fix":[{"i":<number>,"x":..,"z":..,"facing":..,"against":[..],"w":..,"d":..}]} listing only pieces that need changing, with only the fields that change. {"fix":[]} if all are right.`,[...imgs,draft]);
+   const PU=(askRoom.used||imgs).length,chk=await ask(`Images 1-${PU} are photos of a room. Image ${PU+1} is our floor plan of it seen from above with the pieces we placed, numbered: x from the LEFT wall (0) to the RIGHT wall (${W.toFixed(2)} m), z from the BACK wall (0) to the FRONT wall (${D.toFixed(2)} m), grid every 0.5 m, window blue, doors red; a red edge marks each piece's front; orange = floor, purple = on a wall, yellow = ceiling. ${views} The pieces: ${JSON.stringify(made.map((it,n)=>({i:n,name:itName(it),kind:it.kind,x:it.x,z:it.z,w:it.w,d:it.d,facing:Object.keys(FACE_ROOM).find(f=>FACE_ROOM[f]===it.rot)||'front'})))}.
+Compare the plan with the photos, piece by piece: is each piece at the right spot, against the right wall, turned the right way, the right size, and placed correctly relative to its neighbours, the window and the door? Reply with JSON only: {"fix":[{"i":<number>,"x":..,"z":..,"facing":..,"against":[..],"w":..,"d":..}]} listing only pieces that need changing, with only the fields that change. {"fix":[]} if all are right.`,[...(askRoom.used||imgs),draft]);
    (chk&&Array.isArray(chk.fix)?chk.fix:[]).forEach(f=>{const it=made[+f.i];if(!it)return;if(isFinite(+f.x))it.x=+cl(f.x,0,W,it.x).toFixed(2);if(isFinite(+f.z))it.z=+cl(f.z,0,D,it.z).toFixed(2);
     if(FACE_ROOM[f.facing]!==undefined&&it.mount!=='wall')it.rot=FACE_ROOM[f.facing];if(Array.isArray(f.against))it._against=walls(f.against);
     if(+f.w>.05&&+f.w<6)it.w=+(+f.w).toFixed(2);if(+f.d>.01&&+f.d<6)it.d=+(+f.d).toFixed(2);it._fixed=1});
@@ -1708,7 +1722,8 @@ Compare the plan with the photos, piece by piece: is each piece at the right spo
   snap();S.items=S.items.filter(i=>i.room!==r.id||KEEP.has(i.kind));made.forEach(it=>{S.items.push(it);clampIt(it)});settle(made);sel=null;rebuildAll();
   S.items.filter(i=>i.room===r.id&&KEEP.has(i.kind)&&(i.kind==='pet'||i.kind==='dog')).forEach(g=>{[g.x,g.z]=freeSpot(r,g);place(g)});
   save();setView(r.id);keepPhotos(imgs,r.id);busyEnd(true,`가구 ${made.length}개를 놓았어요`,'하나씩 눌러서 자리·크기를 다듬어 주세요.');m(`가구 ${made.length}개를 사진대로 놓았어요. 하나씩 눌러서 자리·크기를 다듬어 주세요. 되돌리려면 Ctrl+Z.`)}
- catch(e){if(e&&e.code==='not_granted')sampler=null;m('사진을 읽지 못했어요. 다시 해 주세요.');busyEnd(false,'사진을 읽지 못했어요','잠시 뒤 다시 해 주세요.')}
+ catch(e){console.warn('room read failed',e);if(e&&e.code==='not_granted')sampler=null;const why=e&&e.code==='rate_limited'?'Claude 사용량 한도에 닿았어요. 잠시 뒤 다시 해 주세요.':e&&e.code==='not_granted'?'Claude 사용 허락이 필요해요.':'사진 수를 줄이거나(2~3장) 잠시 뒤 다시 해 주세요.';
+  m('사진을 읽지 못했어요. '+why+errNote(e));busyEnd(false,'사진을 읽지 못했어요',why)}
  finally{$('roomPhoto').disabled=false;if(bzTimer)busyEnd(null)}}
 // a card over the room while Claude works: what it is doing, a bar that creeps toward the usual time, seconds so far
 let bzTimer=null,bzT0=0,bzEst=30,bzBtn=null;
