@@ -241,6 +241,12 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 #meOpen,#tourBtn{height:38px;border-radius:10px;border:0;background:#0003;color:#fff;padding:0 12px;cursor:pointer;font-size:14px}
 @media(max-width:760px){#meBox{grid-template-columns:1fr;grid-template-rows:42vh minmax(0,1fr)}#meFoot{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#card.pin{left:0;top:0;right:auto;bottom:auto;width:min(264px,calc(100% - 24px));overflow:visible;animation:cIn .16s ease-out}
+#card.pin .im{height:118px;border-radius:14px 14px 0 0;overflow:hidden}#card.pin .im img{max-height:104px}#card.pin .x{width:32px;height:32px;font-size:14px;top:6px;right:6px}
+#card.pin .bd{padding:10px 14px 12px}#card.pin h3{font-size:15px;margin:2px 0 4px}#card.pin .pr{font-size:16px}#card.pin a.ic{width:48px;height:48px}
+#card.pin::before{content:'';position:absolute;top:var(--ty,50%);left:-6px;width:14px;height:14px;background:var(--tc,#fff);transform:translateY(-50%) rotate(45deg);box-shadow:-2px 2px 3px #0002}
+#card.pin.lt::before{left:auto;right:-6px;box-shadow:2px -2px 3px #0002}
+@keyframes cIn{from{opacity:0;transform:scale(.94)}}
 </style>
 </head>
 <body class="edit">
@@ -1542,10 +1548,18 @@ $('opClose').onclick=()=>{if(openSel<0)return;snap();S.open.splice(openSel,1);op
 function setWallMode(on){wallMode=on;$('wallMode').setAttribute('aria-pressed',on);openG.visible=on;if(on){if(roomMode){roomMode=false;$('mvRoom').setAttribute('aria-pressed',false)}sel=null;updateBoxes();renderAll()}else openSel=-1;buildHouse();openPanel();setHint()}
 $('wallMode').onclick=()=>setWallMode(!wallMode);
 
-function showCard(it){const p=it&&prod(it.slug);if(!p){$('card').classList.remove('on');return}
+let cardIt=null;function showCard(it){const p=it&&prod(it.slug);if(!p){cardIt=null;$('card').classList.remove('on');return}cardIt=it;$('card').classList.add('pin');
  $('cImg').src=imgOf(p);$('cBr').textContent=p.brand+' · '+p.category;$('cName').textContent=p.name_ko;
  $('cBen').innerHTML='';$('cBen').hidden=true;$('cPr').textContent=priceOf(p);const L=linksOf(p),ks=['ohou','coupang','naver','etc'].filter(k=>L[k]);$('cGo').innerHTML=ks.map(k=>{const n=k==='etc'?'제품 페이지':STORES[k].n;return `<a class="ic st st-${k}" data-st="${k}" data-slug="${esc(p.slug)}" href="${esc(L[k])}" target="_blank" rel="noopener sponsored" title="${n}에서 보기" aria-label="${n}에서 보기"><span>🔗</span><small>${k==='etc'?'링크':n}</small></a>`}).join('');$('cGo').hidden=!ks.length;$('cAff').textContent=(L.coupang?'이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. ':'')+(ks.some(k=>k!=='coupang')?'링크로 구매하면 집주인이 일정액의 수수료를 받을 수 있어요.':'');
- $('cRl').href=p.reel_url||'#';$('cRl').hidden=!/^https:\/\//.test(p.reel_url||'');$('card').classList.add('on')}
+ $('cRl').href=p.reel_url||'#';$('cRl').hidden=!/^https:\/\//.test(p.reel_url||'');$('card').classList.add('on');posCard()}
+// the card sits beside the clicked piece like a speech bubble and follows it while the view turns
+function posCard(){const C=$('card');if(!cardIt||!C.classList.contains('on'))return;const g=objs.get(cardIt.id);if(!g||!g.visible){showCard(null);return}
+ const rc=R.domElement.getBoundingClientRect(),bb=new THREE.Box3().setFromObject(g);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+ for(const X of [bb.min.x,bb.max.x])for(const Y of [bb.min.y,bb.max.y])for(const Z of [bb.min.z,bb.max.z]){const v=new THREE.Vector3(X,Y,Z).project(cam),sx=rc.left+(v.x+1)/2*rc.width,sy=rc.top+(1-v.y)/2*rc.height;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)}
+ const W=C.offsetWidth,H=C.offsetHeight,L=Math.max(8,rc.left+8),Rr=Math.min(innerWidth,rc.right)-8,T=Math.max(8,rc.top+8),B=Math.min(innerHeight,rc.bottom)-8,ay=Math.max(y0,Math.min(y1,(y0+y1)/2));
+ let x=x1+14,lt=false;if(x+W>Rr){if(x0-14-W>=L){x=x0-14-W;lt=true}else x=Math.max(L,Math.min(Rr-W,x))}
+ const y=Math.max(T,Math.min(B-H,ay-H*.4)),ty=Math.max(18,Math.min(H-18,ay-y));
+ C.classList.toggle('lt',lt);C.style.left=Math.round(x)+'px';C.style.top=Math.round(y)+'px';C.style.setProperty('--ty',ty+'px');C.style.setProperty('--tc',ty<118?'#fff':'var(--panel)')}
 $('cX').onclick=()=>showCard(null);
 // hover bubble for visitors: thumbnail, name, price
 function fmtPrice(v){const t=String(v??'').trim();if(/^\d[\d,]*$/.test(t)){const n=+t.replace(/,/g,'');return n?n.toLocaleString('ko-KR')+'원':''}return t}
@@ -1553,7 +1567,7 @@ function priceOf(p){const o=(S.pprice||{})[p.slug];return fmtPrice(o!=null&&o!==
 $('lkPrice').addEventListener('change',()=>{const p=sel&&prod(sel.slug),t=$('lkPrice').value.trim(),m=x=>$('itLinkMsg').textContent=x;if(!p){$('lkPrice').value='';m('먼저 구매 링크를 붙여 주세요. 그다음 가격을 넣을 수 있어요.');return}
  snap();S.pprice=S.pprice||{};S.pprice[p.slug]=fmtPrice(t);save();$('lkPrice').value=priceOf(p);m(t?'가격을 넣었어요. 구경하기에서 가구에 마우스를 올리면 보여요.':'가격을 뺐어요.')});
 const tipThumbs=new Map();let tipId=null;
-function tip(it,e){const T=$('tip'),p=it&&mode==='visit'&&(!e||e.pointerType!=='touch')?prod(it.slug):null;if(!p){if(tipId!==null){T.classList.remove('on');tipId=null}return}
+function tip(it,e){if(it&&it===cardIt)it=null;const T=$('tip'),p=it&&mode==='visit'&&(!e||e.pointerType!=='touch')?prod(it.slug):null;if(!p){if(tipId!==null){T.classList.remove('on');tipId=null}return}
  if(tipId!==it.id){tipId=it.id;let src=imgOf(p);if(!src){if(!tipThumbs.has(it.id))tipThumbs.set(it.id,thumb(it,96,96));src=tipThumbs.get(it.id)}
   T.querySelector('img').src=src;T.querySelector('img').style.visibility=src?'':'hidden';T.querySelector('b').textContent=p.name_ko||itName(it);
   const pr=priceOf(p),L=linksOf(p),k=['ohou','coupang','naver'].find(k=>L[k]),el=T.querySelector('.pr');el.textContent=pr||(k?STORES[k].n+'에서 보기':'눌러서 자세히 보기');el.classList.toggle('no',!pr);T.classList.add('on')}
@@ -2296,7 +2310,7 @@ gbBadge(0);wantCount();
 function loop(t){requestAnimationFrame(loop);if(document.hidden)return;
  S.items.forEach(i=>{if(i.kind==='dog'&&!(drag&&drag.it===i)){const g=objs.get(i.id);if(g)g.position.y=(i.y||0)+Math.abs(Math.sin((t-t0)/380))*.02}});
  S.items.forEach(i=>{if(i.kind==='sprite'){const g=objs.get(i.id);const q=g&&g.children.find(c=>c.userData.bill);if(q)q.rotation.y=yaw-(i.rot||0)*Math.PI/180}});
- dayTick(t);tourStep(t);petLife(t);animStep(t);camStep(t);skyStep(t);updateLabels();if(selBox)selBox.update();PIPE.render(scene,cam);if(REC)REC.draw();meRender()}
+ dayTick(t);tourStep(t);petLife(t);animStep(t);camStep(t);skyStep(t);updateLabels();posCard();if(selBox)selBox.update();PIPE.render(scene,cam);if(REC)REC.draw();meRender()}
 
 Promise.all([sharedIn().then(ok=>ok||houseIn()),fetch('products.json').then(r=>r.json()).then(list=>{PL=list;list.forEach(p=>P[p.slug]=p)}).catch(()=>{}),]).finally(()=>{
  prodOptions();renderCat();rebuildAll();setMode(SHARED?'visit':mode);loadPhotos();if(SHARED){sharedUI();track('shared_open',{sid:S.sid||null,items:S.items.length})}$('load').remove();requestAnimationFrame(loop);if(mode==='edit'&&!SHARED&&FIRST_RUN)openOb();else if(mode==='edit'&&!S.petSeen&&!SHARED)openMe();dayApply(true)});
