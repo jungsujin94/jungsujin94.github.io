@@ -95,7 +95,7 @@ input[type=color]{padding:2px 4px}
 #card h3{margin:2px 0 8px;font-size:17px;line-height:1.35;font-weight:600}
 #card ul{margin:0 0 12px;padding-left:18px;font-size:14px}
 #card .go{display:flex;gap:8px;flex-wrap:wrap}#card .go+.go{margin-top:8px}#card .go[hidden]{display:none}#card .aff{margin:8px 0 0;font-size:11.5px;line-height:1.45;color:var(--mute)}#card .aff:empty{display:none}
-#card .go a{flex:1;height:44px;border-radius:10px;display:grid;place-items:center;text-decoration:none;font-size:14px;font-weight:600}
+#card .row2{display:flex;align-items:center;gap:8px;margin-top:6px}#card .pr{flex:1;min-width:0;font-weight:800;font-size:18px;color:var(--car)}#card .go{display:flex;gap:8px;flex-wrap:nowrap}#card .go:empty{display:none}#card a.ic{flex:none;min-width:0;width:54px;height:54px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;box-shadow:0 2px 0 #0002}#card a.ic span{font-size:21px;line-height:1.2}#card a.ic small{font-size:10px;font-weight:700;white-space:nowrap}#card a.ic:active{transform:translateY(1px)}#card a.ic[hidden]{display:none}
 .oh,.st{background:#469DF5;color:#fff}.st{min-width:44%}.st-coupang{background:#e4352a}.st-naver{background:#03a94d}.st-etc{background:#6b736d}.rl{background:var(--field);color:var(--ink);border:1px solid var(--line)}
 textarea{width:100%;height:110px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:12px/1.4 ui-monospace,monospace;padding:8px;margin-top:8px}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:#fff;font-size:16px;z-index:9;pointer-events:none}
@@ -418,7 +418,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
     <div class="br px" id="cBr"></div>
     <h3 id="cName"></h3>
     <ul id="cBen"></ul>
-    <button class="b" id="cWant" hidden aria-pressed="false">♡ 찜하기</button><div class="go" id="cGo"></div><div class="go"><a id="cRl" class="rl" target="_blank" rel="noopener">릴스 보기</a></div><p class="aff" id="cAff"></p>
+    <button class="b" id="cWant" hidden aria-pressed="false">♡ 찜하기</button><div class="row2"><div class="pr" id="cPr"></div><div class="go" id="cGo"></div><a id="cRl" class="ic rl" target="_blank" rel="noopener" title="릴스 보기" aria-label="릴스 보기"><span>🎬</span><small>릴스</small></a></div><p class="aff" id="cAff"></p>
   </div>
 </div>
 
@@ -1544,8 +1544,8 @@ $('wallMode').onclick=()=>setWallMode(!wallMode);
 
 function showCard(it){const p=it&&prod(it.slug);if(!p){$('card').classList.remove('on');return}
  $('cImg').src=imgOf(p);$('cBr').textContent=p.brand+' · '+p.category;$('cName').textContent=p.name_ko;
- $('cBen').innerHTML=(p.benefits||[]).map(b=>`<li>${esc(b)}</li>`).join('');const L=linksOf(p),ks=['ohou','coupang','naver','etc'].filter(k=>L[k]);$('cGo').innerHTML=ks.map(k=>`<a class="st st-${k}" data-st="${k}" data-slug="${esc(p.slug)}" href="${esc(L[k])}" target="_blank" rel="noopener sponsored">${k==='etc'?'제품 페이지 보기':STORES[k].n+'에서 보기'}</a>`).join('');$('cGo').hidden=!ks.length;$('cAff').textContent=(L.coupang?'이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. ':'')+(ks.some(k=>k!=='coupang')?'링크로 구매하면 집주인이 일정액의 수수료를 받을 수 있어요.':'');
- $('cRl').href=p.reel_url||'#';$('cRl').style.display=/^https:\/\//.test(p.reel_url||'')?'':'none';$('cRl').parentElement.hidden=!/^https:\/\//.test(p.reel_url||'');$('card').classList.add('on')}
+ $('cBen').innerHTML='';$('cBen').hidden=true;$('cPr').textContent=priceOf(p);const L=linksOf(p),ks=['ohou','coupang','naver','etc'].filter(k=>L[k]);$('cGo').innerHTML=ks.map(k=>{const n=k==='etc'?'제품 페이지':STORES[k].n;return `<a class="ic st st-${k}" data-st="${k}" data-slug="${esc(p.slug)}" href="${esc(L[k])}" target="_blank" rel="noopener sponsored" title="${n}에서 보기" aria-label="${n}에서 보기"><span>🔗</span><small>${k==='etc'?'링크':n}</small></a>`}).join('');$('cGo').hidden=!ks.length;$('cAff').textContent=(L.coupang?'이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. ':'')+(ks.some(k=>k!=='coupang')?'링크로 구매하면 집주인이 일정액의 수수료를 받을 수 있어요.':'');
+ $('cRl').href=p.reel_url||'#';$('cRl').hidden=!/^https:\/\//.test(p.reel_url||'');$('card').classList.add('on')}
 $('cX').onclick=()=>showCard(null);
 // hover bubble for visitors: thumbnail, name, price
 function fmtPrice(v){const t=String(v??'').trim();if(/^\d[\d,]*$/.test(t)){const n=+t.replace(/,/g,'');return n?n.toLocaleString('ko-KR')+'원':''}return t}
