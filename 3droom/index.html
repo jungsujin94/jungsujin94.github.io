@@ -79,6 +79,13 @@ input[type=color]{padding:2px 4px}
 #list button.on{background:var(--car);color:#fff;border-color:var(--car)}
 #card{position:fixed;z-index:7;right:calc(var(--pw,0px) + 14px);bottom:14px;width:min(330px,calc(100% - 28px));background:var(--panel);border-radius:14px;box-shadow:0 6px 0 #0003,0 14px 40px #0005;display:none;overflow:hidden}
 #card.on{display:block}
+#tip{position:fixed;left:0;top:0;z-index:8;pointer-events:none;display:flex;gap:10px;align-items:center;max-width:260px;padding:7px 12px 7px 7px;background:#fff;color:#222;border-radius:14px;box-shadow:0 3px 0 #0002,0 10px 26px #0003;opacity:0;transform:translateY(6px) scale(.95);transform-origin:16px 100%;transition:opacity .14s,transform .14s;font-size:13px;line-height:1.3}
+#tip.on{opacity:1;transform:none}
+#tip::after{content:'';position:absolute;left:14px;bottom:-5px;width:12px;height:12px;background:#fff;transform:rotate(45deg);border-radius:0 0 3px 0}
+#tip.dn{transform-origin:16px 0}#tip.dn::after{bottom:auto;top:-5px;border-radius:3px 0 0 0}
+#tip img{width:48px;height:48px;object-fit:contain;background:#f5f3ef;border-radius:9px;flex:none}
+#tip b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
+#tip .pr{color:var(--car);font-weight:800;margin-top:2px}#tip .pr.no{color:#888;font-weight:500;font-size:12px}
 #card .im{background:#fff;height:170px;display:grid;place-items:center;position:relative}
 #card .im img{max-width:85%;max-height:150px;object-fit:contain}
 #card .x{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:20px;border:0;background:#0000000f;font-size:18px;cursor:pointer;color:#333}
@@ -180,9 +187,12 @@ button:active:not(:disabled){transform:scale(.96)}
 #wallPlan .b{font-size:13px;padding:8px}#wallPlan .b.on{outline:3px solid var(--mus)}#wallMid{border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center;padding:4px}
 #mountRow{display:grid;grid-template-columns:1fr 92px;gap:4px 8px;align-items:end;margin:8px 0 2px}#mountRow .ml{grid-column:1/3;font-size:12px;color:var(--mute)}
 .mseg{display:flex;background:var(--field);border-radius:9px;padding:3px;gap:2px}.mseg button{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;padding:7px 2px;border-radius:7px;cursor:pointer;white-space:nowrap}
-.mseg button[aria-pressed=true]{background:var(--mus);color:#2a1d05;font-weight:600}#mountRow .mh{margin:0}
+.mseg button[aria-pressed=true]{background:var(--mus);color:#2a1d05;font-weight:600}#mountRow .mh{margin:0}#mountRow .mseg{grid-column:1/3}#mountRow .mh{grid-column:1/3;max-width:160px}
 #busy{position:fixed;z-index:30;top:128px;left:calc(var(--gw,0px) + (100vw - var(--gw,0px) - var(--pw,0px))/2);transform:translateX(-50%);width:min(440px,calc(100vw - var(--gw,0px) - var(--pw,0px) - 24px));
  background:var(--panel);color:var(--ink);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 0 #0003,0 18px 44px #0006;border:2px solid var(--mus)}#busy[hidden]{display:none}
+#savedTip{position:fixed;left:16px;bottom:16px;z-index:60;background:var(--panel);color:var(--ink);border:1px solid #5a9a5e;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px #0003;opacity:0;transition:opacity .25s;pointer-events:none}
+#savedTip.on{opacity:1}
+@media(max-width:760px){#savedTip{bottom:calc(44vh + 16px)}}
 #busy.done{border-color:#5a9a5e}#busy.fail{border-color:#c0392b}
 .bzIcon{display:flex;gap:2px;font-size:18px;flex:none}.bzIcon span{display:inline-block;animation:bzHop 1.2s ease-in-out infinite}.bzIcon span:nth-child(2){animation-delay:.2s}.bzIcon span:nth-child(3){animation-delay:.4s}
 #busy.done .bzIcon span,#busy.fail .bzIcon span{animation:none}
@@ -265,7 +275,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 <div class="wallTop"><canvas id="wallMap" width="220" height="180" aria-label="방 평면도"></canvas><div id="wallRows"></div></div>
 <p class="muted" id="wallHint" style="margin:6px 0 0"></p>
 <div class="btns" style="justify-content:flex-end"><button class="b" id="wallNo">취소</button><button class="b pri" id="wallGo">가구 찾기 시작</button></div></div></div>
-<div id="busy" role="status" aria-live="polite" hidden><div class="bzIcon" aria-hidden="true"><span>🐾</span><span>🐾</span><span>🐾</span></div><div class="bzBody"><div class="bzTop"><b id="bzT"></b><span id="bzE"></span></div><span id="bzS"></span><div class="bzBar"><i id="bzBar"></i></div></div></div>
+<div id="savedTip" role="status" aria-live="polite">✓ 저장됨</div><div id="busy" role="status" aria-live="polite" hidden><div class="bzIcon" aria-hidden="true"><span>🐾</span><span>🐾</span><span>🐾</span></div><div class="bzBody"><div class="bzTop"><b id="bzT"></b><span id="bzE"></span></div><span id="bzS"></span><div class="bzBar"><i id="bzBar"></i></div></div></div>
 <div id="tour" role="dialog" aria-label="집 소개"><div class="tw px" id="tourWho"></div><p id="tourTxt"></p><div id="tourIts"></div>
  <div class="tb"><button class="b" id="tourPrev">◀</button><button class="b pri px" id="tourNext">다음 방 ▶</button><button class="b" id="tourX" aria-label="소개 그만 듣기">그만</button></div></div>
 <div id="cam">
@@ -305,7 +315,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
       <label class="f">창문<select id="ww"><option value="back">뒤 벽</option><option value="left">왼쪽 벽</option><option value="right">오른쪽 벽</option><option value="front">앞 벽</option><option value="none">없음</option></select></label>
       <label class="f">바닥<select id="fl"><option value="oak">원목</option><option value="walnut">월넛</option><option value="white">화이트 마루</option><option value="tile">화이트 타일</option><option value="grey">그레이 타일</option><option value="check">체커보드</option></select></label>
     </div>
-    <div class="btns"><button class="b" id="rotRoom">↻ 방 90° 돌리기</button><button class="b pri" id="roomPhoto">📷 사진 보고 이 방 꾸미기</button></div><input id="roomFile" type="file" accept="image/*" multiple hidden><p class="muted" id="roomPhMsg" style="margin:6px 0 0">이 방 사진(여러 장 가능)을 올리면 Claude가 가구를 찾아 사진처럼 놓아 줘요. 지금 이 방 가구는 바뀌어요.</p>
+    <div class="btns"><button class="b" id="rotRoom">↻ 방 90° 돌리기</button><button class="b pri" id="roomPhoto">📷 사진 보고 이 방 꾸미기</button></div><input id="roomFile" type="file" accept="image/*" multiple hidden><p class="muted" id="roomPhMsg" style="margin:6px 0 0">사진 최대 5장</p>
     <details class="more"><summary>더 보기</summary>
       <div class="row">
         <label class="f">위치 x m<input id="rx" type="number" step="0.1"></label>
@@ -336,7 +346,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
         <input id="pcFile" type="file" accept="image/*" hidden>
       </div>
       <div id="mountRow"><span class="ml">놓는 곳</span><div class="mseg" role="group" aria-label="놓는 곳"><button data-m="floor">바닥</button><button data-m="wall">벽에 걸기</button><button data-m="ceiling">천장에 달기</button></div><label class="f mh">바닥에서 m<input id="sy" type="number" step="0.05" min="0"></label></div>
-      <div class="btns"><button class="b pri" id="rotR">↻ 가구 돌리기</button><button class="b" id="dup">복제</button><button class="b warn" id="del">삭제</button></div><button class="b pri" id="to3d" hidden style="width:100%;margin-top:8px">3D 가구로 바꾸기</button><div id="lnkSec" hidden style="margin-top:10px"><div class="ml" style="font-size:13px;color:var(--mute)">구매 링크 (구경하는 사람에게 보여요)</div><label class="f">오늘의집<input id="lkOhou" data-st="ohou" class="lk" placeholder="오늘의집 큐레이터 링크" autocomplete="off"></label><label class="f">쿠팡 파트너스<input id="lkCoupang" data-st="coupang" class="lk" placeholder="link.coupang.com/a/…" autocomplete="off"></label><label class="f">네이버 스마트스토어<input id="lkNaver" data-st="naver" class="lk" placeholder="smartstore.naver.com/… 또는 naver.me/…" autocomplete="off"></label><p class="muted" id="itLinkMsg" style="margin:4px 0 0"></p></div>
+      <div class="btns"><button class="b pri" id="rotR">↻ 가구 돌리기</button><button class="b" id="dup">복제</button><button class="b warn" id="del">삭제</button></div><button class="b pri" id="to3d" hidden style="width:100%;margin-top:8px">3D 가구로 바꾸기</button><div id="lnkSec" hidden style="margin-top:10px"><div class="ml" style="font-size:13px;color:var(--mute)">구매 링크 (구경하는 사람에게 보여요)</div><label class="f">오늘의집<input id="lkOhou" data-st="ohou" class="lk" placeholder="오늘의집 큐레이터 링크" autocomplete="off"></label><label class="f">쿠팡 파트너스<input id="lkCoupang" data-st="coupang" class="lk" placeholder="link.coupang.com/a/…" autocomplete="off"></label><label class="f">네이버 스마트스토어<input id="lkNaver" data-st="naver" class="lk" placeholder="smartstore.naver.com/… 또는 naver.me/…" autocomplete="off"></label><label class="f">가격<input id="lkPrice" placeholder="예: 59,000원 (구경하는 사람에게 보여요)" autocomplete="off"></label><p class="muted" id="itLinkMsg" style="margin:4px 0 0"></p></div>
       <details class="more"><summary>더 보기</summary>
         <div class="row two">
           <label class="f">모양<select id="sKindSel"></select></label>
@@ -400,6 +410,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
   <div id="meFoot"><button class="b" id="meRand" hidden>🎲 랜덤</button><button class="b pri px" id="meDone">집 꾸미러 가기</button></div>
 </div>
 
+<div id="tip" aria-hidden="true"><img alt=""><div><b></b><div class="pr"></div></div></div>
 <div id="card" role="dialog" aria-label="제품 정보">
   <div class="im"><img id="cImg" alt=""><button class="x" id="cX" aria-label="닫기">✕</button></div>
   <div class="bd">
@@ -523,7 +534,8 @@ function fixIds(s){s.items.forEach(i=>{if(!i.id)i.id=uid()});s.custom=s.custom||
 function fromV1(o){const s=fixIds(clone(START));const lv=s.rooms[0];Object.assign(lv,{w:o.room.w,d:o.room.d,h:o.room.h,win:o.room.win,floor:o.room.floor,wall:o.room.wall});s.items=s.items.filter(i=>i.room!=='living').concat(o.items.map(i=>Object.assign({},i,{room:'living',id:uid()})));return s}
 function valid(s){return s&&Array.isArray(s.rooms)&&s.rooms.length&&Array.isArray(s.items)}
 function init(){try{const s=JSON.parse(localStorage.getItem(KEY));if(valid(s))return fixIds(s);const o=JSON.parse(localStorage.getItem(OLDKEY));if(o&&o.room&&Array.isArray(o.items))return fromV1(o)}catch(e){}return fixIds(clone(START))}
-let SHARED=false;function save(){if(SHARED)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let savedT=0;function savedTip(){if(performance.now()<2500)return;const t=document.getElementById('savedTip');if(!t)return;t.classList.add('on');clearTimeout(savedT);savedT=setTimeout(()=>t.classList.remove('on'),1400)}
+let SHARED=false;function save(){if(SHARED)return;try{localStorage.setItem(KEY,JSON.stringify(S));savedTip()}catch(e){}}
 // the published house: house.json next to this page (layout + real photos). Visitors get it; a newer file replaces their local edits.
 // ---- sharing: a link that carries the whole house, a story card, a tour video ----
 const SITE=/(^|\.)sujinjung\.com$/.test(location.hostname)?location.origin+location.pathname:'https://sujinjung.com/3droom/';
@@ -1353,7 +1365,8 @@ function floorAt(e,y){setRay(e);plane.constant=-(y||0);const p=new THREE.Vector3
 function clampIt(it){const r=RM(it.room),a=(it.rot||0)*Math.PI/180,hw=(Math.abs(Math.cos(a))*it.w+Math.abs(Math.sin(a))*it.d)/2,hd=(Math.abs(Math.sin(a))*it.w+Math.abs(Math.cos(a))*it.d)/2;
  it.x=+Math.min(Math.max(it.x,Math.min(hw,r.w/2)),Math.max(r.w-hw,r.w/2)).toFixed(3);it.z=+Math.min(Math.max(it.z,Math.min(hd,r.d/2)),Math.max(r.d-hd,r.d/2)).toFixed(3)}
 const cv=stage;let roomMode=false,wallMode=false,plan=false,roomDrag=null;
-cv.addEventListener('pointerdown',e=>{if(e.target!==R.domElement)return;cv.setPointerCapture(e.pointerId);
+cv.addEventListener('pointerleave',()=>{tip(null);if(mode==='visit')setHover(null)});
+cv.addEventListener('pointerdown',e=>{tip(null);if(e.target!==R.domElement)return;cv.setPointerCapture(e.pointerId);
  if(mode==='edit'&&wallMode){const oi=hitOpen(e);if(oi>=0){selOpen(oi);return}const w=hitWall(e);if(w){openWall(w.g.userData,w.p);return}selOpen(-1)}
  if(mode==='edit'&&roomMode){const id=hitRoom(e);if(id){const r=RM(id),p=floorAt(e,0);if(p){cur=id;sel=null;updateBoxes();renderAll();snap();roomDrag={r,p0:p,o:{x:r.x,z:r.z,w:r.w,d:r.d},ed:edgeAt(r,p),its:S.items.filter(i=>i.room===id).map(i=>[i,i.x,i.z]),ops:S.open.filter(o=>onRoom(o,r)).map(o=>[o,o.at,o.a,o.b]),moved:false};return}}}
  const it=roomMode&&mode==='edit'?null:hit(e);
@@ -1362,7 +1375,7 @@ cv.addEventListener('pointerdown',e=>{if(e.target!==R.domElement)return;cv.setPo
 cv.addEventListener('pointermove',e=>{if(roomDrag){dragRoom(e);return}
  if(!drag&&wallMode&&mode==='edit'){cv.style.cursor=hitOpen(e)>=0||hitWall(e)?'pointer':'grab';return}
  if(!drag&&roomMode&&mode==='edit'){const id=hitRoom(e),fp=floorAt(e,0);const ed=id&&fp?edgeAt(RM(id),fp):null;cv.style.cursor=!ed?'grab':ed.l||ed.r?(ed.b||ed.f?'nwse-resize':'ew-resize'):ed.b||ed.f?'ns-resize':'move';return}
- if(!drag){const it=hit(e);if(mode==='visit')setHover(it);cv.style.cursor=it?(mode==='edit'?'move':'pointer'):'grab';return}
+ if(!drag){const it=hit(e);if(mode==='visit'){setHover(it);tip(it,e)}cv.style.cursor=it?(mode==='edit'?'move':'pointer'):'grab';return}
  if(drag.orbit){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>4)drag.click=false;yaw=drag.yaw-dx*.008;if(!plan)pitch=Math.min(1.35,Math.max(.25,drag.pitch+dy*.006));frame();return}
  const p=floorAt(e,drag.py??(drag.py=drag.it.y||0));if(!p)return;const it=drag.it,ax=p.x+drag.ox,az=p.z+drag.oz;
  if(view==='all'){const to=roomAt(ax,az);if(to&&to.id!==it.room){it.room=to.id;cur=to.id;renderAll()}}
@@ -1401,7 +1414,7 @@ document.querySelectorAll('#lnkSec .lk').forEach(inp=>inp.addEventListener('chan
  if(st&&st!==want){m(`${STORES[st].n} 링크라서 ${STORES[st].n} 칸에 넣었어요.`)}const k=st||want;
  if(!prod(sel.slug)){const p=findByLink(u,t);if(p){snap();sel.slug=p.slug;save()}else attachLink(sel,u,t)}
  const p=prod(sel.slug);if(p){snap();S.plinks=S.plinks||{};(S.plinks[p.slug]=S.plinks[p.slug]||{})[k]=u;save();renderAll();if(!(st&&st!==want))m(STORES[k]?STORES[k].n+' 링크를 붙였어요. 구경하기에서 이 가구를 누르면 보여요.':'링크를 붙였어요.')}pcUI()}));
-function pcUI(){{const p=sel&&prod(sel.slug);const L=linksOf(p);$('lnkSec').hidden=!(sel&&!KEEP.has(sel.kind)&&mode==='edit');document.querySelectorAll('#lnkSec .lk').forEach(i=>{if(document.activeElement!==i)i.value=L[i.dataset.st]||''});if(!document.activeElement||!document.activeElement.classList.contains('lk'))$('itLinkMsg').textContent=''}$('to3d').hidden=!(sel&&mode==='edit'&&(sel.kind==='sprite'&&prod(sel.slug)||sampler&&((prod(sel.slug)&&prod(sel.slug).photo)||sel.crop)));if(!$('to3d').disabled)$('to3d').textContent=sel&&sel.kind==='sprite'?'3D 가구로 바꾸기':sel&&sel.parts?'📷 사진 보고 다시 만들기':'📷 사진 보고 자세히 만들기';const on=!!(sel&&sel.slug&&prod(sel.slug)&&sel.kind!=='sprite'&&!sel.parts);$('pcSec').hidden=!on;if(!on)return;const L=PCOL()[sel.slug]||[];
+function pcUI(){{const p=sel&&prod(sel.slug);const L=linksOf(p);if(document.activeElement!==$('lkPrice'))$('lkPrice').value=p?priceOf(p):'';$('lnkSec').hidden=!(sel&&!KEEP.has(sel.kind)&&mode==='edit');document.querySelectorAll('#lnkSec .lk').forEach(i=>{if(document.activeElement!==i)i.value=L[i.dataset.st]||''});if(!document.activeElement||!document.activeElement.classList.contains('lk'))$('itLinkMsg').textContent=''}$('to3d').hidden=!(sel&&mode==='edit'&&(sel.kind==='sprite'&&prod(sel.slug)||sampler&&((prod(sel.slug)&&prod(sel.slug).photo)||sel.crop)));if(!$('to3d').disabled)$('to3d').textContent=sel&&sel.kind==='sprite'?'3D 가구로 바꾸기':sel&&sel.parts?'📷 사진 보고 다시 만들기':'📷 사진 보고 자세히 만들기';const on=!!(sel&&sel.slug&&prod(sel.slug)&&sel.kind!=='sprite'&&!sel.parts);$('pcSec').hidden=!on;if(!on)return;const L=PCOL()[sel.slug]||[];
  $('pcSw').innerHTML=L.map((o,i)=>`<button data-i="${i}" title="${(o.n||o.c).replace(/"/g,'')}" aria-label="${(o.n||o.c).replace(/"/g,'')}" aria-pressed="${(sel.c||'').toLowerCase()===o.c.toLowerCase()}" style="background:${o.c}"></button>`).join('');
  const cur=L.find(o=>(sel.c||'').toLowerCase()===o.c.toLowerCase());
  $('pcMsg').textContent=pcWait?'색상 옵션 부분 캡처를 붙여넣기(Ctrl+V)하거나 파일을 골라 주세요.':L.length?(cur&&cur.n?'지금 색: '+cur.n:'동그라미를 누르면 그 색으로 바뀌어요.'):'쇼핑몰의 색상 옵션 부분을 캡처해서 넣으면, 그 제품에 있는 색만 골라 쓸 수 있어요.'}
@@ -1533,6 +1546,17 @@ function showCard(it){const p=it&&prod(it.slug);if(!p){$('card').classList.remov
  $('cBen').innerHTML=(p.benefits||[]).map(b=>`<li>${esc(b)}</li>`).join('');const L=linksOf(p),ks=['ohou','coupang','naver','etc'].filter(k=>L[k]);$('cGo').innerHTML=ks.map(k=>`<a class="st st-${k}" data-st="${k}" data-slug="${esc(p.slug)}" href="${esc(L[k])}" target="_blank" rel="noopener sponsored">${k==='etc'?'제품 페이지 보기':STORES[k].n+'에서 보기'}</a>`).join('');$('cGo').hidden=!ks.length;$('cAff').textContent=(L.coupang?'이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. ':'')+(ks.some(k=>k!=='coupang')?'링크로 구매하면 집주인이 일정액의 수수료를 받을 수 있어요.':'');
  $('cRl').href=p.reel_url||'#';$('cRl').style.display=/^https:\/\//.test(p.reel_url||'')?'':'none';$('cRl').parentElement.hidden=!/^https:\/\//.test(p.reel_url||'');$('card').classList.add('on')}
 $('cX').onclick=()=>showCard(null);
+// hover bubble for visitors: thumbnail, name, price
+function fmtPrice(v){const t=String(v??'').trim();if(/^\d[\d,]*$/.test(t)){const n=+t.replace(/,/g,'');return n?n.toLocaleString('ko-KR')+'원':''}return t}
+function priceOf(p){const o=(S.pprice||{})[p.slug];return fmtPrice(o!=null&&o!==''?o:(p.price||p.ohouse_price||''))}
+$('lkPrice').addEventListener('change',()=>{const p=sel&&prod(sel.slug),t=$('lkPrice').value.trim(),m=x=>$('itLinkMsg').textContent=x;if(!p){$('lkPrice').value='';m('먼저 구매 링크를 붙여 주세요. 그다음 가격을 넣을 수 있어요.');return}
+ snap();S.pprice=S.pprice||{};S.pprice[p.slug]=fmtPrice(t);save();$('lkPrice').value=priceOf(p);m(t?'가격을 넣었어요. 구경하기에서 가구에 마우스를 올리면 보여요.':'가격을 뺐어요.')});
+const tipThumbs=new Map();let tipId=null;
+function tip(it,e){const T=$('tip'),p=it&&mode==='visit'&&(!e||e.pointerType!=='touch')?prod(it.slug):null;if(!p){if(tipId!==null){T.classList.remove('on');tipId=null}return}
+ if(tipId!==it.id){tipId=it.id;let src=imgOf(p);if(!src){if(!tipThumbs.has(it.id))tipThumbs.set(it.id,thumb(it,96,96));src=tipThumbs.get(it.id)}
+  T.querySelector('img').src=src;T.querySelector('img').style.visibility=src?'':'hidden';T.querySelector('b').textContent=p.name_ko||itName(it);
+  const pr=priceOf(p),L=linksOf(p),k=['ohou','coupang','naver'].find(k=>L[k]),el=T.querySelector('.pr');el.textContent=pr||(k?STORES[k].n+'에서 보기':'눌러서 자세히 보기');el.classList.toggle('no',!pr);T.classList.add('on')}
+ if(!e)return;const w=T.offsetWidth,h=T.offsetHeight;let x=e.clientX-14,y=e.clientY-h-18,dn=false;if(y<8){y=e.clientY+22;dn=true}x=Math.max(8,Math.min(innerWidth-w-8,x));T.classList.toggle('dn',dn);T.style.left=x+'px';T.style.top=y+'px'}
 function setMode(m){mode=m;document.body.classList.toggle('edit',m==='edit');$('itemRot').hidden=!(sel&&m==='edit');$('mEdit').setAttribute('aria-pressed',m==='edit');$('mVisit').setAttribute('aria-pressed',m==='visit');
  if(m!=='edit'&&roomMode){roomMode=false;$('mvRoom').setAttribute('aria-pressed',false)}if(m!=='edit'&&wallMode)setWallMode(false);setHint();
  if(m==='edit'){showCard(null);history.replaceState(null,'',location.pathname+location.search)}else{select(null);history.replaceState(null,'','#visit')}setHover(null);renderTabs();if(typeof renderGal==='function')try{renderGal()}catch(e){}requestAnimationFrame(size)}
@@ -1633,6 +1657,20 @@ const WALL_KO={back:'뒤 벽',left:'왼쪽 벽',right:'오른쪽 벽',front:'앞
 function wallsWith(r){const tag={back:[],left:[],right:[],front:[]};if(tag[r.win])tag[r.win].push('창문');
  S.items.filter(i=>i.room===r.id&&i.kind==='door').forEach(i=>{const d={back:+i.z,front:r.d-i.z,left:+i.x,right:r.w-i.x},k=Object.keys(d).sort((a,b)=>d[a]-d[b])[0];if(!tag[k].includes('문'))tag[k].push('문')});return tag}
 // top-down plan of the room for Claude and for the dialog: x from the left wall, z from the back wall, metres
+function viewShot(r,items,c,aspect){let vr=null;try{const W=r.w,D=r.d,H=S.ceil||2.5,long=640,cw=aspect>=1?long:Math.round(long*aspect),ch=aspect>=1?Math.round(long/aspect):long;
+ vr=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});vr.setPixelRatio(1);vr.setSize(cw,ch,false);vr.outputEncoding=R.outputEncoding;
+ const sc=new THREE.Scene();sc.background=new THREE.Color(0xe9e6e1);sc.add(new THREE.HemisphereLight(0xffffff,0x9a8a74,.75));const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(W*.3,H*2,D*1.4);sc.add(dl);
+ const mat=c=>new THREE.MeshLambertMaterial({color:c}),box=(w,h,d,x,y,z,col)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(col));m.position.set(x,y,z);sc.add(m);return m};
+ box(W,.02,D,W/2,-.01,D/2,0xd9c7aa);const gr=new THREE.GridHelper(Math.max(W,D)*2,Math.round(Math.max(W,D)*4),0xa08a68,0xa08a68);gr.position.set(W/2,.002,D/2);gr.material.opacity=.35;gr.material.transparent=true;sc.add(gr);
+ box(W,H,.04,W/2,H/2,-.02,0xf3f0ea);box(W,H,.04,W/2,H/2,D+.02,0xf3f0ea);box(.04,H,D,-.02,H/2,D/2,0xeeeae3);box(.04,H,D,W+.02,H/2,D/2,0xeeeae3);
+ const win={back:[W*.7,1.2,.01,W/2,1.5,.005],front:[W*.7,1.2,.01,W/2,1.5,D-.005],left:[.01,1.2,D*.7,.005,1.5,D/2],right:[.01,1.2,D*.7,W-.005,1.5,D/2]}[r.win];if(win)box(...win,0x8fc8f0);
+ const all=[...S.items.filter(i=>i.room===r.id&&i.kind==='door'),...items],tags=[];
+ all.forEach(it=>{const g=makeItem(Object.assign({},it));const y=it._on?(+it._on.y||0)+(+it._on.h||0):+(it.y||0);g.position.set(+it.x,y,+it.z);g.rotation.y=(it.rot||0)*Math.PI/180;sc.add(g);const n=items.indexOf(it);if(n>=0)tags.push([n,new THREE.Vector3(+it.x,y+Math.min(+it.h||.5,1.6)*.6,+it.z)])});
+ const asp=cw/ch,f=66*Math.PI/180,vf=aspect>=1?2*Math.atan(Math.tan(f/2)/asp):f,cam2=new THREE.PerspectiveCamera(vf*180/Math.PI,asp,.05,60);
+ const dx=c.l[0]-c.p[0],dz=c.l[1]-c.p[1],L=Math.hypot(dx,dz)||1;cam2.position.set(c.p[0],c.h,c.p[1]);cam2.lookAt(c.p[0]+dx/L,c.h-Math.tan(c.tilt*Math.PI/180),c.p[1]+dz/L);cam2.updateMatrixWorld();
+ vr.render(sc,cam2);const out=document.createElement('canvas');out.width=cw;out.height=ch;const g2=out.getContext('2d');g2.drawImage(vr.domElement,0,0);
+ g2.font='bold 15px sans-serif';g2.textAlign='center';g2.textBaseline='middle';tags.forEach(([n,v])=>{const q=v.clone().project(cam2);if(q.z>1||q.z<-1)return;const x=(q.x+1)/2*cw,y=(1-q.y)/2*ch;if(x<0||x>cw||y<0||y>ch)return;g2.fillStyle='#fff';g2.strokeStyle='#222';g2.lineWidth=2;g2.beginPath();g2.arc(x,y,12,0,7);g2.fill();g2.stroke();g2.fillStyle='#111';g2.fillText(String(n),x,y+1)});
+ sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});return out}catch(e){console.warn('viewShot',e);return null}finally{if(vr){vr.dispose();try{vr.forceContextLoss()}catch(e){}}}}
 function planCanvas(r,items,px){px=px||560;const pad=46,k=(px-2*pad)/Math.max(r.w,r.d),W=r.w*k,D=r.d*k,c=document.createElement('canvas');c.width=Math.round(W+2*pad);c.height=Math.round(D+2*pad);
  const g=c.getContext('2d'),X=x=>pad+x*k,Z=z=>pad+z*k,big=px>300;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
  g.strokeStyle='#e4e4e4';g.lineWidth=1;for(let x=0;x<=r.w+1e-6;x+=.5){g.beginPath();g.moveTo(X(x),Z(0));g.lineTo(X(x),Z(r.d));g.stroke()}for(let z=0;z<=r.d+1e-6;z+=.5){g.beginPath();g.moveTo(X(0),Z(z));g.lineTo(X(r.w),Z(z));g.stroke()}
@@ -1677,12 +1715,28 @@ const errNote=e=>e&&(e.code||e.message)?` (${String(e.code||'')}${e.code&&e.mess
 async function askRoom(prompt,imgs,plan){let lim=null;try{lim=sampler.limits?await sampler.limits():null}catch(e){}
  const max=lim&&typeof lim.images==='number'?lim.images:lim&&lim.images&&+lim.images.max||0,tries=[];
  const full=[...imgs,plan];tries.push(max&&full.length>max?[...imgs.slice(0,Math.max(1,max-1)),plan]:full);tries.push([...imgs.slice(0,2),plan]);tries.push([imgs[0]]);
- let err=null;for(const set of tries){for(const tier of ['complex','default']){
+ askRoom.max=max;let err=null;for(const set of tries){for(const tier of ['complex','default']){
   try{askRoom.used=set.filter(x=>x!==plan);return await sampler.json(prompt.replace(/Images 1-\d+ are photos/,`Images 1-${set.length-(set.includes(plan)?1:0)} are photos`).replace(/Image \d+ is the room's floor plan/,set.includes(plan)?`Image ${set.length} is the room's floor plan`:'(No plan image is attached; use the coordinates described here.) The floor plan'),{images:set,modelTier:tier})}
   catch(e){err=e;if(e&&e.code==='not_granted')throw e;if(e&&e.text){const sv=salvageItems(e.text);if(sv&&sv.items.length)return sv}if(e&&e.code==='rate_limited')throw e}}}
  throw err||new Error('no answer')}
+// a photo read lands roughly: turn wall-backed pieces to face the room, then push apart floor pieces that overlap
+const BACKWALL=new Set(['bed','sofa','wardrobe','cabinet','shelf','desk','counter','sink','stove','fridge','washer','vanity','toilet','bathtub','nightstand','tv','armchair']),
+ TUCK=new Set(['chair','office','stool','barstool']),UNDER=new Set(['table','desk','island','counter','vanity']),AWAY={back:'front',front:'back',left:'right',right:'left'};
+function tidy(L){const fp=it=>{const t=(it.rot||0)*Math.PI/180;return[(Math.abs(Math.cos(t))*it.w+Math.abs(Math.sin(t))*it.d)/2,(Math.abs(Math.sin(t))*it.w+Math.abs(Math.cos(t))*it.d)/2]};
+ L.forEach(it=>{const a=it._against||[];if(it.mount||it._on||!a.length||!BACKWALL.has(it.kind))return;const ok=a.map(w=>AWAY[w]),f=Object.keys(FACE_ROOM).find(k=>FACE_ROOM[k]===it.rot);if(!ok.includes(f)){it.rot=FACE_ROOM[ok[0]];snapWalls(it,a)}});
+ const solid=L.filter(it=>!it.mount&&!it._on&&!/^(rug|door|blind|pendant|aircon|art|mirror)$/.test(it.kind)&&!(/^(lamp|appliance|plant|box)$/.test(it.kind)&&+it.h<.9));
+ const lock=(it,ax)=>(it._against||[]).some(w=>ax==='x'?w==='left'||w==='right':w==='back'||w==='front');
+ for(let pass=0;pass<12;pass++){let moved=false;
+  for(let i=0;i<solid.length;i++)for(let j=i+1;j<solid.length;j++){let A=solid[i],B=solid[j];
+   if(TUCK.has(A.kind)&&UNDER.has(B.kind)||TUCK.has(B.kind)&&UNDER.has(A.kind))continue;
+   const [aw,ad]=fp(A),[bw,bd]=fp(B),ox=aw+bw-Math.abs(A.x-B.x),oz=ad+bd-Math.abs(A.z-B.z);if(ox<=.01||oz<=.01)continue;
+   if(+A.w*+A.d>+B.w*+B.d)[A,B]=[B,A];
+   let ax=ox<oz?'x':'z';if(lock(A,ax)&&!lock(A,ax==='x'?'z':'x'))ax=ax==='x'?'z':'x';
+   const need=(ax==='x'?ox:oz)+.02,sg=Math.sign(A[ax]-B[ax])||1,was=+A[ax];A[ax]=+(was+sg*need).toFixed(3);clampIt(A);
+   const left=need-Math.abs(+A[ax]-was);if(left>.01&&!lock(B,ax)){B[ax]=+(+B[ax]-sg*left).toFixed(3);clampIt(B)}moved=true}
+  if(!moved)break}}
 async function fillRoom(files){const r=RM(cur),m=t=>$('roomPhMsg').textContent=t;if(!files.length)return;if(!sampler){m('이 기능은 Claude 안에서 열었을 때 쓸 수 있어요.');return}
- const imgs=await Promise.all(files.slice(0,4).map(shrinkImg));
+ const imgs=await Promise.all(files.slice(0,5).map(shrinkImg));const over=files.length>5;
  const dirs=await pickWalls(r,imgs);if(!dirs){m('취소했어요.');return}const ceil=S.ceil||2.5,W=r.w,D=r.d,P=imgs.length;
  $('roomPhoto').disabled=true;m(`Claude가 사진 속 ${r.name} 가구를 하나씩 찾고 있어요… (30초~1분)`);busy(`${r.name} 사진을 읽는 중`,P>1?`사진 ${P}장을 맞춰 보며 가구를 찾고 있어요 (1/2)`:'Claude가 사진 속 가구를 하나씩 찾고 있어요 (1/2)',P>1?60:45,$('roomPhoto'));
  try{const plan=await blobOf(planCanvas(r,[],480));
@@ -1692,8 +1746,9 @@ async function fillRoom(files){const r=RM(cur),m=t=>$('roomPhMsg').textContent=t
   const prompt=`Images 1-${P} are photos of one room of a real home ("${r.name}"), taken from different spots and angles. Image ${P+1} is the room's floor plan seen from above: the room is ${W.toFixed(2)} m wide (x, from the LEFT wall at x=0 to the RIGHT wall at x=${W.toFixed(2)}) and ${D.toFixed(2)} m deep (z, from the BACK wall at z=0 to the FRONT wall at z=${D.toFixed(2)}); grid lines every 0.5 m; the window is drawn blue and doors red. The ceiling is ${ceil} m high. ${views}
 Rebuild the room for a 3D home planner: list every piece of furniture, lighting (ceiling lights too), rug, plant, appliance (wall air conditioners too) and wall decor you can see in any photo. One real piece seen in several photos is ONE item: use all the photos together to fix where it really stands. Leave out small loose props such as laptops, phones, cups, books, tissue boxes and remote controls. List every chair as its own item and describe each one's own design and colours.
 To place things truly: for each photo, work out where the camera stands and which walls it sees; use the window, door, corners and big pieces as landmarks shared between photos; use real sizes (a double bed is about 1.4-1.6 m wide and 2 m long, a door 0.9 m wide) to measure distances; check that pieces do not overlap and fit inside the room.
-Reply with JSON only, no prose: {"items":[...]} with at most 25 items, where each item has ${ITEM_SPEC} ${ITEM_RULES}
-Each item also has: "x","z": the plan coordinates in metres of the item's centre; "against": the walls it stands flat against or touches, from "back","left","right","front"; "facing": the wall its front points toward, "front"|"back"|"left"|"right" (a bed's front is its foot end, a sofa's front is where you sit facing, a wardrobe's front is its doors); "mount": "floor"|"wall" (hung on a wall)|"ceiling" (hanging from the ceiling)|"on" (standing on another listed item); "on": the 0-based index in your list of the item it stands on, when mount is "on"; "y": for wall and ceiling items, metres from the floor to the item's bottom; "img": index of the photo where it is seen best (0 = first photo); "box": [left,top,right,bottom] of the item in that photo as 0-1 fractions.
+Work in this order: first the big pieces that stand against a wall (bed, wardrobe, sofa, desk, shelves, kitchen units, TV stand); then the pieces next to them (nightstands beside the bed, chairs at the table); then rugs, lamps, plants and decor. Most furniture stands with its back flat against a wall: give that wall in "against", put the centre exactly half the piece's depth from it, and point "facing" into the room. Measure where it sits along that wall from the nearest corner, door or window that you can see in the photos, not by guessing. Only list a piece as standing free in the room when the photos clearly show floor on all sides of it. Keep the walkways and the door swing clear as they are in the photos.
+Reply with JSON only, no prose: {"photos":[...],"items":[...]}. "photos" has one entry per photo, in order: {"cam":[x,z] where in the plan the camera stood,"look":[x,z] the plan point straight ahead in the middle of the photo,"h":camera height in metres,"tilt":degrees the camera looks down (0 = level)}; work these out first, they are how you measure the rest. "items" has at most 25 items, where each item has ${ITEM_SPEC} ${ITEM_RULES}
+Each item also has: "x","z": the plan coordinates in metres of the item's centre; "against": the walls it stands flat against or touches, from "back","left","right","front"; "facing": the wall its front points toward, "front"|"back"|"left"|"right" (a bed's front is its foot end, a sofa's front is where you sit facing, a wardrobe's front is its doors); "mount": "floor"|"wall" (hung on a wall)|"ceiling" (hanging from the ceiling)|"on" (standing on another listed item); "on": the 0-based index in your list of the item it stands on, when mount is "on"; "y": for wall and ceiling items, metres from the floor to the item's bottom; "img": index of the photo where it is seen best (0 = first photo); pieces along a wall must keep the same left-to-right order as in the photos; "box": [left,top,right,bottom] of the item in that photo as 0-1 fractions.
 Colours: give each surface's true colour as it would look in neutral daylight. Ignore warm or cool light casts, glow and shadows: a white mattress in orange lamp light is still white.${known}`;
   const res=await askRoom(prompt,imgs,plan);busy(null,'찾은 가구를 3D로 만들어 자리에 놓는 중…');const L=(res&&Array.isArray(res.items)?res.items:[]).slice(0,25),made=[],byIdx=new Map();
   const cl=(v,lo,hi,f)=>{v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):f},walls=a=>(Array.isArray(a)?a:[]).filter(w=>FACE_ROOM[w]!==undefined);
@@ -1704,24 +1759,40 @@ Colours: give each surface's true colour as it would look in neutral daylight. I
     mount:mount==='wall'||mount==='ceiling'?mount:undefined,fromPhoto:1,same:typeof x.same==='string'?x.same:undefined,_img:x.img,_box:x.box,_against:walls(x.against),_onIdx:mount==='on'?+x.on:undefined};
    byIdx.set(k,it);made.push(it)});
   const fit=list=>list.forEach(it=>{if(it.mount==='wall'&&!it._against.length)it._against=[nearestWall(it)];if(it.mount==='wall'){const w=it._against[0];it.rot={back:0,front:180,left:90,right:270}[w]}if(it._against.length)snapWalls(it,it._against)});
-  made.forEach(it=>{if(it._onIdx!==undefined){const o=byIdx.get(it._onIdx);if(o&&o!==it&&!o.mount)it._on=o}delete it._onIdx});fit(made);
+  made.forEach(it=>{if(it._onIdx!==undefined){const o=byIdx.get(it._onIdx);if(o&&o!==it&&!o.mount)it._on=o}delete it._onIdx});fit(made);tidy(made);
   if(!made.length){m('사진에서 가구를 찾지 못했어요. 방이 더 넓게 보이는 사진으로 해 주세요.');busyEnd(false,'가구를 찾지 못했어요','방이 더 넓게 보이는 사진으로 다시 해 주세요.');return}
-  // check: draw what we placed on the plan and let Claude compare it with the photos
-  busy(null,'놓은 자리를 사진과 비교해서 고치는 중… (2/2)');
-  try{const draft=await blobOf(planCanvas(r,made));
-   const PU=(askRoom.used||imgs).length,chk=await ask(`Images 1-${PU} are photos of a room. Image ${PU+1} is our floor plan of it seen from above with the pieces we placed, numbered: x from the LEFT wall (0) to the RIGHT wall (${W.toFixed(2)} m), z from the BACK wall (0) to the FRONT wall (${D.toFixed(2)} m), grid every 0.5 m, window blue, doors red; a red edge marks each piece's front; orange = floor, purple = on a wall, yellow = ceiling. ${views} The pieces: ${JSON.stringify(made.map((it,n)=>({i:n,name:itName(it),kind:it.kind,x:it.x,z:it.z,w:it.w,d:it.d,facing:Object.keys(FACE_ROOM).find(f=>FACE_ROOM[f]===it.rot)||'front'})))}.
-Compare the plan with the photos, piece by piece: is each piece at the right spot, against the right wall, turned the right way, the right size, and placed correctly relative to its neighbours, the window and the door? Reply with JSON only: {"fix":[{"i":<number>,"x":..,"z":..,"facing":..,"against":[..],"w":..,"d":..}]} listing only pieces that need changing, with only the fields that change. {"fix":[]} if all are right.`,[...(askRoom.used||imgs),draft]);
-   (chk&&Array.isArray(chk.fix)?chk.fix:[]).forEach(f=>{const it=made[+f.i];if(!it)return;if(isFinite(+f.x))it.x=+cl(f.x,0,W,it.x).toFixed(2);if(isFinite(+f.z))it.z=+cl(f.z,0,D,it.z).toFixed(2);
+  // check: render our 3D room from each photo's camera spot, show it next to the photo, let Claude fix what differs
+  const cams=res&&Array.isArray(res.photos)?res.photos:[];
+  const camOf=k=>{const c=cams[k]||{},ok=v=>Array.isArray(v)&&v.length===2&&v.every(n=>isFinite(+n)),w=dirs[k];
+   let p=ok(c.cam)?[cl(c.cam[0],.1,W-.1,W/2),cl(c.cam[1],.1,D-.1,D/2)]:null,l=ok(c.look)?[+c.look[0],+c.look[1]]:null;
+   if(!l||!p||Math.hypot(l[0]-p[0],l[1]-p[1])<.3){if(!w)return null;l={back:[W/2,0],front:[W/2,D],left:[0,D/2],right:[W,D/2]}[w];p=p&&Math.hypot(l[0]-p[0],l[1]-p[1])>=.8?p:{back:[W/2,D-.2],front:[W/2,.2],left:[W-.2,D/2],right:[.2,D/2]}[w]}
+   return{p,l,h:cl(c.h,.5,ceil-.15,1.3),tilt:cl(c.tilt,-20,60,8)}};
+  try{for(let round=0;round<2;round++){busy(null,round?'한 번 더 사진과 비교하는 중… (2/2)':'3D로 만든 방을 사진과 비교해서 고치는 중… (2/2)');
+   const used=askRoom.used||imgs,pairs=[],draft=await blobOf(planCanvas(r,made)),face=it=>Object.keys(FACE_ROOM).find(f=>FACE_ROOM[f]===it.rot)||'front';
+   const cap=askRoom.max?Math.floor((askRoom.max-1)/2):3;for(let k=0;k<used.length&&pairs.length<Math.min(3,cap);k++){const c=camOf(k);if(!c)continue;try{const im=await loadImg(used[k]),sh=viewShot(r,made,c,im.naturalWidth/im.naturalHeight);if(sh)pairs.push({k,shot:await blobOf(sh)})}catch(e){}}
+   const list=JSON.stringify(made.map((it,n)=>({i:n,name:itName(it),kind:it.kind,x:it.x,z:it.z,w:it.w,d:it.d,facing:face(it),mount:it.mount||'floor'}))),
+    planTxt=`x from the LEFT wall (0) to the RIGHT wall (${W.toFixed(2)} m), z from the BACK wall (0) to the FRONT wall (${D.toFixed(2)} m), grid every 0.5 m, window blue, doors red; a red edge marks each piece's front; orange = floor, purple = on a wall, yellow = ceiling`,
+    ask2=`Reply with JSON only: {"fix":[{"i":<number>,"x":..,"z":..,"facing":..,"against":[..],"w":..,"d":..}]} listing only pieces that need changing, with only the fields that change; add "drop":true for a piece that is not really in the room. {"fix":[]} if all are right.`;
+   let chk=null;
+   if(pairs.length){const im=[];pairs.forEach(q=>im.push(used[q.k],q.shot));im.push(draft);
+    const desc=pairs.map((q,n)=>`Image ${2*n+1} is photo ${q.k+1} of the real room; image ${2*n+2} is our 3D model of it, rendered from about where we think that photo was taken (each piece carries its number; light blue = window, red = door, the floor grid is 0.5 m).`).join(' ');
+    try{chk=await ask(`${desc} Image ${im.length} is our floor plan of the model seen from above with the same numbers: ${planTxt}. ${views} The pieces: ${list}.
+The render's camera spot is only our guess, so do not judge the framing: judge where each piece stands compared with the walls, the corners, the window, the door and its neighbours. Go through each photo and its render piece by piece: is every piece on the same wall, in the same order along that wall, at the same distance from the corner, turned the same way and about the same size as in the photo? Is a piece in the render floating in the middle that touches a wall in the photo, or the other way round? Do pieces overlap? Use the floor plan to give the corrected numbers. ${ask2}`,im)}catch(e){if(e&&e.code==='not_granted')throw e}}
+   if(!chk){const PU=used.length;chk=await ask(`Images 1-${PU} are photos of a room. Image ${PU+1} is our floor plan of it seen from above with the pieces we placed, numbered: ${planTxt}. ${views} The pieces: ${list}.
+Compare the plan with the photos, piece by piece: is each piece at the right spot, against the right wall, turned the right way, the right size, and placed correctly relative to its neighbours, the window and the door? Look hard for pieces that stand free in the middle of the plan but touch a wall in the photos, pieces in the wrong corner, pieces turned to face a wall, and pieces that overlap. ${ask2}`,[...used,draft])}
+   let n=0;const gone=new Set();
+   (chk&&Array.isArray(chk.fix)?chk.fix:[]).forEach(f=>{const it=made[+f.i];if(!it)return;n++;if(f.drop===true){gone.add(it);return}if(isFinite(+f.x))it.x=+cl(f.x,0,W,it.x).toFixed(2);if(isFinite(+f.z))it.z=+cl(f.z,0,D,it.z).toFixed(2);
     if(FACE_ROOM[f.facing]!==undefined&&it.mount!=='wall')it.rot=FACE_ROOM[f.facing];if(Array.isArray(f.against))it._against=walls(f.against);
     if(+f.w>.05&&+f.w<6)it.w=+(+f.w).toFixed(2);if(+f.d>.01&&+f.d<6)it.d=+(+f.d).toFixed(2);it._fixed=1});
-   fit(made.filter(it=>it._fixed));made.forEach(it=>delete it._fixed)}catch(e){if(e&&e.code==='not_granted')throw e}
-  made.forEach(it=>delete it._against);
+   if(gone.size&&gone.size<made.length){for(let j=made.length-1;j>=0;j--)if(gone.has(made[j]))made.splice(j,1);made.forEach(it=>{if(gone.has(it._on))delete it._on})}
+   fit(made.filter(it=>it._fixed));made.forEach(it=>delete it._fixed);if(n<3)break}}catch(e){if(e&&e.code==='not_granted')throw e}
+  tidy(made);made.forEach(it=>delete it._against);
   await cropAll(made,imgs);
   if(merge){busyEnd(null);if(await mergeRoom(r,old,made,m)){keepPhotos(imgs,r.id);busyEnd(true,`${r.name}을(를) 업데이트했어요`)}return}
   made.forEach(it=>delete it.same);
   snap();S.items=S.items.filter(i=>i.room!==r.id||KEEP.has(i.kind));made.forEach(it=>{S.items.push(it);clampIt(it)});settle(made);sel=null;rebuildAll();
   S.items.filter(i=>i.room===r.id&&KEEP.has(i.kind)&&(i.kind==='pet'||i.kind==='dog')).forEach(g=>{[g.x,g.z]=freeSpot(r,g);place(g)});
-  save();setView(r.id);keepPhotos(imgs,r.id);busyEnd(true,`가구 ${made.length}개를 놓았어요`,'하나씩 눌러서 자리·크기를 다듬어 주세요.');m(`가구 ${made.length}개를 사진대로 놓았어요. 하나씩 눌러서 자리·크기를 다듬어 주세요. 되돌리려면 Ctrl+Z.`)}
+  save();setView(r.id);keepPhotos(imgs,r.id);busyEnd(true,`가구 ${made.length}개를 놓았어요`,'하나씩 눌러서 자리·크기를 다듬어 주세요.');m(`가구 ${made.length}개를 사진대로 놓았어요.${over?' 사진은 앞의 5장만 썼어요.':''} 하나씩 눌러서 자리·크기를 다듬어 주세요. 되돌리려면 Ctrl+Z.`)}
  catch(e){console.warn('room read failed',e);if(e&&e.code==='not_granted')sampler=null;const why=e&&e.code==='rate_limited'?'Claude 사용량 한도에 닿았어요. 잠시 뒤 다시 해 주세요.':e&&e.code==='not_granted'?'Claude 사용 허락이 필요해요.':'사진 수를 줄이거나(2~3장) 잠시 뒤 다시 해 주세요.';
   m('사진을 읽지 못했어요. '+why+errNote(e));busyEnd(false,'사진을 읽지 못했어요',why)}
  finally{$('roomPhoto').disabled=false;if(bzTimer)busyEnd(null)}}
@@ -1798,7 +1869,7 @@ function attachLink(it,u,txt){const m=t=>$('itLinkMsg').textContent=t;snap();con
  if(p){it.slug=p.slug;m(`'${p.name_ko}' 제품과 연결했어요.`)}
  else{const cur0=prod(it.slug);if(cur0&&cur0.custom){cur0.url=u}else{const id='c-'+uid();S.custom[id]={slug:id,custom:true,name_ko:it.name||KIND_KO[it.kind],brand:hostName(u)||'내 제품',category:KIND_KO[it.kind],url:u,kind:it.kind,w:it.w,d:it.d,h:it.h,c:it.c,c2:it.c2,shape:it.shape,y:it.y||0};it.slug=id;prodOptions()}
   m('링크를 붙였어요. 구경하기에서 이 가구를 누르면 이 링크로 가요.')}
- $('itLink').value='';save();renderAll();renderCat()}
+ if($('itLink'))$('itLink').value='';save();renderAll();renderCat()}
 // an older photo standee can be rebuilt as real 3D furniture
 async function spriteTo3D(it,why){const cp=prod(it.slug);const k=await pickKind(itName(it),why);if(!k||k==='sprite')return;snap();const ar=(+it.w||1)/(+it.h||1),v=Object.assign({kind:k,shape:undefined,parts:undefined,pbox:undefined,y:WALLY[k]||0},kindDims(k,ar));
  if(cp&&cp.custom){Object.assign(cp,v,{category:KIND_KO[k]});S.items.filter(i=>i.slug===cp.slug).forEach(i=>{Object.assign(i,v);clampIt(i);rebuild(i)})}else{Object.assign(it,v);clampIt(it);rebuild(it)}
