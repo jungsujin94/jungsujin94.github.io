@@ -284,6 +284,8 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 .lkRow.done{opacity:.7}.lkEmpty{text-align:center;padding:20px 8px;color:var(--mute)}
 #lkOpen i{font-style:normal;background:#e0566b;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}
 #affBar{position:fixed;z-index:6;left:14px;max-width:min(460px,calc(100% - var(--pw,0px) - 28px));padding:5px 10px;border-radius:8px;background:#0006;color:#fff;font-size:12px;line-height:1.45;pointer-events:none}@media(max-width:760px){#affBar{font-size:11px;padding:4px 8px}}
+#buyDet:has(#lnkSec[hidden]){display:none}#buyDet{margin-top:10px}#buyDet>summary{font-weight:600}
+#pcSw:empty{display:none}#mountRow:has([data-m=floor][aria-pressed=true]) .mh{display:none}
 </style>
 </head>
 <body class="edit">
@@ -351,27 +353,24 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 
   <div class="sec" id="roomSec">
     <h2 class="px"><span>방 <span id="roomTitle"></span></span><button class="b sm" id="addRoom">＋ 방 추가</button></h2>
+    <label class="f">이름<input id="rn" maxlength="12"></label>
     <div class="row two">
-      <label class="f">이름<input id="rn" maxlength="12"></label>
-      <label class="f">평수<input id="py" type="number" step="0.5" min="0.5" inputmode="decimal"></label>
-    </div>
-    <div class="row">
       <label class="f">가로 m<input id="rw" type="number" step="0.1" min="1"></label>
       <label class="f">세로 m<input id="rd" type="number" step="0.1" min="1"></label>
-      <label class="f">천장 m (집 전체)<input id="rh" type="number" step="0.1" min="2"></label>
-    </div>
+    </div><p class="muted" id="pyTxt" style="margin:-2px 0 8px"></p>
     <div class="row two">
       <label class="f">창문<select id="ww"><option value="back">뒤 벽</option><option value="left">왼쪽 벽</option><option value="right">오른쪽 벽</option><option value="front">앞 벽</option><option value="none">없음</option></select></label>
       <label class="f">바닥<select id="fl"><option value="oak">원목</option><option value="walnut">월넛</option><option value="white">화이트 마루</option><option value="tile">화이트 타일</option><option value="grey">그레이 타일</option><option value="check">체커보드</option></select></label>
     </div>
-    <div class="btns"><button class="b" id="rotRoom">↻ 방 90° 돌리기</button><button class="b pri" id="roomPhoto">📷 사진 보고 이 방 꾸미기</button></div><input id="roomFile" type="file" accept="image/*" multiple hidden><p class="muted" id="roomPhMsg" style="margin:6px 0 0">사진 최대 5장</p>
+    <div class="btns"><button class="b pri" id="roomPhoto" style="flex:1">📷 사진 보고 이 방 꾸미기</button></div><input id="roomFile" type="file" accept="image/*" multiple hidden><p class="muted" id="roomPhMsg" style="margin:6px 0 0">사진 최대 5장</p>
     <details class="more"><summary>더 보기</summary>
       <div class="row">
         <label class="f">위치 x m<input id="rx" type="number" step="0.1"></label>
         <label class="f">위치 z m<input id="rz" type="number" step="0.1"></label>
         <label class="f">벽 색<input id="wc" type="color"></label>
       </div>
-      <button class="b sm warn" id="delRoom">이 방 삭제</button>
+      <div class="row two"><label class="f">천장 m (집 전체)<input id="rh" type="number" step="0.1" min="2"></label></div>
+      <div class="btns"><button class="b sm" id="rotRoom">↻ 방 90° 돌리기</button><button class="b sm warn" id="delRoom">이 방 삭제</button></div>
     </details>
   </div>
 
@@ -382,11 +381,8 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
         <img id="sImg" class="thumb" alt=""><div><div id="sName" style="font-weight:600;font-size:14px"></div><div id="sKind" class="muted" style="margin:0"></div></div>
       </div>
-      <div class="row">
-        <label class="f">폭 m<input id="sw" type="number" step="0.05" min="0.05"></label>
-        <label class="f">깊이 m<input id="sd" type="number" step="0.05" min="0.01"></label>
-        <label class="f">높이 m<input id="sh" type="number" step="0.05" min="0.01"></label>
-      </div>
+      
+      <div id="mountRow"><span class="ml">놓는 곳</span><div class="mseg" role="group" aria-label="놓는 곳"><button data-m="floor">바닥</button><button data-m="wall">벽에 걸기</button><button data-m="ceiling">천장에 달기</button></div><label class="f mh">바닥에서 m<input id="sy" type="number" step="0.05" min="0"></label></div>
       <div id="pcSec" hidden>
         <h3 class="px" style="font-size:13px;margin:12px 0 0">제품 색상</h3>
         <div class="sw" id="pcSw"></div>
@@ -394,9 +390,14 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
         <div class="btns"><button class="b sm" id="pcShot">색상 옵션 캡처로 가져오기</button><label class="b sm" style="position:relative;overflow:hidden">+ 색 직접 추가<input type="color" id="pcAdd" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
         <input id="pcFile" type="file" accept="image/*" hidden>
       </div>
-      <div id="mountRow"><span class="ml">놓는 곳</span><div class="mseg" role="group" aria-label="놓는 곳"><button data-m="floor">바닥</button><button data-m="wall">벽에 걸기</button><button data-m="ceiling">천장에 달기</button></div><label class="f mh">바닥에서 m<input id="sy" type="number" step="0.05" min="0"></label></div>
-      <div class="btns"><button class="b pri" id="rotR">↻ 가구 돌리기</button><button class="b" id="dup">복제</button><button class="b warn" id="del">삭제</button></div><button class="b pri" id="to3d" hidden style="width:100%;margin-top:8px">3D 가구로 바꾸기</button><div id="lnkSec" hidden style="margin-top:10px"><div class="ml" style="font-size:13px;color:var(--mute)">구매 링크 (구경하는 사람에게 보여요)</div><label class="f">오늘의집<input id="lkOhou" data-st="ohou" class="lk" placeholder="오늘의집 큐레이터 링크" autocomplete="off"></label><label class="f">쿠팡 파트너스<input id="lkCoupang" data-st="coupang" class="lk" placeholder="link.coupang.com/a/…" autocomplete="off"></label><label class="f">네이버 스마트스토어<input id="lkNaver" data-st="naver" class="lk" placeholder="smartstore.naver.com/… 또는 naver.me/…" autocomplete="off"></label><label class="f">제품 영상/사진 (인스타 릴스·게시물 링크)<input id="lkMedia" placeholder="instagram.com/reel/… 또는 instagram.com/p/…" autocomplete="off"></label><label class="f">가격<input id="lkPrice" placeholder="예: 59,000원 (구경하는 사람에게 보여요)" autocomplete="off"></label><p class="muted" id="itLinkMsg" style="margin:4px 0 0"></p></div>
+      
+      <div class="btns"><button class="b" id="dup">복제</button><button class="b warn" id="del">삭제</button></div><button class="b pri" id="to3d" hidden style="width:100%;margin-top:8px">3D 가구로 바꾸기</button><details class="more" id="buyDet"><summary>🔗 구매 정보 <span id="buyState" class="muted"></span></summary><div id="lnkSec" hidden ><p class="muted" style="margin:6px 0">구경하는 사람에게 보여요. 이 링크로 구매하면 내가 수수료를 받을 수 있어요.</p><label class="f">오늘의집<input id="lkOhou" data-st="ohou" class="lk" placeholder="오늘의집 큐레이터 링크" autocomplete="off"></label><label class="f">쿠팡 파트너스<input id="lkCoupang" data-st="coupang" class="lk" placeholder="link.coupang.com/a/…" autocomplete="off"></label><label class="f">네이버 스마트스토어<input id="lkNaver" data-st="naver" class="lk" placeholder="smartstore.naver.com/… 또는 naver.me/…" autocomplete="off"></label><label class="f">제품 영상/사진 (인스타 릴스·게시물 링크)<input id="lkMedia" placeholder="instagram.com/reel/… 또는 instagram.com/p/…" autocomplete="off"></label><label class="f">가격<input id="lkPrice" placeholder="예: 59,000원 (구경하는 사람에게 보여요)" autocomplete="off"></label><p class="muted" id="itLinkMsg" style="margin:4px 0 0"></p></div></details>
       <details class="more"><summary>더 보기</summary>
+        <div class="row">
+        <label class="f">폭 m<input id="sw" type="number" step="0.05" min="0.05"></label>
+        <label class="f">깊이 m<input id="sd" type="number" step="0.05" min="0.01"></label>
+        <label class="f">높이 m<input id="sh" type="number" step="0.05" min="0.01"></label>
+      </div>
         <div class="row two">
           <label class="f">모양<select id="sKindSel"></select></label>
           <label class="f">있는 방<select id="sRoom"></select></label>
@@ -407,7 +408,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
           <label class="f">색 1<input id="sc" type="color"></label>
           <label class="f">색 2<input id="sc2" type="color"></label>
         </div>
-        <div class="btns"><button class="b sm" id="rotL">↺ 45°</button><button class="b sm" id="rot15">↻ 15°</button></div>
+        <div class="btns"><button class="b sm" id="rot15">↻ 15° 살짝 돌리기</button></div>
       </details>
     </div>
   </div>
@@ -422,18 +423,19 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
     <details class="more"><summary>기본 모양으로 추가</summary><select id="addKind" class="inp" aria-label="기본 모양"></select></details>
   </div>
 
-  <div class="sec">
-    <details class="more"><summary class="px">이 방에 있는 것</summary><div id="list"></div></details>
-  </div>
+  
 
   <div class="sec">
-    <div class="btns"><button class="b" id="undo">되돌리기</button><button class="b" id="copy">배치 복사</button><button class="b pri" id="houseOut">집 파일 받기</button></div>
-    <p id="legal"><button type="button" id="fbOpen">💬 의견 보내기</button><a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a><a href="terms.html" target="_blank" rel="noopener">이용약관</a></p><p class="muted" id="saveMsg">고친 배치는 이 브라우저에 자동 저장돼요. 모두에게 보이게 하려면 '배치 복사' 후 Claude에게 붙여넣어 주세요.</p>
-    <details class="more"><summary>배치 붙여넣기 · 처음으로</summary>
+    <div class="btns"><button class="b" id="undo">되돌리기</button><button class="b" id="houseOut">집 파일 받기</button></div>
+    <p id="legal"><button type="button" id="fbOpen">💬 의견 보내기</button><a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a><a href="terms.html" target="_blank" rel="noopener">이용약관</a></p><p class="muted" id="saveMsg">고친 배치는 이 브라우저에 자동 저장돼요. 다른 기기로 옮기려면 '집 파일 받기'로 저장해 두세요.</p>
+    
+  </div>
+  <div id="parked" hidden><label class="f">평수<input id="py" type="number" step="0.5" min="0.5" inputmode="decimal"></label><button class="b pri" id="rotR">↻ 가구 돌리기</button><button class="b sm" id="rotL">↺ 45°</button><div class="sec">
+    <details class="more"><summary class="px">이 방에 있는 것</summary><div id="list"></div></details>
+  </div><button class="b" id="copy">배치 복사</button><details class="more"><summary>배치 붙여넣기 · 처음으로</summary>
       <textarea id="json" aria-label="배치 JSON" placeholder="복사한 배치를 여기에 붙여넣고 '적용'"></textarea>
       <div class="btns" style="margin-top:6px"><button class="b" id="imp">적용</button><button class="b warn" id="reset">처음 배치로</button></div>
-    </details>
-  </div>
+    </details></div>
 </aside>
 
 <div id="meBox" role="dialog" aria-label="내 캐릭터 만들기">
@@ -1463,7 +1465,7 @@ document.querySelectorAll('#lnkSec .lk').forEach(inp=>inp.addEventListener('chan
  if(st&&st!==want){m(`${STORES[st].n} 링크라서 ${STORES[st].n} 칸에 넣었어요.`)}const k=st||want;
  let snapped=false;if(!prod(sel.slug)){const p=findByLink(u,t);if(p){snap();sel.slug=p.slug;save()}else attachLink(sel,u,t);snapped=true}
  const p=prod(sel.slug);if(p){if(!snapped)snap();S.plinks=S.plinks||{};(S.plinks[p.slug]=S.plinks[p.slug]||{})[k]=u;save();renderAll();if(!(st&&st!==want))m(STORES[k]?STORES[k].n+' 링크를 붙였어요. 구경하기에서 이 가구를 누르면 보여요.':'링크를 붙였어요.')}pcUI()}));
-function pcUI(){{const p=sel&&prod(sel.slug);const L=linksOf(p);if(document.activeElement!==$('lkPrice'))$('lkPrice').value=p?priceOf(p):'';if(document.activeElement!==$('lkMedia'))$('lkMedia').value=p?mediaOf(p):'';$('lnkSec').hidden=!(sel&&!KEEP.has(sel.kind)&&mode==='edit');document.querySelectorAll('#lnkSec .lk').forEach(i=>{if(document.activeElement!==i)i.value=L[i.dataset.st]||''});if(!document.activeElement||!document.activeElement.classList.contains('lk'))$('itLinkMsg').textContent=''}$('to3d').hidden=!(sel&&mode==='edit'&&(sel.kind==='sprite'&&prod(sel.slug)||sampler&&((prod(sel.slug)&&prod(sel.slug).photo)||sel.crop)));if(!$('to3d').disabled)$('to3d').textContent=sel&&sel.kind==='sprite'?'3D 가구로 바꾸기':sel&&sel.parts?'📷 사진 보고 다시 만들기':'📷 사진 보고 자세히 만들기';const on=!!(sel&&sel.slug&&prod(sel.slug)&&sel.kind!=='sprite'&&!sel.parts);$('pcSec').hidden=!on;if(!on)return;const L=PCOL()[sel.slug]||[];
+function pcUI(){{const p=sel&&prod(sel.slug);const L=linksOf(p);{const n=Object.keys(L).length;$('buyState').textContent=n?`· 링크 ${n}개 ✓`:'· 링크 없음'}if(document.activeElement!==$('lkPrice'))$('lkPrice').value=p?priceOf(p):'';if(document.activeElement!==$('lkMedia'))$('lkMedia').value=p?mediaOf(p):'';$('lnkSec').hidden=!(sel&&!KEEP.has(sel.kind)&&mode==='edit');document.querySelectorAll('#lnkSec .lk').forEach(i=>{if(document.activeElement!==i)i.value=L[i.dataset.st]||''});if(!document.activeElement||!document.activeElement.classList.contains('lk'))$('itLinkMsg').textContent=''}$('to3d').hidden=!(sel&&mode==='edit'&&(sel.kind==='sprite'&&prod(sel.slug)||sampler&&((prod(sel.slug)&&prod(sel.slug).photo)||sel.crop)));if(!$('to3d').disabled)$('to3d').textContent=sel&&sel.kind==='sprite'?'3D 가구로 바꾸기':sel&&sel.parts?'📷 사진 보고 다시 만들기':'📷 사진 보고 자세히 만들기';const on=!!(sel&&sel.slug&&prod(sel.slug)&&sel.kind!=='sprite'&&!sel.parts);$('pcSec').hidden=!on;if(!on)return;const L=PCOL()[sel.slug]||[];
  $('pcSw').innerHTML=L.map((o,i)=>`<button data-i="${i}" title="${(o.n||o.c).replace(/"/g,'')}" aria-label="${(o.n||o.c).replace(/"/g,'')}" aria-pressed="${(sel.c||'').toLowerCase()===o.c.toLowerCase()}" style="background:${o.c}"></button>`).join('');
  const cur=L.find(o=>(sel.c||'').toLowerCase()===o.c.toLowerCase());
  $('pcMsg').textContent=pcWait?'색상 옵션 부분 캡처를 붙여넣기(Ctrl+V)하거나 파일을 골라 주세요.':L.length?(cur&&cur.n?'지금 색: '+cur.n:'동그라미를 누르면 그 색으로 바뀌어요.'):'쇼핑몰의 색상 옵션 부분을 캡처해서 넣으면, 그 제품에 있는 색만 골라 쓸 수 있어요.'}
@@ -1537,7 +1539,7 @@ $('tabRow').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dat
 function setView(v){view=v;if(v!=='all')cur=v;if(sel&&v!=='all'&&sel.room!==v)sel=null;showCard(null);zoom=1;S.items.forEach(place);frame();updateBoxes();renderAll()}
 function renderList(){$('list').innerHTML=S.items.filter(i=>i.room===cur).map(i=>`<button data-id="${esc(i.id)}" class="${i===sel?'on':''}">${esc(nameOf(i))}</button>`).join('')||'<span class="muted">아직 비어 있어요.</span>'}
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const it=S.items.find(i=>i.id===b.dataset.id);if(view!=='all'&&it.room!==view)setView(it.room);select(it)};
-function roomInputs(){const r=RM(cur);$('roomTitle').textContent='· '+r.name;$('rn').value=r.name;$('rw').value=r.w;$('rd').value=r.d;$('rh').value=r.h;$('rx').value=r.x;$('rz').value=r.z;$('py').value=(r.w*r.d/PY).toFixed(1);$('ww').value=r.win;$('fl').value=r.floor;$('wc').value=r.wall;$('delRoom').disabled=S.rooms.length<2;}
+function roomInputs(){const r=RM(cur);$('roomTitle').textContent='· '+r.name;$('rn').value=r.name;$('rw').value=r.w;$('rd').value=r.d;$('rh').value=r.h;$('rx').value=r.x;$('rz').value=r.z;$('py').value=(r.w*r.d/PY).toFixed(1);$('pyTxt').textContent=`약 ${(r.w*r.d/PY).toFixed(1)}평 · ${(r.w*r.d).toFixed(1)}㎡`;$('ww').value=r.win;$('fl').value=r.floor;$('wc').value=r.wall;$('delRoom').disabled=S.rooms.length<2;}
 function renderAll(){renderTabs();roomInputs();renderList();updateSel();renderGal()}
 function roomChange(fn){snap();const r=RM(cur);fn(r);S.items.forEach(i=>{if(i.room===r.id)clampIt(i);place(i)});buildHouse();updateBoxes();renderAll();save()}
 const num=(id,min)=>Math.max(min,+$(id).value||min);
