@@ -247,6 +247,29 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 #card.pin::before{content:'';position:absolute;top:var(--ty,50%);left:-6px;width:14px;height:14px;background:var(--tc,#fff);transform:translateY(-50%) rotate(45deg);box-shadow:-2px 2px 3px #0002}
 #card.pin.lt::before{left:auto;right:-6px;box-shadow:2px -2px 3px #0002}
 @keyframes cIn{from{opacity:0;transform:scale(.94)}}
+/* pixel-art bubbles */
+#card.pin,#tip{--ol:#2b2118;border-radius:0;box-shadow:0 -4px 0 var(--ol),0 4px 0 var(--ol),-4px 0 0 var(--ol),4px 0 0 var(--ol),6px 10px 0 #0003}
+#card.pin{animation:cPop .18s steps(3)}@keyframes cPop{from{opacity:0;transform:scale(.88)}}
+#card.pin .im{border-radius:0;background:#fffdf8;border-bottom:4px solid var(--ol)}
+#card.pin .im img,#tip img{image-rendering:crisp-edges;image-rendering:pixelated}
+#card.pin .x{border-radius:0;background:var(--ol);color:#fff;width:28px;height:28px;font:700 13px "Galmuri11",monospace;top:6px;right:6px;box-shadow:inset -3px -3px 0 #0006}
+#card.pin .br{font:11px "Galmuri9",monospace}
+#card.pin h3{font:700 14px/1.45 "Galmuri11",monospace;letter-spacing:-.2px}
+#card.pin .pr{font:700 16px "Galmuri11",monospace}
+#card.pin a.ic{border-radius:0;width:46px;height:46px;box-shadow:0 -3px 0 var(--ol),0 3px 0 var(--ol),-3px 0 0 var(--ol),3px 0 0 var(--ol),inset -3px -3px 0 #0003,inset 3px 3px 0 #fff4}
+#card.pin a.ic small{font:9px "Galmuri9",monospace}#card.pin a.ic:active{transform:translate(2px,2px)}
+#card.pin .row2{gap:12px}#card.pin .go{gap:12px}
+#card.pin .aff{font:10px/1.5 "Galmuri9",monospace}
+#card.pin #cWant{border-radius:0;font-family:"Galmuri11",monospace}
+#card.pin::before,#card.pin::after{content:'';position:absolute;top:var(--ty,50%);transform:translateY(-50%);box-shadow:none;border-radius:0}
+#card.pin::before{left:-20px;width:16px;height:28px;background:var(--ol);clip-path:polygon(16px 0,16px 28px,12px 28px,12px 24px,8px 24px,8px 20px,4px 20px,4px 16px,0 16px,0 12px,4px 12px,4px 8px,8px 8px,8px 4px,12px 4px,12px 0)}
+#card.pin::after{left:-12px;width:12px;height:20px;background:var(--tc,#fffdf8);clip-path:polygon(12px 0,12px 20px,8px 20px,8px 16px,4px 16px,4px 12px,0 12px,0 8px,4px 8px,4px 4px,8px 4px,8px 0)}
+#card.pin.lt::before{left:auto;right:-20px;transform:translateY(-50%) scaleX(-1)}#card.pin.lt::after{left:auto;right:-12px;transform:translateY(-50%) scaleX(-1)}
+#tip{padding:6px 10px 6px 6px}#tip img{border-radius:0;background:#fffdf8}#tip b{font:700 12px/1.4 "Galmuri11",monospace}#tip .pr{font:700 13px "Galmuri11",monospace}#tip .pr.no{font:11px "Galmuri9",monospace}
+#tip::before,#tip::after{content:'';position:absolute;border-radius:0;transform:none;box-shadow:none}
+#tip::before{left:10px;bottom:-20px;width:28px;height:16px;background:var(--ol);clip-path:polygon(0 0,28px 0,28px 4px,24px 4px,24px 8px,20px 8px,20px 12px,16px 12px,16px 16px,12px 16px,12px 12px,8px 12px,8px 8px,4px 8px,4px 4px,0 4px)}
+#tip::after{left:14px;bottom:-12px;top:auto;width:20px;height:12px;background:#fff;clip-path:polygon(0 0,20px 0,20px 4px,16px 4px,16px 8px,12px 8px,12px 12px,8px 12px,8px 8px,4px 8px,4px 4px,0 4px)}
+#tip.dn::before{bottom:auto;top:-20px;transform:scaleY(-1)}#tip.dn::after{bottom:auto;top:-12px;transform:scaleY(-1)}
 </style>
 </head>
 <body class="edit">
@@ -1548,8 +1571,13 @@ $('opClose').onclick=()=>{if(openSel<0)return;snap();S.open.splice(openSel,1);op
 function setWallMode(on){wallMode=on;$('wallMode').setAttribute('aria-pressed',on);openG.visible=on;if(on){if(roomMode){roomMode=false;$('mvRoom').setAttribute('aria-pressed',false)}sel=null;updateBoxes();renderAll()}else openSel=-1;buildHouse();openPanel();setHint()}
 $('wallMode').onclick=()=>setWallMode(!wallMode);
 
+const pixPhCache=new Map();
+function pixPhoto(src,maxW,maxH,k,cb){if(!src){cb(null);return}const key=src.slice(0,200)+src.length+'|'+maxW+'|'+maxH+'|'+k;if(pixPhCache.has(key)){cb(pixPhCache.get(key));return}
+ const im=new Image();im.onload=()=>{try{const a=im.naturalWidth/im.naturalHeight,dh=Math.min(maxH,maxW/a),dw=dh*a,c=document.createElement('canvas');c.width=Math.max(1,Math.round(dw/k));c.height=Math.max(1,Math.round(dh/k));
+  const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);const r={u:c.toDataURL(),w:c.width*k,h:c.height*k};pixPhCache.set(key,r);cb(r)}catch(e){cb(null)}};im.onerror=()=>cb(null);im.src=src}
+function pixInto(el,src,maxW,maxH,k){el.style.width=el.style.height='';el.src=src;const tok=el.dataset.tok=String(Math.random());pixPhoto(src,maxW,maxH,k,r=>{if(!r||el.dataset.tok!==tok)return;el.src=r.u;el.style.width=r.w+'px';el.style.height=r.h+'px'})}
 let cardIt=null;function showCard(it){const p=it&&prod(it.slug);if(!p){cardIt=null;$('card').classList.remove('on');return}cardIt=it;$('card').classList.add('pin');
- $('cImg').src=imgOf(p);$('cBr').textContent=p.brand+' · '+p.category;$('cName').textContent=p.name_ko;
+ pixInto($('cImg'),imgOf(p),200,104,2);$('cBr').textContent=p.brand+' · '+p.category;$('cName').textContent=p.name_ko;
  $('cBen').innerHTML='';$('cBen').hidden=true;$('cPr').textContent=priceOf(p);const L=linksOf(p),ks=['ohou','coupang','naver','etc'].filter(k=>L[k]);$('cGo').innerHTML=ks.map(k=>{const n=k==='etc'?'제품 페이지':STORES[k].n;return `<a class="ic st st-${k}" data-st="${k}" data-slug="${esc(p.slug)}" href="${esc(L[k])}" target="_blank" rel="noopener sponsored" title="${n}에서 보기" aria-label="${n}에서 보기"><span>🔗</span><small>${k==='etc'?'링크':n}</small></a>`}).join('');$('cGo').hidden=!ks.length;$('cAff').textContent=(L.coupang?'이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. ':'')+(ks.some(k=>k!=='coupang')?'링크로 구매하면 집주인이 일정액의 수수료를 받을 수 있어요.':'');
  $('cRl').href=p.reel_url||'#';$('cRl').hidden=!/^https:\/\//.test(p.reel_url||'');$('card').classList.add('on');posCard()}
 // the card sits beside the clicked piece like a speech bubble and follows it while the view turns
@@ -1558,8 +1586,8 @@ function posCard(){const C=$('card');if(!cardIt||!C.classList.contains('on'))ret
  for(const X of [bb.min.x,bb.max.x])for(const Y of [bb.min.y,bb.max.y])for(const Z of [bb.min.z,bb.max.z]){const v=new THREE.Vector3(X,Y,Z).project(cam),sx=rc.left+(v.x+1)/2*rc.width,sy=rc.top+(1-v.y)/2*rc.height;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)}
  const W=C.offsetWidth,H=C.offsetHeight,L=Math.max(8,rc.left+8),Rr=Math.min(innerWidth,rc.right)-8,T=Math.max(8,rc.top+8),B=Math.min(innerHeight,rc.bottom)-8,ay=Math.max(y0,Math.min(y1,(y0+y1)/2));
  let x=x1+14,lt=false;if(x+W>Rr){if(x0-14-W>=L){x=x0-14-W;lt=true}else x=Math.max(L,Math.min(Rr-W,x))}
- const y=Math.max(T,Math.min(B-H,ay-H*.4)),ty=Math.max(18,Math.min(H-18,ay-y));
- C.classList.toggle('lt',lt);C.style.left=Math.round(x)+'px';C.style.top=Math.round(y)+'px';C.style.setProperty('--ty',ty+'px');C.style.setProperty('--tc',ty<118?'#fff':'var(--panel)')}
+ const y=Math.max(T,Math.min(B-H,ay-H*.4)),ty0=Math.max(18,Math.min(H-18,ay-y)),ty=Math.abs(ty0-121)<16?(ty0<121?103:139):ty0;
+ C.classList.toggle('lt',lt);C.style.left=Math.round(x)+'px';C.style.top=Math.round(y)+'px';C.style.setProperty('--ty',ty+'px');C.style.setProperty('--tc',ty<122?'#fffdf8':'var(--panel)')}
 $('cX').onclick=()=>showCard(null);
 // hover bubble for visitors: thumbnail, name, price
 function fmtPrice(v){const t=String(v??'').trim();if(/^\d[\d,]*$/.test(t)){const n=+t.replace(/,/g,'');return n?n.toLocaleString('ko-KR')+'원':''}return t}
@@ -1569,7 +1597,7 @@ $('lkPrice').addEventListener('change',()=>{const p=sel&&prod(sel.slug),t=$('lkP
 const tipThumbs=new Map();let tipId=null;
 function tip(it,e){if(it&&it===cardIt)it=null;const T=$('tip'),p=it&&mode==='visit'&&(!e||e.pointerType!=='touch')?prod(it.slug):null;if(!p){if(tipId!==null){T.classList.remove('on');tipId=null}return}
  if(tipId!==it.id){tipId=it.id;let src=imgOf(p);if(!src){if(!tipThumbs.has(it.id))tipThumbs.set(it.id,thumb(it,96,96));src=tipThumbs.get(it.id)}
-  T.querySelector('img').src=src;T.querySelector('img').style.visibility=src?'':'hidden';T.querySelector('b').textContent=p.name_ko||itName(it);
+  pixInto(T.querySelector('img'),src,48,48,2);T.querySelector('img').style.visibility=src?'':'hidden';T.querySelector('b').textContent=p.name_ko||itName(it);
   const pr=priceOf(p),L=linksOf(p),k=['ohou','coupang','naver'].find(k=>L[k]),el=T.querySelector('.pr');el.textContent=pr||(k?STORES[k].n+'에서 보기':'눌러서 자세히 보기');el.classList.toggle('no',!pr);T.classList.add('on')}
  if(!e)return;const w=T.offsetWidth,h=T.offsetHeight;let x=e.clientX-14,y=e.clientY-h-18,dn=false;if(y<8){y=e.clientY+22;dn=true}x=Math.max(8,Math.min(innerWidth-w-8,x));T.classList.toggle('dn',dn);T.style.left=x+'px';T.style.top=y+'px'}
 function setMode(m){mode=m;document.body.classList.toggle('edit',m==='edit');$('itemRot').hidden=!(sel&&m==='edit');$('mEdit').setAttribute('aria-pressed',m==='edit');$('mVisit').setAttribute('aria-pressed',m==='visit');
