@@ -105,6 +105,7 @@ textarea{width:100%;height:110px;border:1px solid var(--line);border-radius:8px;
 body:not(.edit) .eo{display:none}
 #labels{position:fixed;inset:0;right:var(--pw,0px);pointer-events:none;z-index:4}
 #labels div{position:absolute;transform:translate(-50%,-50%);background:#1b2a22e6;color:#fff;font-size:12px;line-height:1.35;padding:4px 9px;border-radius:6px;white-space:pre;text-align:center}
+#tray{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field)}#trayPics{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#trayPics span{position:relative;width:58px;height:58px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#fff}#trayPics img{width:100%;height:100%;object-fit:cover}#trayPics span:first-child{outline:2px solid var(--car)}#trayPics button{position:absolute;top:1px;right:1px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:11px;line-height:20px;padding:0;cursor:pointer}#trayMsg{margin:6px 0 8px;font-size:12px}.tray2{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 #drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;font-size:13px;color:var(--mute);cursor:pointer;margin-top:8px}
 #drop.on,#drop:hover{border-color:var(--car);color:var(--car)}
 details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute);font-size:13px;min-height:36px;display:flex;align-items:center;list-style:none}details.more summary::before{content:"▸";margin-right:6px}details.more[open] summary::before{content:"▾"}details.more summary::-webkit-details-marker{display:none}
@@ -132,7 +133,16 @@ body{transition:background 1.2s linear}
 @keyframes tIn{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}}@keyframes tOut{to{opacity:0;transform:translate(-50%,-10px)}}
 .confetti{position:fixed;inset:0;z-index:58;pointer-events:none}
 .heart{position:fixed;z-index:70;pointer-events:none;color:#e0566b;font-size:16px;animation:hUp .8s ease-out forwards}@keyframes hUp{to{transform:translate(var(--dx),-70px) scale(1.4);opacity:0}}
-#obBox,#gbBox,#wlBox{position:fixed;inset:0;z-index:50;background:#0008;display:grid;place-items:center;padding:16px}#obBox[hidden],#gbBox[hidden],#wlBox[hidden]{display:none}
+#obBox,#gbBox,#wlBox,#mbBox{position:fixed;inset:0;z-index:50;background:#0008;display:grid;place-items:center;padding:16px}#obBox[hidden],#gbBox[hidden],#wlBox[hidden],#mbBox[hidden]{display:none}
+#nbBtn{height:38px;border-radius:10px;border:0;background:#fff;color:#2a1d05;padding:0 12px;cursor:pointer;font-size:14px;box-shadow:0 3px 0 #0003}#nbBtn[aria-expanded=true]{background:#e8b33a}body.edit:not(.shared) #nbBtn{display:none}
+#nb{position:fixed;z-index:8;right:14px;top:var(--nbTop,74px);width:min(300px,calc(100% - 28px));max-height:calc(100% - var(--nbTop,74px) - 70px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 0 #0003,0 14px 40px #0005}#nb[hidden]{display:none}
+.nbTop{display:flex;align-items:center;justify-content:space-between;gap:8px}#nb h2{margin:0;font-size:16px}.nbSub{margin:4px 0 0;font-size:13px}
+#nbForm{display:flex;gap:6px}#nbForm .inp{flex:1;min-width:0}#nbForm .b{flex:none;min-width:44px}
+#nbTop,#nbRes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}#nbRes:empty{display:none}
+.nbRow{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);cursor:pointer;text-align:left;font:inherit}.nbRow:hover,.nbRow:focus-visible{border-color:var(--car)}.nbRow.me{border-style:dashed}
+.nbRk{flex:none;width:22px;text-align:center;font-weight:700}.nbNm{flex:1;min-width:0;display:flex;flex-direction:column}.nbNm b,.nbNm small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nbNm small{color:var(--mute);font-size:12px}.nbV{flex:none;font-size:12px;color:var(--mute)}
+.mbSeg{align-self:flex-start}#mbForm{display:flex;flex-direction:column;gap:8px}#mbIn{display:flex;flex-direction:column;gap:8px}#mbIn[hidden],#mbOut[hidden],#mbPick[hidden]{display:none}#mbPick{display:flex;flex-direction:column;gap:6px}
+@media(max-width:760px){#nb{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:52vh}body.shared #nb{bottom:96px;max-height:calc(100% - 190px)}}
 .obCard{width:min(560px,100%)}.obTop{display:flex;align-items:center;gap:10px;justify-content:space-between}.obTop>span{color:var(--car);font-size:14px}
 #obDots{display:flex;gap:6px}#obDots i{width:22px;height:6px;border-radius:3px;background:var(--line);transition:background .3s}#obDots i.on{background:var(--car)}
 .obGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -297,6 +307,7 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
     <button id="mEdit" aria-pressed="true">꾸미기</button>
     <button id="mVisit" aria-pressed="false">구경하기</button>
   </div>
+  <button id="nbBtn" class="px" aria-label="이웃집 구경" aria-expanded="false">🏘<span class="lb"> 이웃집</span></button>
   <button id="meOpen" class="px eo" aria-label="반려동물">🐾<span class="lb"> 반려동물</span></button><button id="tourBtn" class="px">🐾 집 소개<span class="lb"> 듣기</span></button><button id="galBtn" class="b px" aria-label="실제 사진">📷<span class="lb"> 실제 사진</span></button><button id="shareBtn" class="px" aria-label="공유하기">📤<span class="lb"> 공유하기</span></button><button id="gbBtn" class="px" hidden aria-label="방명록">💌<i hidden></i><span class="lb"> 방명록</span></button><button id="doneBtn" class="px" aria-label="완성">✨<span class="lb"> 완성</span></button><button id="sndBtn" class="px snd" aria-pressed="true">🔊</button><button id="clock" class="px" title="한국 시간에 맞춰 빛이 바뀌어요. 누르면 하루가 12초 동안 흘러가요">☀ --:--</button>
 </div>
 <nav id="tabs" aria-label="방"><div class="seg px" id="tabRow"></div></nav>
@@ -418,7 +429,8 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
     <input id="q" class="inp" placeholder="내 제품 검색" aria-label="내 제품 검색">
     <div id="linkBox" hidden><p class="muted" id="linkMsg" style="margin:8px 0 0"></p></div>
     <div id="drop" tabindex="0" role="button" aria-label="제품 사진 붙여넣기, 끌어다 놓기 또는 고르기"><b>📷 제품 사진으로 추가</b><span id="dropTxt">Ctrl+V 붙여넣기 · 끌어다 놓기 · 눌러서 고르기</span><small>쇼핑몰에서 사진 우클릭 → 이미지 복사 → 여기서 Ctrl+V</small></div>
-    <input id="file" type="file" accept="image/*" hidden>
+    <div id="tray" hidden><div id="trayPics"></div><input id="trayName" class="inp" maxlength="80" placeholder="제품 이름 (선택) · 상세페이지 제목을 붙여 넣으면 더 정확해요" aria-label="제품 이름"><p class="muted" id="trayMsg"></p><div class="tray2"><button class="b pri" id="trayGo">✨ 3D로 만들기</button><button class="b" id="trayX">취소</button></div></div>
+    <input id="file" type="file" accept="image/*" multiple hidden>
     <div id="cat"></div>
     <details class="more"><summary>기본 모양으로 추가</summary><select id="addKind" class="inp" aria-label="기본 모양"></select></details>
   </div>
@@ -485,6 +497,25 @@ body.rec #stage{left:0;top:0;right:auto;bottom:auto;width:540px;height:960px}bod
 <div id="wlBox" hidden role="dialog" aria-modal="true" aria-labelledby="wlH"><div class="okCard">
   <div class="obTop"><h2 class="px" id="wlH">♥ 내가 찜한 가구</h2><button class="b sm" id="wlX" type="button" aria-label="닫기">✕</button></div>
   <p class="muted tiny">찜 목록은 이 기기에만 저장돼요.</p><div id="wlList"></div></div></div>
+<section id="nb" hidden aria-labelledby="nbH"><div class="nbTop"><h2 class="px" id="nbH">🏘 이웃집 구경</h2><button class="b sm" id="nbX" type="button" aria-label="닫기">✕</button></div>
+  <form id="nbForm" role="search"><input id="nbQ" class="inp" maxlength="20" placeholder="아이디로 집 찾기" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="아이디로 집 찾기"><button class="b pri" id="nbGo" aria-label="찾기">🔍</button></form>
+  <div id="nbRes" aria-live="polite"></div>
+  <h3 class="px nbSub">🏆 조회수 TOP 5</h3><ol id="nbTop"></ol>
+  <button class="b" id="nbMine" type="button">🏠 내 집도 올리기</button></section>
+<div id="mbBox" hidden role="dialog" aria-modal="true" aria-labelledby="mbH"><div class="okCard">
+  <div class="obTop"><h2 class="px" id="mbH">🏠 내 집 올리기</h2><button class="b sm" id="mbX" type="button" aria-label="닫기">✕</button></div>
+  <div id="mbOut"><p class="muted">지금은 초대받은 10명만 집을 올릴 수 있어요. 올린 집은 누구나 아이디로 찾아서 구경할 수 있어요. 실제 사진은 올라가지 않아요.</p>
+   <div class="seg px mbSeg" role="group" aria-label="가입 또는 로그인"><button id="mbJoinT" type="button" aria-pressed="true">초대 코드로 시작</button><button id="mbLoginT" type="button" aria-pressed="false">로그인</button></div>
+   <form id="mbForm"><input id="mbCode" class="inp" maxlength="12" placeholder="초대 코드 (예: MINI-ABCDE)" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <input id="mbUser" class="inp" maxlength="16" placeholder="아이디 (2~16자, 한글·영문 소문자·숫자·_ .)" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <input id="mbPw" class="inp" type="password" maxlength="72" placeholder="비밀번호 (6자 이상)" autocomplete="new-password">
+    <button class="b pri" id="mbGo">시작하기</button></form></div>
+  <div id="mbIn" hidden><p id="mbStat"></p>
+   <div id="mbPick" hidden><p class="muted">이 기기에는 올려 둔 집과 다른 집이 있을 수 있어요. 어느 집을 쓸까요?</p><button class="b pri" id="mbPull" type="button">올려 둔 집을 이 기기로 가져오기</button><button class="b" id="mbPush" type="button">이 기기의 집으로 바꿔 올리기</button></div>
+   <label class="f">집 이름<input id="mbTitle" class="inp" maxlength="40" placeholder="예: 하치네 작은 집"></label>
+   <button class="b pri" id="mbNow" type="button">지금 올리기</button><button class="b" id="mbView" type="button">👀 내 집 보이는 모습 보기</button><button class="b" id="mbCopy" type="button">🔗 내 집 주소 복사</button>
+   <p class="muted tiny">꾸미면 20초 뒤에 자동으로 올라가요. 실제 사진은 올라가지 않아요.</p><button class="b sm" id="mbOutB" type="button">이 기기에서 로그아웃</button></div>
+  <p id="mbMsg" class="muted" aria-live="polite"></p></div></div>
 <div id="okBox" hidden role="dialog" aria-modal="true" aria-labelledby="okH"><form class="okCard" id="okForm">
   <h2 id="okH" class="px">나의미니집을 시작하기 전에</h2>
   <p class="muted">지금은 무료 베타예요. 더 좋은 서비스를 만들기 위해 <b>이름·연락처·사진 없이</b> 어떤 기능을 쓰는지만 익명으로 모아요. 집 배치와 사진은 이 기기에만 저장돼요.</p>
@@ -598,7 +629,7 @@ function houseForLink(){const h=clone(S);['photos','from','petSeen','v','pcol'].
 async function shareLink(){return SITE+'#h='+b64u(await zip(JSON.stringify(houseForLink())))}
 async function sharedIn(){const m=location.hash.match(/^#h=([A-Za-z0-9_-]+)/);if(!m)return false;try{const h=JSON.parse(await zip(unb64u(m[1]),true));if(!valid(h))return false;
   SHARED=true;S=fixIds(h);S.photos=[];S.items=S.items.filter(i=>i.kind!=='me');cur=S.rooms[0].id;view='all';document.body.classList.add('shared');return true}catch(e){return false}}
-function sharedUI(){$('sharedBar').hidden=false;$('sharedTxt').textContent=`'${S.title||'우리 집'}' 구경 중`;$('mEdit').hidden=true}
+function sharedUI(){$('sharedBar').hidden=false;$('sharedTxt').textContent=MVIEW?`@${MVIEW.user}의 집${S.title?` '${S.title}'`:''} · 👁 ${MVIEW.views}`:`'${S.title||'우리 집'}' 구경 중`;$('mEdit').hidden=true}
 $('sharedMine').onclick=()=>{location.href=location.pathname};
 $('sharedTake').onclick=()=>{const b=$('sharedTake');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말요? 지금 내 집 배치가 이 집으로 바뀌어요';return}
  try{localStorage.setItem(KEY,JSON.stringify(Object.assign(clone(S),{petSeen:1})))}catch(e){}location.href=location.pathname};
@@ -1648,8 +1679,8 @@ function setMode(m){mode=m;setTimeout(()=>{affUpdate();lkCount()},0);document.bo
  if(m!=='edit'&&roomMode){roomMode=false;$('mvRoom').setAttribute('aria-pressed',false)}if(m!=='edit'&&wallMode)setWallMode(false);setHint();
  if(m==='edit'){showCard(null);history.replaceState(null,'',location.pathname+location.search)}else{select(null);if(!SHARED)history.replaceState(null,'','#visit')}setHover(null);renderTabs();if(typeof renderGal==='function')try{renderGal()}catch(e){}requestAnimationFrame(size)}
 function setHint(){$('hint').textContent=mode!=='edit'?'빈 곳을 끌어서 둘러보고, 가구를 누르면 제품 정보가 나와요. 위의 방 이름을 누르면 그 방으로 들어가요.':wallMode?'없앨 벽을 누르면 그 벽이 열려요(옆 방과 맞닿은 만큼). 노란 줄을 누르면 길이를 바꾸거나 벽을 다시 세울 수 있어요.':roomMode?'방 가운데를 끌면 움직이고, 가장자리를 끌면 크기가 바뀌어요. 큰 방 위에 작은 방을 겹치면 그만큼 잘려서 ㄱ자 방이 돼요. 방을 누르고 R = 90° 회전.':plan?'위에서 내려다본 평면도예요. 방 옮기기를 켜면 치수를 보며 방을 맞출 수 있어요.':'가구를 끌어서 옮기고(다른 방으로도 돼요), 빈 곳을 끌면 집이 돌아가요. R 회전 · Del 삭제 · Ctrl+Z 되돌리기'}
-$('mEdit').onclick=()=>setMode('edit');$('mVisit').onclick=()=>setMode('visit');
-addEventListener('hashchange',()=>{if(/^#h=/.test(location.hash)){location.reload();return}if(SHARED)return;setMode(location.hash==='#visit'?'visit':'edit')});
+$('mEdit').onclick=()=>{setMode('edit');nbShow(false)};$('mVisit').onclick=()=>{setMode('visit');nbShow(true)};
+addEventListener('hashchange',()=>{if(/^#[hu]=/.test(location.hash)){location.reload();return}if(SHARED)return;setMode(location.hash==='#visit'?'visit':'edit')});
 new ResizeObserver(size).observe(stage);
 
 // ---------- add a product from its shop link ----------
@@ -1713,7 +1744,7 @@ function cleanParts(L,w,h,d){if(!Array.isArray(L))return null;const hx=v=>/^#[0-
   else if(p.t==='ball')out.push({t:'ball',x:N(p.x,-X,X,0),y:N(p.y,-.1,X,.1),z:N(p.z,-X,X,0),r:N(p.r,.005,X,.05),sy:N(p.sy,.2,2,1),c,m});
   else if(p.t==='rod'&&Array.isArray(p.a)&&Array.isArray(p.b)){const v=a=>[0,1,2].map(i=>N(a[i],-X,X,0));out.push({t:'rod',a:v(p.a),b:v(p.b),r:N(p.r,.002,.2,.01),c,m})}}
  return out.length>=2?out:null}
-function cleanRead(r){const kinds=READ_KINDS;if(!(r&&kinds.includes(r.kind)))return null;const n=(v,f)=>+v>0&&+v<8?+(+v).toFixed(2):f,D=DEF[r.kind],hx=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:null,pat=q=>q&&typeof q==='object'&&['stripes','check'].includes(q.type)&&hx(q.c2)?{type:q.type,c2:hx(q.c2)}:undefined;
+function cleanRead(r,loose){const kinds=READ_KINDS;if(r&&typeof r==='object'&&loose&&!kinds.includes(r.kind))r=Object.assign({},r,{kind:'box'});if(!(r&&kinds.includes(r.kind)))return null;const n=(v,f)=>+v>0&&+v<8?+(+v).toFixed(2):f,D=DEF[r.kind],hx=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:null,pat=q=>q&&typeof q==='object'&&['stripes','check'].includes(q.type)&&hx(q.c2)?{type:q.type,c2:hx(q.c2)}:undefined;
   const Z=r.shape&&typeof r.shape==='object'?r.shape:null,en=(v,a)=>a.includes(v)?v:undefined,sh=!Z?null:(r.kind==='sofa'||r.kind==='armchair')?
    {arms:en(Z.arms,['none','slim','wide','rolled'])||'slim',armHeight:en(Z.armHeight,['low','mid','high']),back:en(Z.back,['low','high','cushions','none']),base:en(Z.base,['legs','floor']),legH:en(Z.legH,['short','tall']),seats:Math.max(1,Math.min(4,Math.round(+Z.seats)||0))||undefined,chaise:en(Z.chaise,['left','right']),round:!!Z.round,c3:hx(Z.c3)||undefined}
    :r.kind==='bed'?{bed:1,headboard:en(Z.headboard,['none','low','high','padded'])||'none',frame:en(Z.frame,['platform','legs','storage','none'])||'platform',overhang:Z.overhang!==false,mattress:hx(Z.mattress)||undefined,mattressH:+Z.mattressH>0&&+Z.mattressH<.5?+(+Z.mattressH).toFixed(2):undefined,pattern:pat(Z.pattern),pillows:Array.isArray(Z.pillows)?Z.pillows.slice(0,4).map(q=>({c:hx(q&&q.c)||'#fbfaf7',pattern:pat(q&&q.pattern)})):undefined,c3:hx(Z.c3)||undefined}
@@ -1722,21 +1753,48 @@ function cleanRead(r){const kinds=READ_KINDS;if(!(r&&kinds.includes(r.kind)))ret
    :(r.kind==='chair'||r.kind==='stool')?{back:en(Z.back,['solid','slats','ladder','spindles','curved','wishbone','upholstered','shell','none'])||(r.kind==='chair'?'solid':undefined),arms:!!Z.arms,legs:en(Z.legs,['four','splayed','hairpin','sled','pedestal','cantilever','x'])||'four',leg:en(Z.leg,['thin','thick']),seat:en(Z.seat,['wood','padded','woven','shell']),round:!!Z.round,c3:hx(Z.c3)||undefined}
    :{clear:!!Z.clear||undefined,books:Z.books===true?true:r.kind==='shelf'?false:undefined,pattern:pat(Z.pattern),round:!!Z.round,legs:en(Z.legs,['four','three','pedestal','none']),leg:en(Z.leg,['thin','thick'])};
   return{kind:r.kind,w:n(r.w,D[0]),d:n(r.d,D[1]),h:n(r.h,D[2]),c:hx(r.c)||'#cccccc',c2:hx(r.c2)||hx(r.c)||'#cccccc',shape:sh,name:typeof r.name==='string'&&r.name.trim()?r.name.trim().slice(0,40):null}}
-const withParts=(q,x)=>{if(!q)return q;const P=cleanParts(x&&x.parts,q.w,q.h,q.d);if(P){q.parts=P;q.pbox=[q.w,q.h,q.d]}return q};
-async function ask(prompt,images){try{return await sampler.json(prompt,{images,modelTier:'complex'})}catch(e){if(e&&e.code==='not_granted'){sampler=null;throw e}return await sampler.json(prompt,{images,modelTier:'default'})}}
+const withParts=(q,x)=>{if(!q)return q;let L=x&&x.parts;if(x&&x._cut&&Array.isArray(L))L=L.slice(0,-1);const P=cleanParts(L,q.w,q.h,q.d);if(P){q.parts=P;q.pbox=[q.w,q.h,q.d]}return q};
+// an answer cut off mid-JSON keeps every value that was finished: cut at the last complete value and close the brackets
+function fixJson(t){if(typeof t!=='string')return null;t=t.replace(/```(?:json)?/g,'');const a=t.indexOf('{');if(a<0)return null;t=t.slice(a);
+ const st=[];let str=false,esc=false,cut=-1,cs=null;
+ for(let i=0;i<t.length;i++){const ch=t[i];if(str){if(esc)esc=false;else if(ch==='\\')esc=true;else if(ch==='"')str=false;continue}
+  if(ch==='"')str=true;else if(ch==='{'||ch==='[')st.push(ch);
+  else if(ch==='}'||ch===']'){st.pop();if(!st.length){try{return JSON.parse(t.slice(0,i+1))}catch(e){return null}}cut=i+1;cs=st.slice()}
+  else if(ch===','){cut=i;cs=st.slice()}}
+ if(cut<0)return null;try{const v=JSON.parse(t.slice(0,cut)+cs.reverse().map(c=>c==='{'?'}':']').join(''));if(v&&typeof v==='object')v._cut=1;return v}catch(e){return null}}
+async function askOnce(prompt,images,tier){if(typeof sampler!=='function')return await sampler.json(prompt,{images,modelTier:tier});let r;try{r=await sampler(prompt,{images,modelTier:tier})}catch(e){const v=e&&fixJson(e.text);if(v)return v;throw e}
+ const v=fixJson(r&&r.text);if(!v)throw Object.assign(new Error('no JSON in answer'),{code:'bad_answer'});if(r.truncated)v._cut=1;return v}
+async function ask(prompt,images){try{return await askOnce(prompt,images,'complex')}catch(e){if(e&&e.code==='not_granted'){sampler=null;throw e}if(e&&e.code==='rate_limited')throw e;return await askOnce(prompt,images,'default')}}
+async function imgLimit(){try{const l=sampler&&sampler.limits?await sampler.limits():null,m=l&&typeof l.images==='number'?l.images:l&&l.images&&+l.images.max||0;return m>0?Math.min(m,12):8}catch(e){return 8}}
+// a shop detail image is often a tall strip (860 x 8000): cut it into readable tiles instead of shrinking the whole strip until the product is a few pixels wide
+async function readImgs(blobs,max){const out=[],notes=[];for(const b of blobs){if(out.length>=max)break;let im;try{im=await loadImg(b)}catch(e){continue}const W=im.naturalWidth,H=im.naturalHeight;
+  const tall=H/W>1.7,wide=W/H>2.4,n=Math.max(1,Math.min(4,max-out.length,tall?Math.ceil((H-W*.2)/W):wide?Math.ceil((W-H*.2)/(H*1.2)):1));
+  if(n>1)notes.push(`images ${out.length+1}-${out.length+n} are one ${tall?'tall':'wide'} detail-page image cut into ${n} overlapping pieces, ${tall?'top to bottom':'left to right'}`);
+  for(let i=0;i<n;i++){let sx=0,sy=0,sw=W,sh=H;if(n>1&&tall){sh=Math.min(H,Math.ceil(H/n*1.12));sy=Math.round((H-sh)*i/(n-1))}else if(n>1){sw=Math.min(W,Math.ceil(W/n*1.12));sx=Math.round((W-sw)*i/(n-1))}
+   const k=Math.min(1,1400/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);
+   out.push(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)))}}
+ return{imgs:out,note:notes.join('; ')}}
 async function toJpeg(blob){const im=await loadImg(blob),k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9))}
 // read one product photo like Claude does in chat: build it from parts, look at the render next to the photo, fix what differs
-async function readPhoto(blob,u,step){step=step||(()=>{});
- try{const img=await toJpeg(blob);step(1);
-  const prompt=`You rebuild one product from its photo as a 3D model for a home planner, as faithfully as you can. Product link: ${JSON.stringify(u||'(none)')}. Study the photo closely first: its type, real size, every visible part and its colour. Reply with JSON only, no prose: one object with these fields: ${ITEM_SPEC} It also has ${PARTS_SPEC} ${ITEM_RULES} A pantry, rack or open storage unit is "shelf"; a closed one is "cabinet". Never answer "sprite".`;
-  let raw=null;try{raw=await ask(prompt,[img])}catch(e){if(!sampler)throw e}let a=withParts(cleanRead(raw),raw);
-  if(!a){const r0=await sampler.json(`You turn a product photo into a simple 3D model for a home planner. Product link: ${JSON.stringify(u||'(none)')}. Reply with JSON only, no prose: ${ITEM_SPEC} ${ITEM_RULES} A pantry, rack or open storage unit is "shelf"; a closed one is "cabinet".`,{images:[img],modelTier:'default'}).catch(()=>null);return cleanRead(r0)}
+async function readPhoto(blobs,u,step,given){step=step||(()=>{});blobs=(Array.isArray(blobs)?blobs:[blobs]).filter(Boolean);readPhoto.err=null;
+ try{const lim=await imgLimit(),R=await readImgs(blobs,Math.max(1,lim-2)),imgs=R.imgs,N=imgs.length;if(!N)throw Object.assign(new Error('no image'),{code:'no_image'});step(1);
+  const about=(N>1?`Images 1-${N} all show ONE product from its shop page${R.note?` (${R.note})`:''}. They may include the main shot, other angles, close-ups, the product in a room, other colour options and size charts or text with measurements: use every image to understand its shape and size, and model the colour shown in image 1.`:`The image shows one product from its shop page: a studio shot, the product in a room, or part of a detail page with text.`)
+   +(given?` The shop calls it ${JSON.stringify(given)}; use the name to understand what it is and its size.`:'')+` Product link: ${JSON.stringify(u||'(none)')} (you cannot open it).`
+   +` If any image or the name shows measurements (cm or mm, e.g. W1200 x D400 x H750, 가로/세로/높이/폭/깊이/지름), use those exact sizes, in metres. If the product stands in a room with other things, model only the product the page is selling (usually the central, biggest or name-matching piece), never the room or props.`,
+   last=` If it is none of these kinds, use "box" and rebuild its real look with parts. Never answer "sprite" and never refuse: always give your best model.`;
+  const prompt=`You rebuild one product as a 3D model for a home planner, as faithfully as you can. ${about} Study the images closely first: its type, real size, every visible part and its colour. Reply with compact JSON only, no prose: one object with these fields: ${ITEM_SPEC} It also has ${PARTS_SPEC} ${ITEM_RULES} A pantry, rack or open storage unit is "shelf"; a closed one is "cabinet".${last}`;
+  let raw=null,err=null;try{raw=await ask(prompt,imgs)}catch(e){err=e;if(!sampler||(e&&e.code==='rate_limited'))throw e}let a=withParts(cleanRead(raw,true),raw);
+  if(!a){let r0=null;try{r0=await askOnce(`You turn a product into a simple 3D model for a home planner. ${about} Reply with compact JSON only, no prose: ${ITEM_SPEC} ${ITEM_RULES} A pantry, rack or open storage unit is "shelf"; a closed one is "cabinet".${last}`,imgs.slice(0,Math.max(1,Math.min(N,4))),'default')}catch(e){err=e}
+   const q=cleanRead(r0,true);if(!q)throw err||Object.assign(new Error('no model'),{code:'bad_answer'});return q}
   if(!a.parts)return a;
-  step(2);const look=await thumbBlob(Object.assign({id:'tmp',rot:0,y:0},a));if(!look)return a;
-  const p2=`Image 1 is a real product. Image 2 is our 3D model of it, rendered from the front-right, built from this JSON: ${JSON.stringify(Object.assign({},raw,{parts:a.parts}))}. Compare them part by part: overall proportions and size; the number, shape, thickness and angle of legs, arms, back, slats, spindles, drawers, doors, shelves, cushions, handles and stands; the colour and material of each part. Then reply with JSON only: the complete corrected model in the same format (every field and every part, not only the changes). If it already matches, return it unchanged.`;
-  const raw2=await ask(p2,[img,look]).catch(()=>null),b=raw2&&withParts(cleanRead(raw2),raw2);
-  return b&&b.parts?b:a}
- catch(e){return null}}
+  step(2);const base=Object.assign({id:'tmp',rot:0,y:0},a),v1=await thumbBlob(base),v2=await thumbBlob(base,[0,.25,1]);if(!v1)return a;
+  const shots=imgs.slice(0,Math.max(1,lim-2)),M=shots.length,views=[v1,v2].filter(Boolean);
+  const p2=`${M>1?`Images 1-${M} show one real product from its shop page${R.note?` (${R.note})`:''}`:'Image 1 is a real product'}${given?` (${JSON.stringify(given)})`:''}. Image ${M+1} is our 3D model of it rendered from the front-right${views.length>1?`; image ${M+2} is the same model straight from the front`:''}. It was built from this JSON: ${JSON.stringify(Object.assign({},raw,{parts:a.parts,_cut:undefined}))}. Compare them part by part: overall proportions and size (use any measurements shown); the number, shape, thickness and angle of legs, arms, back, slats, spindles, drawers, doors, shelves, cushions, handles and stands; the colour and material of each part; anything missing or extra. Then reply with compact JSON only: the complete corrected model in the same format (every field and every part, not only the changes). If it already matches, return it unchanged.`;
+  const raw2=await ask(p2,[...shots,...views]).catch(()=>null),b=raw2&&withParts(cleanRead(raw2,true),raw2);
+  // a cut-off correction that lost parts is worse than the first model
+  return b&&b.parts&&!(raw2._cut&&b.parts.length<a.parts.length*.8)?b:a}
+ catch(e){console.warn('product read failed',e);readPhoto.err=e;return null}}
+const readWhy=e=>e&&e.code==='rate_limited'?'Claude 사용량 한도에 닿았어요. 잠시 뒤 다시 해 주세요.':e&&e.code==='not_granted'?'Claude 사용 허락이 필요해요.':e&&e.code==='no_image'?'사진을 열지 못했어요.':'Claude가 이 사진을 알아보지 못했어요.';
 // a photo of a whole room: find every piece of furniture and lay the room out like the photo
 async function shrinkImg(f){const im=await loadImg(f),k=Math.min(1,1100/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}
 const FACING={camera:0,right:90,away:180,left:270},KEEP=new Set(['pet','dog','door','blind','me']);
@@ -1928,12 +1986,12 @@ async function mergeRoom(r,old,made,m){const used=new Set(),dups=[],add=[];
  const kept=dups.length-nNew-nBoth,parts=[];if(add.length-nBoth)parts.push(`새 가구 ${add.length-nBoth}개를 더했어요`);if(nNew)parts.push(`${nNew}개는 새 모양으로 바꿨어요`);if(nBoth)parts.push(`${nBoth}개는 둘 다 놓았어요`);if(kept)parts.push(`${kept}개는 이전 것을 그대로 뒀어요`);
  m((parts.join(', ')||'새로 찾은 가구가 없어요')+'. 되돌리려면 Ctrl+Z.');return true}
 let thR=null,thS=null,thC=null;
-function thumb(it,W=240,H=210){try{if(!thR){thR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});thR.setPixelRatio(1);thR.outputEncoding=R.outputEncoding;thR.toneMapping=THREE.NoToneMapping;
+function thumb(it,W=240,H=210,dir){try{if(!thR){thR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});thR.setPixelRatio(1);thR.outputEncoding=R.outputEncoding;thR.toneMapping=THREE.NoToneMapping;
    thS=new THREE.Scene();thS.add(new THREE.HemisphereLight(0xf6f2ea,0x9a8466,.5));const l=new THREE.DirectionalLight(0xfff7ec,.6);l.position.set(3,5,4);thS.add(l);thC=new THREE.OrthographicCamera(-1,1,1,-1,.01,50)}
   thR.setSize(W,H,false);const g=makeItem(Object.assign({},it,{rot:0}));thS.add(g);const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new THREE.Vector3()),k=bb.getSize(new THREE.Vector3()).length()*.52;
-  thC.left=-k*W/H;thC.right=k*W/H;thC.top=k;thC.bottom=-k;thC.position.copy(c).add(new THREE.Vector3(.8,.75,1.3).normalize().multiplyScalar(10));thC.lookAt(c);thC.updateProjectionMatrix();
+  thC.left=-k*W/H;thC.right=k*W/H;thC.top=k;thC.bottom=-k;thC.position.copy(c).add(new THREE.Vector3(...(dir||[.8,.75,1.3])).normalize().multiplyScalar(10));thC.lookAt(c);thC.updateProjectionMatrix();
   thR.render(thS,thC);const u=thR.domElement.toDataURL('image/png');thS.remove(g);return u}catch(e){return ''}}
-async function thumbBlob(it){const u=thumb(it,560,480);if(!u)return null;const im=await loadImg(await (await fetch(u)).blob()),c=document.createElement('canvas');c.width=560;c.height=480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,560,480);x.drawImage(im,0,0);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9))}
+async function thumbBlob(it,dir){const u=thumb(it,560,480,dir);if(!u)return null;const im=await loadImg(await (await fetch(u)).blob()),c=document.createElement('canvas');c.width=560;c.height=480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,560,480);x.drawImage(im,0,0);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9))}
 async function srcBlob(k){const u=PH[k]||await PDB.get(k);return u?await (await fetch(u)).blob():null}
 function askDups(dups){return new Promise(done=>{const box=$('dupBox'),list=$('dupList');
  const row=(d,i)=>{const a=thumb(d.o),b=thumb(d.n),n0=itName(d.o),n1=d.n.name||KIND_KO[d.n.kind];
@@ -1962,23 +2020,24 @@ async function spriteTo3D(it,why){const cp=prod(it.slug);const k=await pickKind(
  if(cp&&cp.custom){Object.assign(cp,v,{category:KIND_KO[k]});S.items.filter(i=>i.slug===cp.slug).forEach(i=>{Object.assign(i,v);clampIt(i);rebuild(i)})}else{Object.assign(it,v);clampIt(it);rebuild(it)}
  save();renderAll();updateBoxes();$('saveMsg').textContent=`'${itName(it)}'을(를) 3D ${KIND_KO[k]}(으)로 바꿨어요. 크기는 위에서 고쳐 주세요.`}
 async function to3D(it){const p=prod(it.slug),cp=p&&p.custom?p:null;if(!sampler){if(it.kind==='sprite')spriteTo3D(it);return}const btn=$('to3d'),msg=t=>{btn.textContent=t;$('saveMsg').textContent=t;if(bzTimer)busy(null,t)};
- let bl=cp&&await srcBlob('src-'+cp.slug);if(!bl&&it.crop)bl=await srcBlob(it.crop);if(!bl&&cp&&cp.photo)bl=await (await fetch(cp.photo)).blob();if(!bl)return;btn.disabled=true;busy(`'${itName(it)}' 다시 만드는 중`,'Claude가 사진을 자세히 보고 있어요',40,btn);
- try{const r=await readPhoto(bl,cp?cp.url:'',k=>msg(k===1?'Claude가 부품 하나하나로 모양을 만드는 중… (1/2)':'사진과 비교해서 고치는 중… (2/2)'));if(!r||r.kind==='sprite'){msg('모양을 읽지 못했어요.');busyEnd(false,'모양을 읽지 못했어요');if(it.kind==='sprite'){btn.disabled=false;spriteTo3D(it,'Claude가 이 사진을 알아보지 못했어요.')}return}snap();
+ let bl=cp&&await srcBlob('src-'+cp.slug);if(!bl&&it.crop)bl=await srcBlob(it.crop);if(!bl&&cp&&cp.photo)bl=await (await fetch(cp.photo)).blob();if(!bl)return;const more=[];if(cp)for(let k=1;k<=5;k++){const x=await srcBlob('src-'+cp.slug+'-'+k).catch(()=>null);if(!x)break;more.push(x)}btn.disabled=true;busy(`'${itName(it)}' 다시 만드는 중`,'Claude가 사진을 자세히 보고 있어요',40,btn);
+ try{const r=await readPhoto([bl,...more],cp?cp.url:'',k=>msg(k===1?'Claude가 부품 하나하나로 모양을 만드는 중… (1/2)':'사진과 비교해서 고치는 중… (2/2)'),cp&&!/^새 제품$/.test(cp.name_ko||'')?cp.name_ko:'');if(!r||r.kind==='sprite'){const why=readWhy(readPhoto.err);msg('모양을 읽지 못했어요. '+why);busyEnd(false,'모양을 읽지 못했어요',why);if(it.kind==='sprite'&&!(readPhoto.err&&readPhoto.err.code==='rate_limited')){btn.disabled=false;spriteTo3D(it,why)}return}snap();
   const v={kind:r.kind,w:r.w,d:r.d,h:r.h,c:r.c,c2:r.c2,shape:r.shape||undefined,parts:r.parts||undefined,pbox:r.pbox||undefined};
   const keepY=i=>{const wy=wallY(r.kind,r.shape);return wy!==undefined?wy:(+i.y||0)};
   if(cp){Object.assign(cp,v,{category:KIND_KO[r.kind],y:wallY(r.kind,r.shape)||0});if(r.name&&/^새 제품$|ohou\.se/.test(cp.name_ko))cp.name_ko=r.name;S.items.filter(i=>i.slug===cp.slug).forEach(i=>{Object.assign(i,v,{y:keepY(i)});rebuild(i)})}
   else{Object.assign(it,v,{y:keepY(it)});if(r.name&&!it.slug)it.name=r.name;rebuild(it)}
   save();renderAll();updateBoxes();$('saveMsg').textContent=`'${itName(it)}'을(를) 사진대로 자세히 다시 만들었어요.`;busyEnd(true,`'${itName(it)}' 완성`,'사진대로 다시 만들었어요.')}
  finally{$('to3d').disabled=false;if(bzTimer)busyEnd(null);pcUI()}}
-async function takeImage(blob){if(!blob||!/^image\//.test(blob.type))return;if(!pend)pend={url:''};const u=pend.url;$('linkBox').hidden=false;$('drop').classList.add('busy');
+async function takeImage(blobs,given){blobs=(Array.isArray(blobs)?blobs:[blobs]).filter(b=>b&&/^image\//.test(b.type));const blob=blobs[0];if(!blob)return;given=String(given||'').trim().slice(0,80);if(!pend)pend={url:''};const u=pend.url;$('linkBox').hidden=false;$('drop').classList.add('busy');
  try{const im=await loadImg(blob);const cut=cutout(im);const cols=pixelate(cut,46).colors;
   const ph=document.createElement('canvas');const k=Math.min(1,320/Math.max(cut.width,cut.height));ph.width=Math.max(1,Math.round(cut.width*k));ph.height=Math.max(1,Math.round(cut.height*k));ph.getContext('2d').drawImage(cut,0,0,ph.width,ph.height);
   const photo=ph.toDataURL('image/webp',.85),nb=await new Promise(ok=>ph.toBlob(ok,'image/png'));
-  let kind='sprite',name=(pend&&pend.name)||'새 제품',c=cols[0]||'#cccccc',c2=cols[1]||c,w=+Math.max(.3,Math.min(1.2,ph.width/ph.height)).toFixed(2),d=.05,h=1;
-  let shape=null,parts,pbox;const id='c-'+uid();if(sampler){busy('제품 사진을 읽는 중','Claude가 사진을 자세히 보고 있어요',40);const r=await readPhoto(blob,u,k=>busy(null,k===1?'부품 하나하나로 모양을 만드는 중… (1/2)':'만든 모양을 사진과 비교해서 고치는 중… (2/2)')||linkMsg(k===1?'Claude가 사진을 자세히 보고 부품 하나하나로 모양을 만드는 중… (1/2)':'만든 모양을 사진과 나란히 놓고 다른 곳을 고치는 중… (2/2)'));if(r){({kind,w,d,h,c,c2,shape,parts,pbox}=r);if(r.name)name=r.name}}
+  let kind='sprite',name=given||(pend&&pend.name)||'새 제품',c=cols[0]||'#cccccc',c2=cols[1]||c,w=+Math.max(.3,Math.min(1.2,ph.width/ph.height)).toFixed(2),d=.05,h=1;
+  let shape=null,parts,pbox;const id='c-'+uid();if(sampler){busy('제품 사진을 읽는 중','Claude가 사진을 자세히 보고 있어요',40);const r=await readPhoto(blobs,u,k=>busy(null,k===1?'부품 하나하나로 모양을 만드는 중… (1/2)':'만든 모양을 사진과 비교해서 고치는 중… (2/2)')||linkMsg(k===1?'Claude가 사진을 자세히 보고 부품 하나하나로 모양을 만드는 중… (1/2)':'만든 모양을 사진과 나란히 놓고 다른 곳을 고치는 중… (2/2)'),given);if(r){({kind,w,d,h,c,c2,shape,parts,pbox}=r);if(r.name&&!given)name=r.name}else if(readPhoto.err&&readPhoto.err.code==='rate_limited'){const why=readWhy(readPhoto.err);linkMsg(why);busyEnd(false,'사진을 읽지 못했어요',why);$('drop').classList.remove('busy');return}}
   try{const su=await photoUrl(blob);PH['src-'+id]=su;PDB.put('src-'+id,su)}catch(e){}
+  for(let k=1;k<blobs.length&&k<=5;k++){try{const su=await photoUrl(blobs[k]);PH['src-'+id+'-'+k]=su;PDB.put('src-'+id+'-'+k,su)}catch(e){}}
   // recognised furniture is built in 3D like the rest of the house; only unknown things become a pixel-art standee
-  if(kind==='sprite'){$('drop').classList.remove('busy');busyEnd(null);const k=await pickKind(name,sampler?'Claude가 이 사진을 알아보지 못했어요.':'');if(!k){linkMsg('취소했어요.');return}
+  if(kind==='sprite'){$('drop').classList.remove('busy');busyEnd(null);const k=await pickKind(name,sampler?readWhy(readPhoto.err):'');if(!k){linkMsg('취소했어요.');return}
    if(k!=='sprite'){kind=k;({w,d,h}=kindDims(k,cut.width/Math.max(1,cut.height)));shape=null}}
   const cat=KIND_KO[kind],y0=wallY(kind,shape)||0;if(kind==='sprite'){h=1;const ar=cut.width/Math.max(1,cut.height);w=+Math.max(.1,h*ar).toFixed(2);d=+Math.max(.05,Math.min(d,w)).toFixed(2);kind='sprite'}
   const sprite=pixelate(cut,56).canvas.toDataURL('image/png');
@@ -1988,11 +2047,21 @@ async function takeImage(blob){if(!blob||!/^image\//.test(blob.type))return;if(!
  catch(e){linkMsg('사진을 읽지 못했어요. 다른 사진으로 해 주세요.');busyEnd(false,'사진을 읽지 못했어요','다른 사진으로 해 주세요.')}
  $('drop').classList.remove('busy')}
 if(matchMedia('(pointer:coarse)').matches)$('dropTxt').textContent='눌러서 사진 고르기 · 사진첩이나 캡처 화면';$('drop').onclick=()=>$('file').click();$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
-$('file').onchange=()=>{takeImage($('file').files[0]);$('file').value=''};
+// with Claude the photos gather in a tray (main shot, side view, size chart, product name), then one read uses them all
+const TRAY=[],TRAY_MAX=6;
+function trayUI(){const t=$('tray');t.hidden=!TRAY.length;$('drop').querySelector('b').textContent=TRAY.length?'📷 사진 더 넣기':'📷 제품 사진으로 추가';
+ const P=$('trayPics');P.textContent='';TRAY.forEach((f,i)=>{const s=document.createElement('span'),im=document.createElement('img'),x=document.createElement('button');im.src=f.u;im.alt=i?'추가 사진 '+i:'대표 사진';x.textContent='✕';x.title='빼기';x.setAttribute('aria-label','사진 빼기');x.onclick=e=>{e.stopPropagation();URL.revokeObjectURL(f.u);TRAY.splice(i,1);trayUI()};s.append(im,x);P.append(s)});
+ $('trayMsg').textContent=TRAY.length>=TRAY_MAX?`사진은 ${TRAY_MAX}장까지 넣을 수 있어요.`:TRAY.length===1?'옆모습·뒷모습, 사이즈표 캡처도 넣으면 더 비슷하게 만들어요. 첫 사진의 색으로 만들어요.':`사진 ${TRAY.length}장 · 첫 사진(테두리)의 색으로 만들어요.`}
+function trayAdd(fs){fs=fs.filter(f=>f&&/^image\//.test(f.type));if(!fs.length)return;if(!sampler){takeImage(fs[0]);return}
+ for(const f of fs){if(TRAY.length>=TRAY_MAX)break;TRAY.push({f,u:URL.createObjectURL(f)})}$('linkBox').hidden=true;trayUI();$('tray').scrollIntoView({block:'nearest'})}
+function trayClear(){TRAY.splice(0).forEach(o=>URL.revokeObjectURL(o.u));$('trayName').value='';trayUI()}
+$('trayGo').onclick=()=>{if(!TRAY.length)return;const fs=TRAY.map(o=>o.f),nm=$('trayName').value;trayClear();takeImage(fs,nm)};
+$('trayX').onclick=trayClear;$('trayName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('trayGo').click()}};
+$('file').onchange=()=>{trayAdd([...$('file').files]);$('file').value=''};
 $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('on')};$('drop').ondragleave=()=>$('drop').classList.remove('on');
-$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('on');takeImage([...e.dataTransfer.files].find(f=>/^image\//.test(f.type)))};
-addEventListener('paste',e=>{if(mode!=='edit'||!e.clipboardData)return;const f=[...e.clipboardData.items].find(i=>/^image\//.test(i.type));if(f){e.preventDefault();if(pcWait&&sel)takeColors(f.getAsFile());else takeImage(f.getAsFile());return}
- if(!e.target.closest('input,textarea')){const t=e.clipboardData.getData('text').trim(),u=urlIn(t);if(u){e.preventDefault();$('q').value=t;onLink(u,t);$('q').scrollIntoView({block:'nearest'})}}});
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('on');trayAdd([...e.dataTransfer.files])};
+addEventListener('paste',e=>{if(mode!=='edit'||!e.clipboardData)return;const f=[...e.clipboardData.items].find(i=>/^image\//.test(i.type));if(f){e.preventDefault();if(pcWait&&sel)takeColors(f.getAsFile());else trayAdd([f.getAsFile()]);return}
+ if(!e.target.closest('input,textarea')){const t=e.clipboardData.getData('text').trim(),u=urlIn(t);if(!u&&t&&TRAY.length){e.preventDefault();$('trayName').value=t.slice(0,80);return}if(u){e.preventDefault();$('q').value=t;onLink(u,t);$('q').scrollIntoView({block:'nearest'})}}});
 (async()=>{try{if(window.claude&&claude.use){const s=await claude.use('sample');if(s)sampler=s}}catch(e){}})();
 
 // ---------- character creator ----------
@@ -2309,6 +2378,64 @@ function openWants(){const L=wantsLS();$('wlBox').hidden=false;$('wlList').inner
  $('wlList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const L2=wantsLS();L2.splice(+b.dataset.rm,1);LSS('nmj-wants',JSON.stringify(L2));openWants();wantCount()});track('wants_open',{n:L.length})}
 $('wlX').onclick=()=>$('wlBox').hidden=true;$('sharedWants').onclick=openWants;$('myWants').onclick=openWants;
 
+// ---------- members (closed beta): 이웃집 구경 by username + 조회수 TOP 5 + 내 집 올리기 ----------
+// backend: backend/members.sql (invite codes, username+password, publish_house, get_house counts 1 view per visitor per KST day)
+let MVIEW=null,MB=null;try{MB=JSON.parse(LS('nmj-member')||'null')}catch(e){}
+const mbSave=()=>LSS('nmj-member',JSON.stringify(MB));
+const MB_OK=()=>!!BEACON.url&&/^https?:/.test(location.protocol);
+async function rpc(fn,args){return sb('rpc/'+fn,{method:'POST',body:JSON.stringify(args||{})})}
+async function memberIn(){const m=location.hash.match(/^#u=([^&]+)/);if(!m||!MB_OK())return false;let u='';try{u=decodeURIComponent(m[1])}catch(e){return false}
+ try{const r=await rpc('get_house',{p_user:u,p_vid:VID});if(!r||!r.ok||!valid(r.layout)){setTimeout(()=>toast(`<span>'@${esc(u)}' 집을 찾을 수 없어요. 아이디를 다시 확인해 주세요.</span>`,[['이웃집 찾기',()=>{setMode('visit');nbShow(true)}]],5000),900);history.replaceState(null,'',location.pathname);return false}
+  SHARED=true;MVIEW={user:r.user,views:r.views};S=fixIds(r.layout);S.title=r.title||S.title||'';S.photos=[];S.items=S.items.filter(i=>i.kind!=='me');cur=S.rooms[0].id;view='all';document.body.classList.add('shared');track('member_open',{u:r.user});return true}catch(e){return false}}
+// the neighbour card
+let nbT=0,nbSeq=0;
+function nbRow(r,i){const me=MB&&MB.u===r.username;return `<li><button class="nbRow${me?' me':''}" type="button" data-u="${esc(r.username)}">${i!=null?`<span class="nbRk px">${['🥇','🥈','🥉'][i]||i+1}</span>`:''}<span class="nbNm"><b>@${esc(r.username)}${me?' (나)':''}</b><small>${esc(r.title||'이름 없는 집')}</small></span><span class="nbV">👁 ${(+r.views||0).toLocaleString()}</span></button></li>`}
+function nbBind(el){el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>nbGo(b.dataset.u))}
+function nbGo(u){track('nb_open',{u});if(MVIEW&&MVIEW.user===u){nbShow(false);return}location.hash='#u='+encodeURIComponent(u)}
+async function nbTop(){const el=$('nbTop');if(!MB_OK()){el.innerHTML='<li class="muted">이웃집 구경은 sujinjung.com/myminizip 에서 할 수 있어요.</li>';return}
+ el.innerHTML='<li class="muted">불러오는 중…</li>';try{const L=await rpc('top_houses',{p_n:5})||[];el.innerHTML=L.length?L.map((r,i)=>nbRow(r,i)).join(''):'<li class="muted">아직 올라온 집이 없어요. 첫 번째 집이 되어 보세요!</li>';nbBind(el)}catch(e){el.innerHTML='<li class="muted">지금은 순위를 불러올 수 없어요.</li>'}}
+async function nbSearch(q){const el=$('nbRes'),my=++nbSeq;q=(q||'').trim().replace(/^@/,'');if(!q){el.innerHTML='';return}if(!MB_OK())return;
+ try{const L=await rpc('search_members',{p_q:q})||[];if(my!==nbSeq)return;el.innerHTML=L.length?`<ul id="nbList" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px">${L.map(r=>nbRow(r)).join('')}</ul>`:`<p class="muted">'${esc(q)}' 아이디의 집이 없어요.</p>`;nbBind(el);track('nb_search',{n:L.length})}catch(e){if(my===nbSeq)el.innerHTML='<p class="muted">지금은 찾을 수 없어요. 잠시 뒤 다시 해 주세요.</p>'}}
+function nbShow(on){const b=$('nb');if(on==null)on=b.hidden;b.hidden=!on;$('nbBtn').setAttribute('aria-expanded',on);if(on){$('nb').style.setProperty('--nbTop',($('bar').getBoundingClientRect().bottom+10)+'px');$('nbMine').textContent=MB?`🏠 @${MB.u} 내 집 관리`:'🏠 내 집도 올리기';nbTop();nbSearch($('nbQ').value)}}
+$('nbBtn').onclick=()=>nbShow();$('nbX').onclick=()=>nbShow(false);
+$('nbQ').oninput=()=>{clearTimeout(nbT);nbT=setTimeout(()=>nbSearch($('nbQ').value),250)};
+$('nbForm').onsubmit=e=>{e.preventDefault();clearTimeout(nbT);nbSearch($('nbQ').value)};
+$('nbMine').onclick=()=>mbOpen();
+// my membership
+let mbJoin=true,pubT=0,pubBusy=false;
+function mbTab(j){mbJoin=j;$('mbJoinT').setAttribute('aria-pressed',j);$('mbLoginT').setAttribute('aria-pressed',!j);$('mbCode').hidden=!j;$('mbPw').autocomplete=j?'new-password':'current-password';$('mbGo').textContent=j?'시작하기':'로그인';$('mbMsg').textContent=''}
+$('mbJoinT').onclick=()=>mbTab(true);$('mbLoginT').onclick=()=>mbTab(false);
+async function mbRefresh(){$('mbOut').hidden=!!MB;$('mbIn').hidden=!MB;if(!MB)return;$('mbTitle').value=S.title||'';$('mbPick').hidden=!!MB.sync;
+ $('mbStat').innerHTML=`<b>@${esc(MB.u)}</b> 로 들어와 있어요.`;try{const r=await rpc('member_me',{p_token:MB.t});if(!r||!r.ok){MB=null;mbSave();$('mbMsg').textContent='다시 로그인해 주세요.';mbRefresh();return}
+  $('mbStat').innerHTML=`<b>@${esc(r.user)}</b> · 👁 조회수 <b>${(+r.views||0).toLocaleString()}</b>${r.updated?` · ${relTime(r.updated)} 올림`:' · 아직 안 올렸어요'}`;MB.pub=r.published;if(!r.published&&!MB.sync){MB.sync=1;mbSave();$('mbPick').hidden=true}}catch(e){}}
+function mbOpen(){if(SHARED){toast('<span>내 집은 내 집 화면에서 올릴 수 있어요.</span>',[['내 집으로 가기',()=>{location.href=location.pathname+'#visit'}]],4000);return}
+ $('mbBox').hidden=false;$('mbMsg').textContent=MB_OK()?'':'집 올리기는 sujinjung.com/myminizip 에서 할 수 있어요.';mbTab(mbJoin);mbRefresh();(MB?$('mbTitle'):$(mbJoin?'mbCode':'mbUser')).focus();track('member_box')}
+$('mbX').onclick=()=>$('mbBox').hidden=true;
+const MB_ERR={bad_code:'초대 코드가 맞지 않아요.',used_code:'이미 쓴 초대 코드예요.',bad_name:'아이디는 2~16자의 한글, 영문 소문자, 숫자, _ . 만 쓸 수 있어요.',taken:'이미 있는 아이디예요. 다른 아이디를 골라 주세요.',bad_pw:'비밀번호는 6자 이상으로 해 주세요.',bad_login:'아이디나 비밀번호가 맞지 않아요.'};
+$('mbForm').onsubmit=async e=>{e.preventDefault();if(!MB_OK()){$('mbMsg').textContent='집 올리기는 sujinjung.com/myminizip 에서 할 수 있어요.';return}
+ const u=$('mbUser').value.trim().toLowerCase().replace(/^@/,''),pw=$('mbPw').value,c=$('mbCode').value.trim().toUpperCase();
+ if(mbJoin&&!c){$('mbMsg').textContent='초대 코드를 넣어 주세요.';return}if(!/^[a-z0-9_.가-힣]{2,16}$/.test(u)){$('mbMsg').textContent=MB_ERR.bad_name;return}if(pw.length<6){$('mbMsg').textContent=MB_ERR.bad_pw;return}
+ $('mbGo').disabled=true;$('mbMsg').textContent='잠시만요…';try{const r=mbJoin?await rpc('join_member',{p_code:c,p_user:u,p_pw:pw,p_vid:VID}):await rpc('login_member',{p_user:u,p_pw:pw,p_vid:VID});
+  if(!r||!r.ok){$('mbMsg').textContent=MB_ERR[r&&r.err]||'지금은 할 수 없어요. 잠시 뒤 다시 해 주세요.';$('mbGo').disabled=false;return}
+  MB={u:r.user,t:r.token,sync:mbJoin?1:0};mbSave();$('mbPw').value='';track(mbJoin?'member_join':'member_login');
+  if(mbJoin){await publishNow();confetti&&confetti();sfx('chime');$('mbMsg').textContent=`환영해요! 이제 누구나 '@${r.user}' 로 내 집을 찾아 구경할 수 있어요.`}else $('mbMsg').textContent='로그인했어요.';
+  await mbRefresh();if(!MB.pub&&!mbJoin){await publishNow();await mbRefresh()}}catch(err){$('mbMsg').textContent='지금은 할 수 없어요. 잠시 뒤 다시 해 주세요.'}$('mbGo').disabled=false};
+async function publishNow(){if(!MB||SHARED||!MB_OK()||pubBusy)return false;clearTimeout(pubT);pubT=0;pubBusy=true;try{const h=houseForLink();const r=await rpc('publish_house',{p_token:MB.t,p_title:S.title||'',p_layout:h});
+  if(r&&r.ok){MB.sync=1;MB.at=Date.now();mbSave();track('member_publish',{rooms:h.rooms.length,items:h.items.length});return true}
+  if(r&&r.err==='login'){MB=null;mbSave()}if(!$('mbBox').hidden)$('mbMsg').textContent=r&&r.err==='bad_layout'?'집이 너무 커서 올릴 수 없어요.':'올리지 못했어요. 다시 로그인해 주세요.';return false}catch(e){return false}finally{pubBusy=false}}
+function pubSoon(){if(!MB||!MB.sync||SHARED)return;clearTimeout(pubT);pubT=setTimeout(publishNow,20000)}
+{const _s=save;save=function(){_s.apply(this,arguments);pubSoon()}}
+addEventListener('pagehide',()=>{if(pubT&&MB&&MB.sync&&!SHARED){try{const h=JSON.stringify({p_token:MB.t,p_title:S.title||'',p_layout:houseForLink()});if(h.length<60000)fetch(BEACON.url+'/rest/v1/rpc/publish_house',{method:'POST',keepalive:true,headers:{apikey:BEACON.key,'Content-Type':'application/json'},body:h})}catch(e){}}});
+$('mbNow').onclick=async()=>{$('mbNow').disabled=true;$('mbMsg').textContent='올리는 중…';const ok=await publishNow();$('mbMsg').textContent=ok?'올렸어요! ✨':$('mbMsg').textContent;$('mbNow').disabled=false;mbRefresh()};
+$('mbTitle').onchange=()=>{snap();S.title=$('mbTitle').value.trim().slice(0,40);save()};
+$('mbView').onclick=()=>{publishNow().then(()=>{location.href=location.pathname+'#u='+encodeURIComponent(MB.u)})};
+$('mbCopy').onclick=async()=>{const u=SITE+'#u='+encodeURIComponent(MB.u);try{await navigator.clipboard.writeText(u);$('mbMsg').textContent='주소를 복사했어요: '+u}catch(e){$('mbMsg').textContent=u}};
+$('mbPull').onclick=async()=>{clearTimeout(pubT);pubT=0;try{const r=await rpc('get_house',{p_user:MB.u,p_vid:VID});if(r&&r.ok&&valid(r.layout)){const keep={photos:S.photos,petSeen:1};const h=Object.assign(fixIds(r.layout),keep);if(r.title)h.title=r.title;MB.sync=1;mbSave();try{localStorage.setItem(KEY,JSON.stringify(h))}catch(e){}location.href=location.pathname+'#visit';location.reload()}}catch(e){$('mbMsg').textContent='가져오지 못했어요.'}};
+$('mbPush').onclick=async()=>{MB.sync=1;mbSave();$('mbMsg').textContent='올리는 중…';const ok=await publishNow();$('mbMsg').textContent=ok?'이 기기의 집으로 올렸어요.':$('mbMsg').textContent;mbRefresh()};
+$('mbOutB').onclick=()=>{if(MB)rpc('logout_member',{p_token:MB.t}).catch(()=>{});MB=null;mbSave();clearTimeout(pubT);pubT=0;mbRefresh();$('mbMsg').textContent='로그아웃했어요.'};
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('mbBox').hidden){$('mbBox').hidden=true;e.stopPropagation()}else if(!$('nb').hidden&&!e.target.closest('input,textarea')){nbShow(false)}},true);
+if(MB&&MB.sync&&!SHARED&&MB_OK())setTimeout(()=>{if(!MB.at||Date.now()-MB.at>6e4)publishNow()},4000);
+
 // ---------- first-time flow: 30초 만에 내 집 ----------
 const PLANS={
  one:{n:'원룸',d:'방 하나에 주방과 욕실',open:[],rooms:[['main','원룸',0,0,5.4,4.6,'back','main+kitchen'],['bath','욕실',3.6,3.0,1.8,1.6,'none','bath']]},
@@ -2384,7 +2511,7 @@ function loop(t){requestAnimationFrame(loop);if(document.hidden)return;
  S.items.forEach(i=>{if(i.kind==='sprite'){const g=objs.get(i.id);const q=g&&g.children.find(c=>c.userData.bill);if(q)q.rotation.y=yaw-(i.rot||0)*Math.PI/180}});
  dayTick(t);tourStep(t);petLife(t);animStep(t);camStep(t);skyStep(t);updateLabels();posCard();affPos();if(selBox)selBox.update();PIPE.render(scene,cam);if(REC)REC.draw();meRender()}
 
-Promise.all([sharedIn().then(ok=>ok||houseIn()),fetch('products.json').then(r=>r.json()).then(list=>{PL=list;list.forEach(p=>P[p.slug]=p)}).catch(()=>{}),]).finally(()=>{
+Promise.all([memberIn().then(ok=>ok||sharedIn()).then(ok=>ok||houseIn()),fetch('products.json').then(r=>r.json()).then(list=>{PL=list;list.forEach(p=>P[p.slug]=p)}).catch(()=>{}),]).finally(()=>{
  prodOptions();renderCat();rebuildAll();setMode(SHARED?'visit':mode);loadPhotos();if(SHARED){sharedUI();track('shared_open',{sid:S.sid||null,items:S.items.length})}$('load').remove();requestAnimationFrame(loop);if(mode==='edit'&&!SHARED&&FIRST_RUN)openOb();else if(mode==='edit'&&!S.petSeen&&!SHARED)openMe();dayApply(true)});
 }
 </script>
