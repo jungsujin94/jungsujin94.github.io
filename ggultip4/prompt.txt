@@ -1,0 +1,36 @@
+Claude, build me an Instagram dashboard as an artifact!
+I run a [my niche: e.g. home & interior] account and only have a little time for Instagram after work.
+Don't explain at length in the chat. Give me a page I can start using right away.
+Write all the text on the page in Korean.
+
+[Design]
+- Soft colors slowly drifting in the background, with see-through glass cards on top
+- Numbers count up from 0, and calendar cells pop in one by one
+- Looks good on a phone too
+
+1. Upload calendar
+- Show posted days, empty days and today on a calendar. Put the reel cover on each posted day, and tap it to open the original reel
+- At the top: posts this month, empty days, days since the last post, and views in the last 30 days
+- Views, likes and comments for each reel
+  → If Claude in Chrome (the Chrome extension) is connected, read them straight from the Reels tab of my Instagram profile
+  → If not, let me upload Insights screenshots and read the numbers from them
+- Read saves, shares and follows from each post's Insights page at instagram.com/insights/media/<post id>/ (Claude in Chrome). If you can't read them, write 'needs checking'
+
+2. DM inbox
+When I upload DM screenshots or paste messages, sort them into collab/ad offers / questions / just messages.
+For questions that come up often, draft a reply too, with a copy button!
+
+3. Daily Reels trends
+When I press the button, search the web and pick 3 each: global / Korea / my niche.
+One line each on why it's trending and how my account could use it. Include source links.
+
+4. Content ideas
+Look at the trends + how my reels performed + the empty days on the calendar, and give me 3 ideas a day.
+Title / format / hook for the first 3 seconds / shot checklist / upload date.
+Mark the dates on the calendar with a dotted outline,
+and add one line each on why my best and weakest reels did what they did.
+
+[Rules]
+- Save everything so it's still there when I reopen the page.
+- Don't make anything up. If you don't know, write 'needs checking'.
+- When you're done, tell me how to use it in just 3 lines!
