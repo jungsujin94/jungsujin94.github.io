@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hachizip 릴스 캘린더</title>
+<meta name="claude:search" content="인스타그램 계정 운영 대시보드. 릴스 커버가 들어간 업로드 캘린더에 게시일과 빈 날을 표시하고, 릴스별 조회수·좋아요·댓글수를 보여주며, DM 분류와 답장 초안, 릴스 트렌드, 콘텐츠 아이디어를 Claude에게 받아 볼 수 있다. 짙은 초록과 머스터드 빛이 번지는 배경 위의 유리 카드, 콘텐츠 캘린더, 크리에이터 플래너.">
+<style>@font-face{font-family:'Wanted Sans Variable';font-weight:400 900;font-display:swap;src:url('fonts/WantedSansVariable.woff2') format('woff2-variations'),url('fonts/WantedSansVariable.woff2') format('woff2')}@font-face{font-family:'Paperlogy';font-weight:100 350;font-display:swap;src:url('fonts/Paperlogy-3Light.woff2') format('woff2')}@font-face{font-family:'Paperlogy';font-weight:351 900;font-display:swap;src:url('fonts/Paperlogy-4Regular.woff2') format('woff2')}</style>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3ee,#0c1410);--ink:light-dark(#122019,#eaf2ec);--soft:light-dark(#53665b,#a3b8ab);
+--o1:light-dark(#9fd3b2,#1d5a3c);--o2:light-dark(#ffd98a,#6b5214);--o3:light-dark(#f6c3c8,#4a2a3a);
+--g:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.07));--g2:light-dark(rgba(255,255,255,.3),rgba(255,255,255,.03));
+--edge:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.14));--line:light-dark(rgba(18,32,25,.1),rgba(255,255,255,.1));
+--green:#1f4a35;--green-b:light-dark(#1f4a35,#7fd4a4);--mus:#f0b429;--red:#d64b3c;--ease:cubic-bezier(.22,1,.36,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Wanted Sans Variable","Wanted Sans",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.sky i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.sky i:nth-child(1){width:52vmax;height:52vmax;left:-14vmax;top:-16vmax;background:var(--o1);animation:da 24s ease-in-out infinite alternate}
+.sky i:nth-child(2){width:40vmax;height:40vmax;right:-12vmax;top:18vmax;background:var(--o2);opacity:.7;animation:db 30s ease-in-out infinite alternate}
+.sky i:nth-child(3){width:42vmax;height:42vmax;left:18vmax;bottom:-20vmax;background:var(--o3);opacity:.6;animation:dc 28s ease-in-out infinite alternate}
+@keyframes da{to{transform:translate3d(10vmax,8vmax,0) scale(1.12)}}
+@keyframes db{to{transform:translate3d(-9vmax,12vmax,0) scale(.9)}}
+@keyframes dc{to{transform:translate3d(12vmax,-9vmax,0) scale(1.1)}}
+.glass{position:relative;background:linear-gradient(135deg,var(--g),var(--g2));-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--edge);border-radius:24px;box-shadow:inset 0 1px 0 var(--edge),0 24px 48px -28px rgba(10,30,20,.35)}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.35),transparent 60%)}
+.glass:hover::after{opacity:1}
+main{max-width:1180px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,16px) 64px}
+h1,h2,h3{margin:0;line-height:1.12;letter-spacing:-.035em;font-family:Paperlogy,"Wanted Sans Variable",sans-serif}
+h1{font-size:clamp(32px,5.4vw,50px);font-weight:300;letter-spacing:-.02em}
+h2{font-weight:400!important}h3{font-weight:400}
+h2{font-size:clamp(24px,3.4vw,32px);font-weight:700}
+h3{font-size:17px;font-weight:750}
+p{margin:.3em 0}
+a{color:inherit}
+.sub{color:var(--soft);font-size:15px}
+.note{color:var(--soft);font-size:13px}
+.err{color:var(--red)}
+.hide{display:none!important}
+button{font:inherit;font-size:15px;font-weight:750;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:linear-gradient(180deg,#2c6a4b,var(--green));color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 22px -12px var(--green);transition:transform .35s var(--ease)}
+button:hover{transform:translateY(-2px)}button:active{transform:scale(.97)}
+button.ghost{background:var(--g);color:inherit;border:1px solid var(--edge);box-shadow:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+button:disabled{opacity:.6;cursor:wait;transform:none}
+:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--g);border:1px solid var(--edge);border-radius:14px;padding:10px 14px;min-height:44px;width:100%}
+textarea{min-height:130px;resize:vertical}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px}
+.by{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700;margin-bottom:14px}
+.by i{width:9px;height:9px;border-radius:9px;background:#2fbf71;box-shadow:0 0 0 0 rgba(47,191,113,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.stat{padding:16px 18px}
+.stat b{display:block;font-family:Paperlogy,sans-serif;font-size:clamp(30px,5vw,46px);font-weight:300;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--soft)}
+.stat:first-child b{color:var(--green-b)}
+.nav{display:flex;gap:8px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.nav a{flex:none;text-decoration:none;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px}
+section{margin-top:28px;padding:clamp(18px,3vw,28px)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{font-size:13px;color:var(--soft);text-align:center;font-weight:700}
+.day{aspect-ratio:3/4;border-radius:14px;padding:7px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:inherit;position:relative;overflow:hidden;background:var(--g2);border:1px solid var(--edge);animation:pop .6s var(--ease) both;animation-delay:calc(var(--i)*18ms)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.92)}}
+.day.out{visibility:hidden}
+.day.empty{background:repeating-linear-gradient(135deg,transparent 0 7px,var(--line) 7px 8px),var(--g2)}
+.day.has{color:#fff;border-color:transparent;background:#1f4a35 center/cover no-repeat;background-image:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 40%,rgba(0,0,0,.55)),var(--cv);transition:transform .35s var(--ease)}
+.day.has:hover{transform:scale(1.06);z-index:2}
+.day.today{box-shadow:0 0 0 3px var(--mus) inset}
+.day.planned{outline:2px dashed var(--mus);outline-offset:-2px;background:rgba(240,180,41,.14)}
+.day .n{font-size:13px;font-weight:800}
+.day .v{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;align-self:flex-start;background:rgba(0,0,0,.35);border-radius:6px;padding:0 5px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.day .plan{font-size:12px;line-height:1.2;border:1.5px dashed var(--mus);border-radius:8px;padding:2px 4px;text-decoration:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:rgba(240,180,41,.12)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--soft);margin-top:12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+@media(max-width:600px){.day{padding:4px;border-radius:10px}.day .v{font-size:10px}.day .plan{font-size:10px;border:0;padding:0;background:none;font-weight:800;color:light-dark(#8a5a00,var(--mus))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.reels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.reel{border-radius:18px;overflow:hidden;background:var(--g2);border:1px solid var(--edge);animation:pop .7s var(--ease) both;animation-delay:calc(var(--i)*40ms);display:flex;flex-direction:column}
+.reel a.cv{display:block;aspect-ratio:9/14;background:#1f4a35 center/cover;position:relative}
+.reel a.cv span{position:absolute;left:8px;top:8px;font-size:12px;font-weight:800;color:#fff;background:rgba(0,0,0,.4);border-radius:8px;padding:1px 7px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.reel.best{box-shadow:0 0 0 2px var(--mus),0 18px 40px -16px rgba(240,180,41,.7)}
+.reel.best a.cv span{background:var(--mus);color:#1d1a10}
+.reel .meta{padding:10px 12px 12px;display:grid;gap:4px}
+.reel .t{font-size:14px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reel .nums{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.reel .nums b{color:var(--ink)}
+.reel .nums .fol{color:#1d1a10;background:var(--mus);border-radius:6px;padding:0 6px;font-weight:800}
+.reel input{min-height:36px;padding:4px 10px;font-size:16px;border-radius:10px}
+.reel input::placeholder{color:var(--red);opacity:.85}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px}
+.seg button{min-height:36px;padding:0 14px;font-size:14px;background:transparent;color:inherit;box-shadow:none;border:0}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px}
+.box{padding:16px;border-radius:18px;background:var(--g2);border:1px solid var(--edge)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:14px}
+.col h3{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.col h3 small{font-size:13px;background:var(--g);border:1px solid var(--edge);border-radius:999px;padding:1px 10px}
+.item{background:var(--g);border:1px solid var(--edge);border-radius:16px;padding:13px;margin-bottom:10px;font-size:15px;animation:rise .6s var(--ease) both;animation-delay:calc(var(--i)*90ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.item .who{font-weight:750}
+.reply{margin-top:8px;padding:10px 12px;border-radius:12px;background:light-dark(rgba(31,74,53,.08),rgba(127,212,164,.1));white-space:pre-wrap}
+.copy{min-height:36px;font-size:13px;padding:0 14px;margin-top:8px}
+.idea{padding:18px;border-radius:20px;background:var(--g);border:1px solid var(--edge);animation:rise .7s var(--ease) both;animation-delay:calc(var(--i)*120ms)}
+.idea .date{display:inline-block;background:var(--mus);color:#1d1a10;font-weight:850;font-size:14px;border-radius:8px;padding:2px 9px}
+.idea ul{margin:8px 0 0;padding-left:20px}
+.status{font-size:14px;color:var(--soft);min-height:1.5em;margin-top:8px}
+.sk{height:120px;border-radius:16px;background:linear-gradient(100deg,var(--g2) 30%,var(--g) 50%,var(--g2) 70%);background-size:300% 100%;animation:shim 1.4s linear infinite;margin-bottom:10px;border:1px solid var(--edge)}
+@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>/* sujinjung.com 정적 버전: 캘린더 + 릴스 반응만 */
+#dm,#trends,#ideas,.nav a[href="#dm"],.nav a[href="#trends"],.nav a[href="#ideas"],#reels details,#reels .box:has(#review),#reelGrid input{display:none!important}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<main>
+ <span class="by glass"><i></i><span id="syncl">hachizip 운영실</span></span>
+ <div class="top">
+  <div><h1>hachizip 운영실</h1><p class="sub">업로드 캘린더 · 릴스 반응</p></div>
+ </div>
+ <div class="stats">
+  <div class="stat glass"><b data-n="0" id="sCount">0</b><span id="sCountL">이번 달 게시</span></div>
+  <div class="stat glass"><b data-n="0" id="sEmpty">0</b><span>이번 달 빈 날</span></div>
+  <div class="stat glass"><b id="sLast">–</b><span>마지막 게시 후</span></div>
+  <div class="stat glass"><b data-n="0" id="sViews">0</b><span>최근 30일 조회</span></div>
+ </div>
+ <nav class="nav"><a class="glass" href="#calendar">캘린더</a><a class="glass" href="#reels">릴스 반응</a><a class="glass" href="#dm">DM 정리</a><a class="glass" href="#trends">트렌드</a><a class="glass" href="#ideas">아이디어</a></nav>
+
+ <section class="glass" id="calendar">
+  <div class="bar"><button class="ghost" id="prev" aria-label="이전 달">‹</button><h2 id="month">–</h2><button class="ghost" id="next" aria-label="다음 달">›</button></div>
+  <div class="cal" id="cal"></div>
+  <div class="legend"><span><i style="background:#1f4a35"></i>릴스 올린 날 (누르면 릴스로)</span><span><i style="background:repeating-linear-gradient(135deg,transparent 0 3px,var(--line) 3px 4px)"></i>빈 날</span><span><i style="box-shadow:0 0 0 2px var(--mus) inset"></i>오늘</span><span><i style="border:1.5px dashed var(--mus)"></i>올릴 예정</span></div>
+ </section>
+
+ <section class="glass" id="reels">
+  <div class="top"><div><h2>릴스 반응</h2><p class="sub" id="reelsSub">조회수·좋아요·댓글은 인스타에서 자동으로 가져와요. 저장수는 인사이트에서만 보여서 직접 넣어요.</p></div>
+  <div class="seg glass" role="group" aria-label="정렬"><button id="sNew" aria-pressed="true">최신순</button><button id="sTop" aria-pressed="false">조회순</button></div></div>
+  <div class="box" style="margin:14px 0"><h3>반응 한 줄 평</h3><p id="review" class="sub">아이디어를 받으면 제일 좋았던 릴스·아쉬웠던 릴스의 이유가 여기 나와요.</p></div>
+  <div class="reels" id="reelGrid"></div>
+  <div class="row"><button class="ghost" id="moreBtn">더 보기</button></div>
+  <details class="box" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">저장수 · 게시물 직접 넣기</summary>
+   <div class="grid2">
+    <div><p class="note">게시물 인사이트 스크린샷을 올리면 저장수까지 읽어서 넣어요.</p><div class="row"><input type="file" id="insFile" accept="image/png,image/jpeg,image/webp" multiple aria-label="인사이트 스크린샷"></div><p class="status" id="insStatus"></p></div>
+    <div><div class="row"><input id="addurl" placeholder="릴스 링크 (instagram.com/reel/…)" aria-label="릴스 링크"></div><div class="row"><input id="adddate" type="date" aria-label="게시일" style="flex:1"><input id="addtitle" placeholder="제목" aria-label="제목" style="flex:2"></div><div class="row"><button id="addBtn">추가</button></div><p class="status" id="addStatus"></p></div>
+   </div>
+  </details>
+ </section>
+
+ <section class="glass" id="dm">
+  <h2>DM 정리함</h2>
+  <p class="sub">클로드는 인스타 DM에 직접 들어갈 수 없어요. 스크린샷을 올리거나 내용을 붙여넣으면 나눠 드려요. 결과는 저장하지 않아요.</p>
+  <div class="grid2">
+   <textarea id="dmtext" placeholder="DM 내용을 붙여넣어 주세요. 여러 개면 줄을 띄워서요." aria-label="DM 내용"></textarea>
+   <div class="box"><input type="file" id="dmFile" accept="image/png,image/jpeg,image/webp" multiple aria-label="DM 스크린샷"><div class="row"><button id="dmBtn">정리하기</button></div><p class="status" id="dmStatus"></p></div>
+  </div>
+  <div class="cols" id="dmOut"></div>
+ </section>
+
+ <section class="glass" id="trends">
+  <div class="top"><div><h2>매일 릴스 트렌드</h2><p class="sub" id="trendDate">해외 · 국내 · 내 분야 3개씩. 웹 검색 기준이라 인스타 안 트렌드와 다를 수 있어요.</p></div><button id="trendBtn">오늘 트렌드 받기</button></div>
+  <div class="row"><label for="niche" class="note" style="flex:none">내 분야</label><input id="niche" value="집·인테리어, 강아지(하치)와 사는 집, 살림템" style="flex:1"></div>
+  <p class="status" id="trendStatus"></p>
+  <div class="cols" id="trendOut"></div>
+ </section>
+
+ <section class="glass" id="ideas">
+  <div class="top"><div><h2>콘텐츠 아이디어</h2><p class="sub">트렌드 + 내 릴스 반응 + 캘린더 빈 날을 보고 3개. 날짜가 캘린더에 점선으로 들어가요.</p></div><button id="ideaBtn">아이디어 3개 받기</button></div>
+  <p class="status" id="ideaStatus"></p>
+  <div class="grid2" id="ideaOut"></div>
+ </section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const now=new Date();now.setHours(0,0,0,0);
+const TODAY=ymd(now);
+const fmt=n=>n==null?'–':Number(n).toLocaleString('ko-KR');
+const num=v=>v===null||v===undefined||v===''?null:Number(v);
+const link=p=>{const u=p.url||(p.code?`https://www.instagram.com/reel/${p.code}/`:'');return /^https:\/\//.test(u)?u:''};
+const cover=p=>p.cover&&/^covers\/[\w-]+\.jpg$/.test(p.cover)?p.cover:'';
+const strip=p=>{const{id,...r}=p;return r};
+const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let db=null,sample=null,auto=[],extra={},posts=[],ideas=null,trends=null,shown=12,sort='new',synced='';
+const view=new Date(now.getFullYear(),now.getMonth(),1);
+
+function merge(){
+ const m=new Map(auto.map(a=>[a.code,{...a,id:a.code}]));
+ for(const[id,e]of Object.entries(extra)){const b=m.get(id)||{id};for(const k in e)if(e[k]!=null&&!(k in b&&b[k]!=null&&['views','likes','comments','date','saves','shares','follows'].includes(k)))b[k]=e[k];m.set(id,b)}
+ posts=[...m.values()].filter(p=>p.date);
+}
+
+function count(el,to){
+ const t=Number(to)||0;el.dataset.n=t;
+ if(!motion){el.textContent=fmt(t);return}
+ const from=Number(el.dataset.from||0),t0=performance.now();el.dataset.from=t;
+ const step=x=>{const k=Math.min(1,(x-t0)/1600),e=1-(1-k)**3;el.textContent=fmt(Math.round(from+(t-from)*e));if(k<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+
+function stats(){
+ const m=`${view.getFullYear()}-${pad(view.getMonth()+1)}`;
+ const inM=posts.filter(p=>p.date.startsWith(m)),days=new Set(inM.map(p=>p.date));
+ const last=new Date(view.getFullYear(),view.getMonth()+1,0),end=last<now?last:now;
+ let empty=0;for(let d=new Date(view);d<=end;d.setDate(d.getDate()+1))if(!days.has(ymd(d)))empty++;
+ count($('#sCount'),inM.length);$('#sCountL').textContent=`${view.getMonth()+1}월 게시`;
+ count($('#sEmpty'),view>now?0:empty);
+ const past=posts.map(p=>p.date).filter(d=>d<=TODAY).sort();
+ $('#sLast').textContent=past.length?Math.round((now-pd(past.at(-1)))/864e5)+'일':'–';
+ const since=ymd(new Date(now.getTime()-30*864e5));
+ count($('#sViews'),posts.filter(p=>p.date>=since).reduce((s,p)=>s+(num(p.views)||0),0));
+}
+
+function cal(){
+ $('#month').textContent=`${view.getFullYear()}년 ${view.getMonth()+1}월`;
+ const first=view.getDay(),n=new Date(view.getFullYear(),view.getMonth()+1,0).getDate(),plans=ideas?.items||[];
+ let h=['일','월','화','수','목','금','토'].map(d=>`<div class="dow">${d}</div>`).join(''),k=0;
+ for(let i=0;i<first;i++)h+='<div class="day out"></div>';
+ for(let i=1;i<=n;i++){
+  const ds=ymd(new Date(view.getFullYear(),view.getMonth(),i)),ps=posts.filter(p=>p.date===ds),pl=plans.filter(x=>x.date===ds),p=ps[0];
+  const cls=['day',p?'has':(ds<=TODAY?'empty':''),ds===TODAY?'today':'',pl.length&&!p?'planned':''].join(' ');
+  const st=`--i:${k++}${p&&cover(p)?`;--cv:url('${cover(p)}')`:''}`;
+  const top=`<span class="n">${i}</span>`,bot=p?`<span class="v">${num(p.views)!=null?'▶ '+fmt(p.views):esc(ps.length>1?ps.length+'개':'')}</span>`:pl.map(x=>`<a class="plan" href="#ideas" title="${esc(x.title)}">${esc(x.title)}</a>`).join('');
+  h+=p&&link(p)?`<a class="${cls}" style="${st}" href="${esc(link(p))}" target="_blank" rel="noopener" aria-label="${ds} ${esc(p.title)}">${top}${bot}</a>`:`<div class="${cls}" style="${st}">${top}${bot}</div>`;
+ }
+ $('#cal').innerHTML=h;stats();
+}
+
+function grid(){
+ const list=[...posts].sort(sort==='top'?(a,b)=>(num(b.views)||0)-(num(a.views)||0):(a,b)=>b.date.localeCompare(a.date));
+ const recent=posts.filter(p=>p.date>=ymd(new Date(now.getTime()-90*864e5))&&num(p.views)!=null);
+ const best=recent.length?recent.reduce((a,b)=>num(b.views)>num(a.views)?b:a):null;
+ $('#reelGrid').innerHTML=list.slice(0,shown).map((p,i)=>`<article class="reel${p===best?' best':''}" style="--i:${i%12}"><a class="cv" href="${esc(link(p))}" target="_blank" rel="noopener" style="${cover(p)?`background-image:url('${cover(p)}')`:''}" aria-label="${esc(p.title)} 릴스 열기"><span>${p===best?'최근 90일 최고 · ':''}▶ ${fmt(p.views)}</span></a><div class="meta"><span class="note">${esc(p.date)}</span><span class="t">${esc(p.title)}</span><span class="nums"><span>좋아요 <b>${fmt(p.likes)}</b></span><span>댓글 <b>${fmt(p.comments)}</b></span>${num(p.saves)!=null&&p.shares!=null?`<span>저장 <b>${fmt(p.saves)}</b></span><span>공유 <b>${fmt(p.shares)}</b></span>${p.follows?`<span class="fol">팔로우 +${fmt(p.follows)}</span>`:''}`:''}</span>${num(p.saves)!=null&&p.shares!=null?'':`<input inputmode="numeric" data-id="${esc(p.id)}" value="${num(p.saves)??''}" placeholder="저장수 확인 필요" aria-label="${esc(p.title)} 저장수">`}</div></article>`).join('');
+ $('#moreBtn').classList.toggle('hide',shown>=list.length);
+}
+function render(){cal();grid()}
+
+$('#prev').onclick=()=>{view.setMonth(view.getMonth()-1);cal()};
+$('#next').onclick=()=>{view.setMonth(view.getMonth()+1);cal()};
+$('#moreBtn').onclick=()=>{shown+=24;grid()};
+for(const[id,v]of[['#sNew','new'],['#sTop','top']])$(id).onclick=()=>{sort=v;$('#sNew').setAttribute('aria-pressed',v==='new');$('#sTop').setAttribute('aria-pressed',v==='top');shown=12;grid()};
+
+async function saveExtra(id,fields){
+ if(!db)throw new Error('저장소에 연결되지 않았어요');
+ const cur=extra[id]||{};await db.doc('posts/'+id).set({...strip(cur),...fields});
+}
+$('#reelGrid').addEventListener('change',async e=>{
+ const t=e.target;if(!t.dataset.id)return;const v=t.value.replace(/[^\d]/g,'');
+ try{await saveExtra(t.dataset.id,{saves:v===''?null:Number(v)})}catch(err){t.value='';t.placeholder='저장 실패'}
+});
+
+$('#addBtn').onclick=async()=>{
+ const u=$('#addurl').value.trim(),d=$('#adddate').value,t=$('#addtitle').value.trim(),m=u.match(/instagram\.com\/(?:[\w.]+\/)?(?:reels?|p)\/([\w-]+)/);
+ if(!m||!d){$('#addStatus').textContent='릴스 링크와 날짜를 넣어주세요.';return}
+ try{await saveExtra(m[1],{code:m[1],date:d,title:t||'새 게시물',url:`https://www.instagram.com/reel/${m[1]}/`});$('#addStatus').textContent='추가했어요.';$('#addurl').value=$('#addtitle').value=''}
+ catch(err){$('#addStatus').textContent='저장 실패: '+(err.message||err.code)}
+};
+
+const AI_OFF='클로드 호출을 쓸 수 없는 화면이에요. claude.ai에서 열어주세요.';
+const fail=(st,err)=>{$(st).innerHTML=`<span class="err">${esc(err.code==='rate_limited'?'잠시 후 다시 해주세요.':err.code==='not_granted'?'클로드 사용을 허용해야 해요.':'실패: '+(err.message||err.code))}</span>`};
+const skel=(sel,n)=>{$(sel).innerHTML=Array.from({length:n},()=>'<div><div class="sk"></div><div class="sk" style="height:80px"></div></div>').join('')};
+const think=(sel,msg)=>{$(sel).innerHTML=`<span class="dots">${esc(msg)}</span>`};
+
+$('#insFile').onchange=async e=>{
+ const files=[...e.target.files];if(!files.length)return;
+ if(!sample){$('#insStatus').textContent=AI_OFF;return}
+ const lim=await sample.limits().catch(()=>({}));
+ if(!lim.images){$('#insStatus').textContent='이 화면에서는 이미지 읽기를 쓸 수 없어요.';return}
+ think('#insStatus','읽는 중');const out=[];
+ for(const f of files){
+  try{
+   const r=await sample.json(`이 이미지는 인스타그램 게시물 인사이트 화면이야. 보이는 숫자만 읽어줘. 안 보이거나 확실하지 않으면 null. 게시일은 YYYY-MM-DD (연도가 없으면 ${now.getFullYear()}년, 오늘 ${TODAY} 이후면 전년도). JSON만: {"date":"YYYY-MM-DD"|null,"saves":number|null,"shares":number|null}`,{images:[f],modelTier:'default'});
+   const hit=posts.filter(p=>p.date===r?.date);
+   if(hit.length===1&&Number.isFinite(r.saves)){await saveExtra(hit[0].id,{saves:r.saves});out.push(`${hit[0].title}: 저장 ${r.saves} 넣었어요.`)}
+   else out.push(`${r?.date||'날짜 못 읽음'} — ${hit.length>1?'같은 날 릴스가 여러 개라':'맞는 릴스를 못 찾아서'} 직접 넣어주세요 (저장 ${r?.saves??'?'}).`);
+  }catch(err){out.push('실패: '+(err.message||err.code))}
+ }
+ $('#insStatus').textContent=out.join(' / ');e.target.value='';
+};
+
+$('#dmBtn').onclick=async()=>{
+ const b=$('#dmBtn'),txt=$('#dmtext').value.trim(),files=[...$('#dmFile').files];
+ if(!sample){$('#dmStatus').textContent=AI_OFF;return}
+ if(!txt&&!files.length){$('#dmStatus').textContent='DM 내용이나 스크린샷을 넣어주세요.';return}
+ b.disabled=true;think('#dmStatus','클로드가 나누는 중');skel('#dmOut',3);
+ try{
+  const opts={modelTier:'default'};
+  if(files.length){const lim=await sample.limits();if(lim.images)opts.images=files}
+  const r=await sample.json(`너는 집·인테리어 인스타그램 계정 hachizip의 DM 정리 도우미야. 아래 DM(텍스트${opts.images?'와 첨부 스크린샷':''})을 메시지별로 나눠서 분류해줘.
+분류: "협업·광고 제안" / "문의" / "그냥 메시지".
+자주 오는 문의(제품 정보, 구매처, 사이즈 등)와 협업 제안에는 답장 초안을 써줘. 말투: 친근한 존댓말, 짧게, 이모지 0~1개. 모르는 사실(가격, 일정, 단가)은 지어내지 말고 [확인 필요]로 남겨.
+JSON만: {"items":[{"from":"보낸 사람 또는 '알 수 없음'","category":"협업·광고 제안|문의|그냥 메시지","summary":"한 줄 요약","reply":"답장 초안 또는 빈 문자열"}]}
+
+DM 텍스트:
+${txt||'(스크린샷만 있음)'}`,opts);
+  const cats=['협업·광고 제안','문의','그냥 메시지'],items=r?.items||[];let k=0;
+  $('#dmOut').innerHTML=cats.map(c=>{const xs=items.filter(i=>i.category===c);return `<div class="col"><h3>${c}<small>${xs.length}</small></h3>${xs.map(i=>`<div class="item" style="--i:${k++}"><div class="who">${esc(i.from)}</div><div>${esc(i.summary)}</div>${i.reply?`<div class="reply">${esc(i.reply)}</div><button class="ghost copy" data-copy="${esc(i.reply)}">답장 복사</button>`:''}</div>`).join('')||'<p class="note">없음</p>'}</div>`}).join('');
+  $('#dmStatus').textContent=`${items.length}개 정리했어요.`;
+ }catch(err){fail('#dmStatus',err);$('#dmOut').innerHTML=''}
+ b.disabled=false;
+};
+document.addEventListener('click',async e=>{
+ const c=e.target.closest('[data-copy]');if(!c)return;
+ try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent='복사됨'}catch{c.textContent='복사 안 됨 — 길게 눌러 복사'}
+});
+
+function drawTrends(){
+ if(!trends){$('#trendOut').innerHTML='<p class="note">아직 받은 트렌드가 없어요. 위 버튼을 눌러주세요.</p>';return}
+ $('#trendDate').textContent=`${trends.date} 기준 · 웹 검색 결과라 인스타 안 트렌드와 다를 수 있어요.`;
+ let k=0;
+ $('#trendOut').innerHTML=[['overseas','해외'],['domestic','국내'],['mine','내 분야']].map(([key,l])=>`<div class="col"><h3>${l}<small>${(trends[key]||[]).length}</small></h3>${(trends[key]||[]).map(t=>`<div class="item" style="--i:${k++}"><div class="who">${esc(t.title)}</div><div>${esc(t.why)}</div><div class="reply">${esc(t.how)}</div>${/^https?:\/\//.test(t.url||'')?`<a class="note" href="${esc(t.url)}" target="_blank" rel="noopener">출처</a>`:'<span class="note">출처 확인 필요</span>'}</div>`).join('')}</div>`).join('');
+}
+
+$('#trendBtn').onclick=async()=>{
+ const b=$('#trendBtn');
+ if(!sample){$('#trendStatus').textContent=AI_OFF;return}
+ b.disabled=true;think('#trendStatus','웹에서 찾는 중 (1분 정도)');skel('#trendOut',3);
+ try{
+  const lim=await sample.limits(),niche=$('#niche').value.trim();
+  const r=await sample.json(`오늘은 ${TODAY}. 최근 1~2주 인스타그램 릴스 트렌드(포맷, 편집 방식, 사운드, 밈, 주제)를 웹에서 찾아서 해외 3개 / 국내 3개 / "${niche}" 분야 3개를 골라줘.
+각각: 왜 뜨는지 한 줄, 집·인테리어 계정이 어떻게 가져오면 좋을지 한 줄, 출처 URL.
+확실하지 않은 건 지어내지 말고 why에 '확인 필요'라고 써. 출처가 없으면 url은 빈 문자열.
+JSON만: {"overseas":[{"title":"","why":"","how":"","url":""}],"domestic":[...],"mine":[...]}`,{webSearch:!!lim.webSearch,modelTier:'default'});
+  trends={...r,date:TODAY};
+  if(db)await db.doc('trends/latest').set(trends);
+  drawTrends();$('#trendStatus').textContent=lim.webSearch?'':'이 화면에서는 웹 검색을 못 해서 클로드가 아는 범위에서 골랐어요.';
+ }catch(err){fail('#trendStatus',err);drawTrends()}
+ b.disabled=false;
+};
+
+function drawIdeas(){
+ if(!ideas){$('#ideaOut').innerHTML='<p class="note">아직 받은 아이디어가 없어요.</p>';return}
+ $('#review').textContent=ideas.review||'—';
+ $('#ideaOut').innerHTML=(ideas.items||[]).map((x,i)=>`<div class="idea" style="--i:${i}"><span class="date">${esc(x.date)} 업로드</span><h3 style="margin-top:10px">${esc(x.title)}</h3><p class="note">${esc(x.format)}</p><p><b>첫 3초</b> ${esc(x.hook)}</p><p class="note">${esc(x.why)}</p><ul>${(x.checklist||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`).join('');
+}
+
+$('#ideaBtn').onclick=async()=>{
+ const b=$('#ideaBtn');
+ if(!sample){$('#ideaStatus').textContent=AI_OFF;return}
+ b.disabled=true;think('#ideaStatus','내 릴스 반응을 보고 생각하는 중');skel('#ideaOut',3);
+ try{
+  const recent=[...posts].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20).map(p=>({date:p.date,title:p.title,views:num(p.views),likes:num(p.likes),comments:num(p.comments),saves:num(p.saves),shares:p.shares??null,follows:p.follows??null}));
+  const r=await sample.json(`너는 집·인테리어 인스타그램 계정 hachizip(강아지 하치와 사는 집, 제품 리뷰 릴스, 꿀팁 릴스)의 콘텐츠 기획자야. 목표는 팔로워 3,000명.
+오늘: ${TODAY}. 분야: ${$('#niche').value.trim()}
+최근 릴스(null=모름): ${JSON.stringify(recent)}
+오늘의 트렌드: ${JSON.stringify(trends||'아직 없음')}
+
+1) 콘텐츠 아이디어 3개: 제목 / 포맷(길이, 촬영 방식) / 첫 3초 훅 / 촬영할 거 체크리스트 4~6개 / 왜 이게 될지 한 줄 / 올릴 날짜(오늘 이후, 기존 게시일과 겹치지 않게, 빈 날을 채우는 쪽으로, YYYY-MM-DD).
+2) review: 조회수가 있는 릴스 중 제일 반응 좋았던 거 하나와 아쉬웠던 거 하나를 왜 그랬는지 한 줄씩 (제목 포함).
+모르는 건 지어내지 마.
+JSON만: {"review":"","items":[{"title":"","format":"","hook":"","checklist":[""],"why":"","date":"YYYY-MM-DD"}]}`,{modelTier:'complex'});
+  ideas={...r,made:TODAY};
+  if(db)await db.doc('ideas/latest').set(ideas);
+  drawIdeas();cal();$('#ideaStatus').textContent='';
+ }catch(err){fail('#ideaStatus',err);drawIdeas()}
+ b.disabled=false;
+};
+
+$('#niche').addEventListener('change',()=>{db?.doc('config/main').set({niche:$('#niche').value.trim()}).catch(()=>{})});
+
+document.addEventListener('pointermove',e=>{const g=e.target.closest?.('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--mx',e.clientX-r.left+'px');g.style.setProperty('--my',e.clientY-r.top+'px')},{passive:true});
+
+render();drawTrends();drawIdeas();
+
+fetch('reels.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;auto=j.items||[];synced=j.synced||'';
+ $('#syncl').textContent=`인스타 동기화 ${synced} · 릴스 ${auto.length}개`;
+ $('#reelsSub').textContent=`조회수·좋아요·댓글·저장·공유는 ${synced}에 인스타 인사이트에서 가져온 숫자예요.`;
+ merge();render()}).catch(()=>{});
+
+(async()=>{
+ const c=window.claude;if(!c?.use)return;
+ c.use('sample').then(s=>{sample=s});
+ db=await c.use('db');if(!db)return;
+ db.collection('posts').onSnapshot(s=>{extra=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));merge();
+  if(document.activeElement?.closest?.('#reelGrid'))cal();else render()},()=>{});
+ db.doc('trends/latest').onSnapshot(s=>{if(s.exists){trends=s.data();drawTrends()}},()=>{});
+ db.doc('ideas/latest').onSnapshot(s=>{if(s.exists){ideas=s.data();drawIdeas();cal()}},()=>{});
+ db.doc('config/main').get().then(s=>{if(s.exists&&s.data().niche&&document.activeElement!==$('#niche'))$('#niche').value=s.data().niche}).catch(()=>{});
+})();
+
+addEventListener('claude:export',e=>e.detail.setRows('#reelGrid',[...posts].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>({게시일:p.date,릴스:p.title,링크:link(p),조회수:num(p.views)??'',좋아요:num(p.likes)??'',댓글:num(p.comments)??'',저장수:num(p.saves)??'확인 필요',공유:p.shares??'',팔로우:p.follows??''}))));
+}
+</script>
+</body>
+</html>
