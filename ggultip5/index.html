@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인스타 운영 대시보드 만들기 | hachizip 꿀팁 5</title>
+<meta name="description" content="프롬프트 하나 붙여넣으면 Claude가 업로드 캘린더, 릴스 반응, DM 정리, 트렌드, 콘텐츠 아이디어까지 담긴 내 인스타 운영 대시보드를 만들어 줘요.">
+<meta property="og:title" content="인스타 운영 대시보드, 프롬프트 하나로">
+<meta property="og:description" content="hachizip 꿀팁 5. 캘린더 · 릴스 반응 · DM 정리 · 트렌드 · 아이디어.">
+<meta property="og:image" content="https://sujinjung.com/ggultip5/example-calendar.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --text: #0E1116; --text-2: #5B6470; --hair: rgba(15, 23, 42, .1); --ease: cubic-bezier(.22, 1, .36, 1);
+  --display: 'Bricolage Grotesque', 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+body { --accent: #2F7A55; --deep: #1F4A35; --bg: #EEF3EE; --blob1: #A9D8BB; --blob2: #FFE1A0; }
+body { font-family: var(--body); font-size: 16px; line-height: 26px; color: var(--text); background: var(--bg); word-break: keep-all; overflow-wrap: break-word;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased; transition: background-color .5s ease; }
+/* soft drifting light for the glass to refract */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .85; will-change: transform; transition: background-color .6s ease; }
+.orb-a { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; background: var(--blob1); animation: drift-a 26s ease-in-out infinite alternate; }
+.orb-b { width: 40vmax; height: 40vmax; right: -10vmax; top: 10vmax; background: var(--blob2); animation: drift-b 32s ease-in-out infinite alternate; }
+.orb-c { width: 38vmax; height: 38vmax; left: 20vmax; bottom: -16vmax; background: var(--blob1); opacity: .6; animation: drift-c 30s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate3d(9vmax, 7vmax, 0) scale(1.12); } }
+@keyframes drift-b { to { transform: translate3d(-8vmax, 10vmax, 0) scale(.92); } }
+@keyframes drift-c { to { transform: translate3d(10vmax, -8vmax, 0) scale(1.1); } }
+:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+/* liquid glass */
+.glass { position: relative; background: linear-gradient(135deg, rgba(255, 255, 255, .68) 0%, rgba(255, 255, 255, .38) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(255, 255, 255, .74);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(255, 255, 255, .3), inset 1px 0 0 rgba(255, 255, 255, .35), 0 1px 2px rgba(15, 23, 42, .04), 0 22px 44px -22px rgba(15, 23, 42, .22); }
+.glass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .55), transparent 55%); }
+.glass:hover::after { opacity: 1; }
+.glass > * { position: relative; z-index: 1; }
+main { max-width: 720px; margin: 0 auto; padding: 28px 16px 64px; }
+a { color: var(--deep); font-weight: 600; }
+button { font: inherit; cursor: pointer; border: 0; }
+.by { display: inline-flex; align-items: center; gap: 10px; padding: 5px 16px 5px 5px; border-radius: 999px; color: var(--text); text-decoration: none; font-size: 14px; line-height: 20px; font-weight: 400; }
+.by img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+h1 { font-family: var(--display); font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -.035em; margin: 26px 0 12px; }
+.lead { font-size: 18px; line-height: 28px; color: var(--text-2); }
+
+.panel { display: flex; margin-top: 28px; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 28px 24px 22px; border-radius: 30px; }
+.shots { display: flex; gap: 18px; justify-content: center; align-items: flex-start; }
+.shots figure:nth-child(2) { animation-delay: -3.5s; }
+.flow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-weight: 700; }
+.flow span { background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .85); border-radius: 999px; padding: 5px 14px; }
+.flow i { font-style: normal; color: var(--deep); }
+.panel h2 { font-family: var(--display); font-size: 28px; line-height: 34px; letter-spacing: -.03em; margin: 0; }
+.panel p { color: var(--text-2); margin-top: -10px; }
+.panel code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; color: var(--text); background: rgba(255, 255, 255, .7); border-radius: 6px; padding: 2px 7px; }
+.panel figure { width: 210px; margin: 4px 0 6px; border-radius: 26px; overflow: hidden; border: 5px solid #14171C; background: #14171C; box-shadow: 0 30px 50px -24px rgba(15, 23, 42, .5); animation: bob 7s ease-in-out infinite alternate; }
+.panel figure img { display: block; width: 100%; border-radius: 20px; }
+@keyframes bob { from { transform: translateY(-4px); } to { transform: translateY(6px); } }
+.copy { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; padding: 14px 24px; border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), var(--deep)); border: 1px solid rgba(255, 255, 255, .25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 12px 24px -10px var(--deep); transition: transform .4s var(--ease); }
+.copy:hover { transform: translateY(-2px); }
+.copy:active { transform: scale(.98); }
+details { font-size: 14px; line-height: 22px; color: var(--text-2); }
+summary { cursor: pointer; font-weight: 600; }
+.peek { width: 100%; }
+.peek summary { display: inline-block; }
+.peek textarea { text-align: left; }
+textarea { display: block; width: 100%; height: 200px; margin-top: 8px; resize: vertical; border: 1px solid var(--hair); border-radius: 12px; padding: 12px; background: rgba(255, 255, 255, .75); color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }
+
+section { margin-top: 40px; }
+h2 { font-size: 22px; line-height: 30px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 14px; }
+.needs { display: grid; gap: 8px; list-style: none; }
+.needs li { padding: 13px 18px; border-radius: 18px; }
+.needs b { display: block; font-size: 16px; line-height: 24px; }
+.fee { float: right; margin-left: 10px; font-style: normal; font-size: 12px; line-height: 18px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.fee.free { color: #0B6B3A; background: rgba(3, 199, 90, .16); }
+.fee.paid { color: #8A4B00; background: rgba(255, 170, 0, .22); }
+.needs span { display: block; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.ic { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-right: .3em; }
+.small { font-size: 14px; line-height: 22px; color: var(--text-2); margin-top: 12px; }
+ol.steps { list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+ol.steps li { counter-increment: n; padding: 16px; border-radius: 22px; font-weight: 600; line-height: 22px; }
+ol.steps li::before { content: counter(n); display: block; font-family: var(--display); font-size: 26px; line-height: 30px; font-weight: 800; color: var(--deep); margin-bottom: 8px; }
+.say { display: inline-block; background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .85); border-radius: 8px; padding: 1px 9px; font-weight: 600; color: var(--text); }
+.fold { border-radius: 22px; padding: 16px 20px; }
+.fold summary { font-size: 16px; line-height: 24px; color: var(--text); font-weight: 700; }
+.fold ul { margin-top: 12px; }
+.fold li { margin: 0 0 10px 18px; }
+.fold b { color: var(--text); }
+footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.print-only { display: none; }
+@media (max-width: 600px) {
+  h1 { font-size: 32px; line-height: 38px; }
+  .lead { font-size: 16px; line-height: 26px; }
+  .panel { padding: 24px 18px 18px; }
+  .panel figure { width: 46%; border-width: 4px; border-radius: 20px; }
+  .panel figure img { border-radius: 15px; }
+  .shots { gap: 10px; width: 100%; }
+  .flow { font-size: 14px; gap: 5px; }
+  .flow span { padding: 4px 10px; }
+  ol.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }
+@media print {
+  body { background: #fff; font-size: 13px; line-height: 21px; }
+  .backdrop, .copy, .peek { display: none; }
+  .glass { background: #fff; border: 1px solid #D9DEE5; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  main { max-width: none; padding: 0; }
+  h1 { font-size: 28px; line-height: 34px; margin-top: 14px; }
+  section { margin-top: 22px; }
+  h2 { font-size: 18px; line-height: 26px; break-after: avoid; }
+  .panel { padding: 16px 18px; margin-top: 14px; border-radius: 16px; break-inside: avoid; }
+  .panel figure { width: 120px; margin: 0; border-width: 3px; border-radius: 14px; box-shadow: none; animation: none; }
+  .panel figure img { border-radius: 10px; }
+  ol.steps li, .fold li, .needs li { break-inside: avoid; }
+  .needs li { padding: 8px 14px; }
+  .print-only { display: block; padding: 12px 18px; border-radius: 16px; margin-top: 16px; }
+}
+.how { display: grid; gap: 8px; list-style: none; }
+.upgrade b { display: block; font-size: 16px; line-height: 24px; color: var(--text); }
+.upgrade p { margin-top: 6px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+.how li { padding: 12px 18px; border-radius: 18px; font-size: 15px; line-height: 24px; }
+.how b { margin-right: 6px; }
+@media print { .how li { break-inside: avoid; padding: 8px 14px; } }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i></div>
+<main>
+  <a class="by glass" href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener"><img src="profile.jpg" alt=""><span><b>hachizip</b> 꿀팁 5 🍯</span></a>
+  <h1>인스타 운영 대시보드, 프롬프트 하나로 📅</h1>
+  <p class="lead">붙여넣기만 하면 세팅 4개 끝. 캘린더 · 릴스 반응 · DM 정리 · 트렌드 · 아이디어 ✨</p>
+  <div class="glass print-only"><b>프롬프트 복사: sujinjung.com/ggultip5</b></div>
+
+  <div class="panel glass">
+    <div class="flow"><span>📋 프롬프트 붙여넣기</span><i>→</i><span>🪄 Claude가 만들기</span><i>→</i><span>📅 바로 쓰기</span></div>
+    <div class="shots">
+      <figure><img src="example-calendar.jpg" alt="릴스 커버가 깔린 업로드 캘린더와 이번 달 게시 수 요약"></figure>
+      <figure><img src="example-ideas.jpg" alt="날짜와 첫 3초 훅, 촬영 체크리스트가 담긴 콘텐츠 아이디어 카드"></figure>
+    </div>
+    <button class="copy" data-copy="main">📋 프롬프트 복사</button>
+    <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-main" readonly spellcheck="false" aria-label="대시보드 프롬프트">클로드야, 내 인스타 운영 대시보드를 아티팩트로 만들어줘!
+나는 [내 분야: 예) 집·인테리어] 계정을 운영하고, 퇴근하고 잠깐씩만 인스타를 해.
+채팅으로 길게 설명하지 말고, 처음부터 바로 쓸 수 있는 페이지로 만들어줘.
+
+[디자인]
+- 뒤에 부드러운 색이 천천히 번지고, 그 위에 유리처럼 비치는 카드
+- 숫자는 0부터 올라가고, 달력 칸은 하나씩 톡톡 나타나게
+- 휴대폰에서도 잘 보이게
+
+1. 업로드 캘린더
+- 달력에 게시한 날 · 빈 날 · 오늘 표시. 게시한 날 칸에는 릴스 커버를 깔고, 누르면 원본 릴스로 이동
+- 맨 위에 이번 달 게시 수, 빈 날, 마지막 게시 후 며칠 지났는지, 최근 30일 조회수
+- 릴스마다 조회수 · 좋아요 · 댓글수
+  → Claude in Chrome(크롬 확장)이 연결돼 있으면, 내 인스타 프로필의 릴스 탭에서 직접 읽어와서 채워줘
+  → 없으면 인사이트 스크린샷을 올리면 숫자를 읽어서 채우게 해줘
+- 저장수는 인사이트에서만 보이니까, 모르면 &#x27;확인 필요&#x27;
+
+2. DM 정리함
+DM 스크린샷이나 내용을 붙여넣으면 협업·광고 제안 / 문의 / 그냥 메시지로 나눠줘.
+자주 오는 문의는 답장 초안도 같이 만들고, 복사 버튼도 달아줘!
+
+3. 매일 릴스 트렌드
+버튼을 누르면 웹 검색해서 해외 / 국내 / 내 분야로 3개씩 골라줘.
+왜 뜨는 건지, 내 계정이면 어떻게 가져오면 좋을지 한 줄씩. 출처 링크도.
+
+4. 콘텐츠 아이디어
+트렌드 + 내 릴스 반응 + 캘린더 빈 날을 보고 하루 3개 뽑아줘.
+제목 / 포맷 / 첫 3초 훅 / 촬영할 거 체크리스트 / 올릴 날짜까지.
+날짜는 캘린더에 점선으로 표시해주고,
+제일 반응 좋았던 릴스랑 아쉬웠던 릴스는 왜 그랬는지 한 줄씩 써줘.
+
+[규칙]
+- 기록은 페이지를 다시 열어도 남아 있게 저장해줘.
+- 모르는 건 지어내지 말고 &#x27;확인 필요&#x27;라고 써줘.
+- 다 만들면 쓰는 법을 3줄로만 알려줘!
+</textarea></details>
+  </div>
+  <p class="small">👀 hachizip이 실제로 쓰는 화면이에요. 만들 때마다 모양은 조금씩 달라요. 첫 줄의 <b>[내 분야]</b>만 내 계정에 맞게 바꿔 주세요.</p>
+
+  <section>
+    <h2>🎒 준비물</h2>
+    <ul class="needs">
+      <li class="glass"><b><svg class="ic" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude 계정 (claude.ai)<i class="fee free">무료로 시작</i></b><span>컴퓨터든 휴대폰이든 괜찮아요. 트렌드 검색이나 아이디어를 자주 받으면 사용량이 금방 차서 유료 요금제가 편해요.</span></li>
+      <li class="glass"><b><svg class="ic" viewBox="0 0 24 24" fill="#4285F4" aria-hidden="true"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></svg>Claude in Chrome 확장<i class="fee paid">선택 · 유료</i></b><span>있으면 Claude가 내 인스타 릴스 탭에서 조회수 · 좋아요 · 댓글을 직접 읽어 와요. 없으면 인사이트 스크린샷을 올리면 돼요.</span></li>
+      <li class="glass"><b><svg class="ic" viewBox="0 0 24 24" fill="#E4405F" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>인스타그램 계정<i class="fee free">무료</i></b><span>저장수 · 공유수는 인사이트에서만 보여서, 스크린샷으로 넣어 주세요.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>🚀 순서</h2>
+    <ol class="steps">
+      <li class="glass">위 버튼으로 프롬프트 복사 📋</li>
+      <li class="glass"><svg class="ic" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude 새 대화에 붙여넣기 ✍️</li>
+      <li class="glass">만들어진 페이지에서 Claude 사용 허용 ✅</li>
+      <li class="glass">트렌드 → 아이디어 버튼 누르기 💡</li>
+    </ol>
+    <p class="small">⏱️ 만드는 데 2~5분쯤 걸려요. 마음에 안 드는 곳은 같은 대화에서 <span class="say">달력 칸 더 크게 해줘</span>처럼 말하면 고쳐 줘요.</p>
+  </section>
+
+  <section>
+    <h2>💡 이렇게 써요</h2>
+    <ul class="how">
+      <li class="glass"><b>📅</b>캘린더에서 빈 날이 한눈에 보여요. 릴스 올린 날은 커버가 깔리고, 누르면 그 릴스로 가요.</li>
+      <li class="glass"><b>📊</b>릴스마다 조회수 · 좋아요 · 댓글을 모아 보고, 최근 제일 잘 된 릴스를 표시해요.</li>
+      <li class="glass"><b>💌</b>DM 스크린샷을 올리면 협업 제안 / 문의 / 그냥 메시지로 나누고 답장 초안을 써 줘요.</li>
+      <li class="glass"><b>🔥</b>트렌드 버튼을 누르면 웹 검색으로 해외 · 국내 · 내 분야 트렌드를 3개씩 가져와요.</li>
+      <li class="glass"><b>🎬</b>아이디어 버튼을 누르면 제목, 첫 3초 훅, 촬영 체크리스트, 올릴 날짜까지 3개를 받아요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <details class="fold glass">
+      <summary>🆘 막힐 때</summary>
+      <ul>
+        <li><b>페이지 대신 긴 글로 답해요.</b> "아티팩트(페이지)로 만들어줘"라고 한 번 더 말해 주세요.</li>
+        <li><b>버튼을 눌러도 아무 일이 없어요.</b> 페이지가 Claude 사용 허락을 물어보면 허용을 눌러 주세요. 그래도 안 되면 "버튼이 안 돼"라고 말하세요.</li>
+        <li><b>숫자가 비어 있어요.</b> Claude는 인스타에 혼자 들어갈 수 없어요. 크롬 확장을 연결하거나 인사이트 스크린샷을 올려 주세요.</li>
+        <li><b>트렌드가 엉뚱해요.</b> 웹 검색 결과라 인스타 앱 안의 트렌드와 다를 수 있어요. "내 분야"를 더 구체적으로 적어 보세요.</li>
+        <li><b>매일 자동으로 바뀌지는 않아요.</b> 열었을 때 버튼을 눌러야 새로 받아요.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section>
+    <h2>📌 꼭 읽어 주세요</h2>
+    <p>개인이 무료로 나누는 노하우예요. 결과를 보장하지 않으며, 사용에 따른 책임은 사용하는 분에게 있어요.</p>
+    <ul class="how" style="margin-top:14px">
+      <li class="glass"><b>🔎</b>트렌드와 아이디어는 AI가 만든 참고용이에요. 틀린 내용이 있을 수 있으니 출처를 확인하세요.</li>
+      <li class="glass"><b>🔐</b>DM 스크린샷에는 다른 사람의 정보가 있어요. 정리가 끝난 뒤 공유하지 마세요.</li>
+      <li class="glass"><b>🤝</b>이 가이드는 Instagram(Meta), Anthropic과 관련이 없고 후원을 받지 않았어요.</li>
+    </ul>
+  </section>
+
+  <footer><a href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener">@hachizip</a> · 2026.12.21 · <a href="https://sujinjung.com/ggultip1/">꿀팁 1</a> · <a href="https://sujinjung.com/ggultip2/">꿀팁 2</a> · <a href="https://sujinjung.com/ggultip3/">꿀팁 3</a></footer>
+</main>
+<script>
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  const t = document.getElementById('prompt-' + b.dataset.copy), label = b.textContent;
+  try { await navigator.clipboard.writeText(t.value); }
+  catch (err) { t.closest('details').open = true; t.select(); document.execCommand('copy'); }
+  b.textContent = '복사했어요';
+  setTimeout(() => { b.textContent = label; }, 2000);
+}));
+document.addEventListener('pointermove', e => {
+  const g = e.target.closest && e.target.closest('.glass');
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, { passive: true });
+window.addEventListener('beforeprint', () => document.querySelectorAll('.fold').forEach(d => { d.open = true; }));
+</script>
+</body>
+</html>
