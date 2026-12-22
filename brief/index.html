@@ -116,9 +116,16 @@ button:disabled{opacity:.6;cursor:wait;transform:none}
 @media(max-width:520px){.step{grid-template-columns:minmax(0,1fr);gap:4px}}
 .txt{white-space:pre-wrap;padding:14px 16px;border-radius:16px;background:var(--g);border:1px solid var(--edge);font-size:15px}
 .shots{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.shots label{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:14px;background:var(--g);border:1px solid var(--edge);cursor:pointer}
 .shots input{width:20px;height:20px;margin-top:2px;accent-color:var(--green);flex:none}
-.shots label:has(input:checked) b{text-decoration:line-through;opacity:.6}
+.edhint{font-size:13px;color:var(--soft);margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#saved{color:var(--green-b);font-weight:700}
+[contenteditable]{border-radius:8px;outline:1px dashed transparent;outline-offset:2px;transition:outline-color .2s,background .2s;cursor:text}
+[contenteditable]:hover{outline-color:light-dark(rgba(31,74,53,.35),rgba(127,212,164,.4))}
+[contenteditable]:focus{outline:2px solid var(--mus);background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.06))}
+.ohead h2{margin-top:10px}
+.shots li{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:14px;background:var(--g);border:1px solid var(--edge)}
+.shots li:has(input:checked) b{text-decoration:line-through;opacity:.6}
+.shots b,.shots small{display:block}
 .shots small{display:block;color:var(--soft);font-size:13px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tags span{font-size:14px;font-weight:650;padding:3px 11px;border-radius:999px;background:var(--tint);color:var(--green-b)}
@@ -405,30 +412,46 @@ function md(p){
 }
 
 function render(p,opt={}){
- cur=p;const f=FMT[p.fmt]||FMT['ig-reel'],kind=f.kind;let i=0;const blk=(title,body,copy)=>`<div class="blk" style="--i:${i++}"><div class="bh"><h3>${esc(title)}</h3>${copy?`<button type="button" class="ghost sm" data-copy="${copy}">복사</button>`:''}</div>${body}</div>`;
- const tl=arr(p.timeline),secs=tl.map(s=>toSec(s.t)),ok=(kind==='video'||kind==='long')&&secs.length>1&&secs.every(Boolean),total=ok?Math.max(...secs.map(s=>s[1])):0;
- let h=`<div class="ohead"><div><span class="pill${opt.example?' ex':''}">${opt.example?'예시 기획안':esc(f.name)}</span>${opt.example?` <span class="note">실제 기획안은 입력한 내용으로 만들어져요</span>`:''}<h2 style="margin-top:10px">${esc(p.title||'기획안')}</h2>${p.concept?`<p class="concept">${esc(p.concept)}</p>`:''}
-  <div class="meta">${[opt.example?f.name:'',p.length,p.sound,p.tone].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>
-  <div class="row"><button type="button" class="ghost sm" data-copy="all">전체 복사</button></div></div>`;
- if(arr(p.hooks).length)h+=blk('훅',`<ol class="hooks">${arr(p.hooks).map((x,k)=>`<li>${k===0?'<small>추천</small>':''}${esc(x)}</li>`).join('')}</ol>`,'hooks');
+ cur=p;curOpt=opt;const f=FMT[p.fmt]||FMT['ig-reel'],kind=f.kind;let i=0;const blk=(title,body,copy)=>`<div class="blk" style="--i:${i++}"><div class="bh"><h3>${esc(title)}</h3>${copy?`<button type="button" class="ghost sm" data-copy="${copy}">복사</button>`:''}</div>${body}</div>`;
+ const E=(path,v,tag='span',cls='')=>`<${tag}${cls?` class="${cls}"`:''} data-f="${path}" contenteditable="plaintext-only" spellcheck="false">${esc(v)}</${tag}>`;
+ const tl=arr(p.timeline),secs=tl.map(s=>toSec(s.t)),ok=(kind==='video'||kind==='long')&&secs.length>1&&secs.every(Boolean);
+ const orig=!opt.example&&hasOrig(p);
+ let h=`<div class="ohead"><div><span class="pill${opt.example?' ex':''}">${opt.example?'예시 기획안':esc(f.name)}</span>${opt.example?` <span class="note">실제 기획안은 입력한 내용으로 만들어져요</span>`:''}${E('title',p.title||'기획안','h2','')}${p.concept?E('concept',p.concept,'p','concept'):''}
+  <div class="meta">${opt.example?`<span>${esc(f.name)}</span>`:''}${['length','sound','tone'].filter(k=>p[k]).map(k=>E(k,p[k])).join('')}</div></div>
+  <div class="row"><button type="button" class="ghost sm" data-copy="all">전체 복사</button></div></div>
+  <p class="edhint">✏️ 글자를 누르면 바로 고칠 수 있어요. 고친 내용은 저장되고 복사에도 들어가요.${orig?' <button type="button" class="ghost sm" id="revert">처음 버전으로</button>':''}<span id="saved"></span></p>`;
+ if(arr(p.hooks).length)h+=blk('훅',`<ol class="hooks">${p.hooks.map((x,k)=>x?`<li>${k===0?'<small>추천</small>':''}${E('hooks.'+k,x,'div')}</li>`:'').join('')}</ol>`,'hooks');
  if(tl.length)h+=blk(f.unit,(ok?`<div class="tbar" aria-label="구간 길이">${tl.map((s,k)=>`<a href="#step${k}" style="flex:${Math.max(.1,secs[k][1]-secs[k][0])}" title="${esc(s.t+' '+(s.scene||''))}">${esc(String(s.t).split(/\s*[–~\-]\s*/)[0])}</a>`).join('')}</div>`:'')+
-  `<div class="tl">${tl.map((s,k)=>`<div class="step" id="step${k}"><div class="t">${esc(s.t)}</div><div><div class="sc">${esc(s.scene)}</div>${s.text?`<div class="tx">${esc(s.text)}</div>`:''}${s.vo?`<div class="vo">${esc(s.vo)}</div>`:''}${s.tip?`<div class="tip">${esc(s.tip)}</div>`:''}</div></div>`).join('')}</div>`,'timeline');
- if(p.script)h+=blk(LABEL[kind],`<div class="txt">${esc(p.script)}</div>`,'script');
- if(arr(p.shots).length)h+=blk('촬영 리스트',`<ul class="shots">${arr(p.shots).map((s,k)=>`<li><label><input type="checkbox" id="shot${k}"><span><b>${esc(s.shot)}</b>${s.why?`<small>${esc(s.why)}</small>`:''}</span></label></li>`).join('')}</ul>`,'shots');
- if(p.caption||arr(p.hashtags).length)h+=blk('캡션',`${p.caption?`<div class="txt">${esc(p.caption)}</div>`:''}${arr(p.hashtags).length?`<div class="tags">${arr(p.hashtags).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${p.pinned?`<p style="margin-top:12px"><b>고정 댓글</b> ${esc(p.pinned)}</p>`:''}`,'caption');
+  `<div class="tl">${p.timeline.map((s,k)=>s?`<div class="step" id="step${k}">${E(`timeline.${k}.t`,s.t,'div','t')}<div>${E(`timeline.${k}.scene`,s.scene,'div','sc')}${s.text?E(`timeline.${k}.text`,s.text,'div','tx'):''}${s.vo?`<div class="vo">${E(`timeline.${k}.vo`,s.vo)}</div>`:''}${s.tip?E(`timeline.${k}.tip`,s.tip,'div','tip'):''}</div></div>`:'').join('')}</div>`,'timeline');
+ if(p.script)h+=blk(LABEL[kind],E('script',p.script,'div','txt'),'script');
+ if(arr(p.shots).length)h+=blk('촬영 리스트',`<ul class="shots">${p.shots.map((s,k)=>s?`<li><input type="checkbox" id="shot${k}" aria-label="찍었어요"><span>${E(`shots.${k}.shot`,s.shot,'b')}${s.why?E(`shots.${k}.why`,s.why,'small'):''}</span></li>`:'').join('')}</ul>`,'shots');
+ if(p.caption||arr(p.hashtags).length)h+=blk('캡션',`${p.caption?E('caption',p.caption,'div','txt'):''}${arr(p.hashtags).length?`<div class="tags">${p.hashtags.map((t,k)=>t?E('hashtags.'+k,t):'').join('')}</div>`:''}${p.pinned?`<p style="margin-top:12px"><b>고정 댓글</b> ${E('pinned',p.pinned)}</p>`:''}`,'caption');
  const side=[];
- if(arr(p.titles).length)side.push(`<div><h3>제목 후보</h3><ul class="plain">${arr(p.titles).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`);
- if(p.thumbnail)side.push(`<div><h3>${f.p==='ig'?'커버':'썸네일'}</h3><p>${esc(p.thumbnail)}</p></div>`);
- if(arr(p.seo).length)side.push(`<div><h3>검색 키워드</h3><div class="tags">${arr(p.seo).map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`);
- if(p.music)side.push(`<div><h3>음악</h3><p>${esc(p.music)}</p></div>`);
+ if(arr(p.titles).length)side.push(`<div><h3>제목 후보</h3><ul class="plain">${p.titles.map((t,k)=>t?E('titles.'+k,t,'li'):'').join('')}</ul></div>`);
+ if(p.thumbnail)side.push(`<div><h3>${f.p==='ig'?'커버':'썸네일'}</h3>${E('thumbnail',p.thumbnail,'p')}</div>`);
+ if(arr(p.seo).length)side.push(`<div><h3>검색 키워드</h3><div class="tags">${p.seo.map((t,k)=>t?E('seo.'+k,t):'').join('')}</div></div>`);
+ if(p.music)side.push(`<div><h3>음악</h3>${E('music',p.music,'p')}</div>`);
  if(side.length)h+=`<div class="blk grid2" style="--i:${i++}">${side.join('')}</div>`;
- if(p.disclosure)h+=blk('광고 표기',`<div class="disc">${esc(p.disclosure)}</div>`);
- if(arr(p.checklist).length)h+=blk('가이드 체크리스트',`<ul class="cl">${arr(p.checklist).map(c=>`<li><span>${esc(c.item)}${c.how?`<small>${esc(c.how)}</small>`:''}</span></li>`).join('')}</ul>`);
- if(arr(p.upload).length)h+=blk('업로드 팁',`<ul class="plain">${arr(p.upload).map(u=>`<li>${esc(u)}</li>`).join('')}</ul>`);
+ if(p.disclosure)h+=blk('광고 표기',E('disclosure',p.disclosure,'div','disc'));
+ if(arr(p.checklist).length)h+=blk('가이드 체크리스트',`<ul class="cl">${p.checklist.map((c,k)=>c?`<li><span>${E(`checklist.${k}.item`,c.item)}${c.how?E(`checklist.${k}.how`,c.how,'small'):''}</span></li>`:'').join('')}</ul>`);
+ if(arr(p.upload).length)h+=blk('업로드 팁',`<ul class="plain">${p.upload.map((u,k)=>u?E('upload.'+k,u,'li'):'').join('')}</ul>`);
  const src=arr(p.sources).filter(s=>/^https?:\/\//.test(s.url||''));
  if(src.length)h+=blk('참고한 곳',`<div class="src">${src.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}</div>`);
  h+=`<div class="blk row" style="--i:${i++}"><button type="button" data-copy="all">전체 복사</button><button type="button" class="ghost" id="again">다시 만들기</button></div>`;
  $('#out').innerHTML=h;
+ $$('#out [contenteditable]').forEach(e=>{if(e.contentEditable!=='plaintext-only')e.contentEditable='true'});
+}
+
+/* ---------- editing ---------- */
+let curOpt={},saveT;
+const hasOrig=p=>!!store.get('hist',[]).find(x=>x.plan.id===p.id&&x.orig);
+function setPath(o,path,v){const k=path.split('.');let x=o;for(let i=0;i<k.length-1;i++){x=x[k[i]];if(x==null)return}x[k.at(-1)]=v}
+function onEdit(e){
+ const el=e.target.closest?.('[data-f]');if(!el||!cur)return;
+ setPath(cur,el.dataset.f,el.innerText.replace(/\n$/,''));
+ if(el.dataset.f==='title'&&!curOpt.example)drawHist();
+ if(curOpt.example)return;
+ clearTimeout(saveT);saveT=setTimeout(()=>{const h=store.get('hist',[]),x=h.find(x=>x.plan.id===cur.id);if(x){x.plan=cur;store.set('hist',h);drawHist();const s=$('#saved');if(s){s.textContent='저장했어요';setTimeout(()=>s.textContent='',1400)}}},500);
 }
 
 function sectionText(k){
@@ -464,7 +487,7 @@ function drawHist(){
 }
 function saveHist(p){
  const n=new Date(),at=`${n.getMonth()+1}/${n.getDate()} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
- store.set('hist',[{at,plan:p},...store.get('hist',[])].slice(0,12));drawHist();
+ p.id=p.id||Date.now();store.set('hist',[{at,plan:p,orig:JSON.parse(JSON.stringify(p))},...store.get('hist',[])].slice(0,12));drawHist();
 }
 
 /* ---------- form memory ---------- */
@@ -493,14 +516,14 @@ async function generate(){
  try{
   const lim=await sample.limits().catch(()=>({}));let research='',sources=[];
   if(d.search&&(d.link||d.pname)&&lim.webSearch){
-   st.textContent='제품 정보 찾는 중…';
+   st.textContent='제품 정보 찾는 중…';$('#wt').textContent='제품 정보 찾는 중';
    try{
     const r=await sample.json(`웹에서 이 제품 정보를 찾아줘. 제품명: ${d.pname||'모름'} / 브랜드: ${d.brand||'모름'} / 링크: ${d.link||'없음'}. 링크 페이지를 직접 열 수 없으면 제품명·브랜드·링크 주소의 단서로 검색해. 확실하지 않은 건 빼. JSON만: {"name":"","brand":"","price":"","features":[""],"specs":[""],"good":["사람들이 좋다고 하는 점"],"bad":["아쉽다는 점"],"sources":[{"title":"","url":""}]}`,{webSearch:true,modelTier:'default'});
     if(r&&(r.name||arr(r.features).length)){sources=arr(r.sources);const {sources:_,...rest}=r;research=JSON.stringify(rest)}
    }catch(e){}
   }
-  st.textContent='기획안 쓰는 중…';
-  const opts={modelTier:'default',onText:({text})=>{st.textContent=`기획안 쓰는 중 · ${text.length.toLocaleString()}자`}};
+  st.textContent='기획안 쓰는 중…';$('#wt').textContent='기획안 쓰는 중';
+  const opts={modelTier:'default',onText:({text})=>{st.textContent=`기획안 쓰는 중 · ${text.length.toLocaleString()}자`;const w=$('#wt');if(w)w.textContent=`기획안 쓰는 중 · ${text.length.toLocaleString()}자`}};
   if(d.files.length&&lim.images)opts.images=d.files;
   const res=await sample(promptJSON(d,research),opts);
   const p=parse(res.text||'');
@@ -509,7 +532,7 @@ async function generate(){
   render(p);saveHist(p);st.textContent=d.files.length&&!lim.images?'이 화면에서는 캡처 이미지를 읽을 수 없어서 글로 넣은 가이드만 반영했어요.':'';
  }catch(err){
   st.innerHTML=`<span class="err">${esc(err?.code==='rate_limited'?'잠시 후 다시 해주세요.':err?.code==='not_granted'?'Claude 사용을 허용해야 만들 수 있어요.':'만들지 못했어요: '+(err?.message||err?.code||''))}</span>`;
-  if(cur)render(cur);else render(EXAMPLE,{example:true});
+  if(cur)render(cur,curOpt);else render(structuredClone(EXAMPLE),{example:true});
  }finally{btn.disabled=false}
 }
 function scrollOut(){if(matchMedia('(max-width:900px)').matches)$('#out').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -538,7 +561,8 @@ const EXAMPLE={fmt:'ig-reel',title:'형광등 끄고 무드등 하나, 퇴근 �
 /* ---------- wire ---------- */
 loadForm(store.get('form',null));
 syncFmt();
-render(EXAMPLE,{example:true});drawHist();
+{const last=store.get('hist',[])[0];if(last)render(last.plan);else render(structuredClone(EXAMPLE),{example:true})}drawHist();
+$('#out').addEventListener('input',onEdit);
 $('#form').addEventListener('change',e=>{if(e.target.name==='plat'||e.target.name==='fmt')syncFmt();saveForm()});
 $('#form').addEventListener('input',saveForm);
 $('#form').addEventListener('submit',e=>{e.preventDefault();generate()});
@@ -553,6 +577,7 @@ document.addEventListener('click',e=>{
  const c=e.target.closest('[data-copy]');if(c){copy(sectionText(c.dataset.copy),c);return}
  if(e.target.closest('#again')){generate();return}
  if(e.target.closest('#undo')){loadForm(undo);syncFmt();saveForm();st.textContent='되돌렸어요.';return}
+ if(e.target.closest('#revert')){const x=store.get('hist',[]).find(x=>x.plan.id===cur?.id);if(x?.orig){const hh=store.get('hist',[]),y=hh.find(y=>y.plan.id===cur.id);y.plan=JSON.parse(JSON.stringify(x.orig));store.set('hist',hh);render(y.plan);drawHist()}return}
  const hb=e.target.closest('[data-h]');if(hb){const x=store.get('hist',[])[+hb.dataset.h];if(x){render(x.plan);scrollOut()}}
 });
 document.addEventListener('pointermove',e=>{const g=e.target.closest?.('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--mx',e.clientX-r.left+'px');g.style.setProperty('--my',e.clientY-r.top+'px')},{passive:true});

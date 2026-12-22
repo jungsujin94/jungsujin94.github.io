@@ -39,6 +39,8 @@ Write all the text on the page in Korean.
   · How to label it as an ad, following Korea's FTC endorsement guidelines
   · A checklist showing where each requirement from the sponsor guide went
   · Upload tips
+- Let me edit any text in the plan by tapping on it. Save my edits, use them when I copy,
+  and add a button to go back to the original version
 - Copy buttons for each section and for the whole plan
 - Keep my last 10 plans so I can open them again
 
