@@ -1,0 +1,49 @@
+Claude, build me a sponsored-content planner as an artifact!
+I make [my niche: e.g. home & interior] content and often get sponsorships or free products to review.
+Don't explain at length in the chat. Give me a page I can start using right away.
+Write all the text on the page in Korean.
+
+[Design]
+- Soft colors slowly drifting in the background, with see-through glass cards on top
+- Thin, modern Korean fonts, and the plan sections fade up one by one
+- Inputs on the left, the plan on the right (stacked on a phone)
+
+1. Inputs (every field is optional)
+- Platform tabs: Naver / Instagram / YouTube. Under each tab, pick a format:
+  Naver Clip or Naver Blog / Instagram Reel or Feed (carousel) / YouTube Shorts or Long-form
+- Length chips that change with the format: seconds for short videos, minutes for long-form,
+  number of slides for a feed post, word and photo count for a blog. Plus "auto"
+- Deal type: paid sponsorship / free product / group buy / bought it myself
+- Product link, product name, brand, and the strengths I want to show
+- Sponsor guide: a big box to paste the brief, plus image upload for guide or product screenshots
+- Must-have keywords, hashtags and accounts to tag / upload date / things to avoid
+- Style chips (pick several): aesthetic vlog, info tips, before & after, unboxing, daily routine, comparison, ASMR, humor
+- Tone / sound (captions + music, voiceover, talking on camera, or "recommend") / face on camera (no, partly, yes)
+- About me: my account, who watches it, what I can film (rooms, props, pets, gear)
+- Keep what I typed when I come back
+
+2. Make the plan (ask Claude)
+- If I gave a product link or name, search the web for the product facts first and show the source links
+- Read the guide screenshots too, and follow every requirement in the guide
+- Make a plan that fits the format I picked:
+  · Hook: 3 options for the first second (for a blog: the title and first line)
+  · Timeline: second by second for short videos, min:sec chapters for long-form,
+    slide by slide for a feed post, photo order and subheadings for a blog.
+    For each part: what to film, the on-screen text, the voiceover, and a filming tip.
+    Also draw it as a colored time bar.
+  · The full voiceover or caption script (for a blog: the full draft)
+  · Shot list with checkboxes
+  · Posting caption, hashtags, pinned comment
+  · Title options, thumbnail or cover idea, search keywords (Naver and YouTube)
+  · Music suggestion
+  · How to label it as an ad, following Korea's FTC endorsement guidelines
+  · A checklist showing where each requirement from the sponsor guide went
+  · Upload tips
+- Copy buttons for each section and for the whole plan
+- Keep my last 10 plans so I can open them again
+
+[Rules]
+- Never make up prices, specs, numbers or effects. If you don't know, write '[확인 필요]'.
+- If I don't show my face, plan only shots of hands, back views, products and spaces. No acting.
+- Natural, everyday Korean that doesn't sound like an ad.
+- When you're done, tell me how to use it in just 3 lines!
