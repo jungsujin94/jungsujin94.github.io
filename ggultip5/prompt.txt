@@ -8,25 +8,21 @@ Write all the text on the page in Korean.
 - Thin, modern Korean fonts, and the plan sections fade up one by one
 - Inputs on the left, the plan on the right (stacked on a phone)
 
-1. Inputs (every field is optional)
+1. Inputs (every field is optional, keep it simple: no long lists of options)
 - Platform tabs: Naver / Instagram / YouTube. Under each tab, pick a format:
   Naver Clip or Naver Blog / Instagram Reel or Feed (carousel) / YouTube Shorts or Long-form
-- Length chips that change with the format: seconds for short videos, minutes for long-form,
-  number of slides for a feed post, word and photo count for a blog. Plus "auto"
-- Deal type: paid sponsorship / free product / group buy / bought it myself
-- Product link, product name, brand, and the strengths I want to show
-- Sponsor guide: a big box to paste the brief, plus image upload for guide or product screenshots
-- Must-have keywords, hashtags and accounts to tag / upload date / things to avoid
-- Style chips (pick several): aesthetic vlog, info tips, before & after, unboxing, daily routine, comparison, ASMR, humor
-- Tone / sound (captions + music, voiceover, talking on camera, or "recommend") / face on camera (no, partly, yes)
-- About me: my account, who watches it, what I can film (rooms, props, pets, gear)
-- Keep what I typed when I come back
+- Product link
+- Sponsor guide: a big box where I paste the whole brief, plus image upload for guide or product screenshots.
+  Read the product name, deal type, must-haves, deadline and things to avoid from the guide itself
+- One free-text box for length, style and sound (e.g. "30 sec, cozy vlog, captions + calm music, no face")
+- One box about me and what I can film (rooms, props, pets, gear). Remember it for next time
 
 2. Make the plan (ask Claude)
-- If I gave a product link or name, search the web for the product facts first and show the source links
+- If I gave a product link, search the web for the product facts first and show the source links
 - Read the guide screenshots too, and follow every requirement in the guide
 - Make a plan that fits the format I picked:
   · Hook: 3 options for the first second (for a blog: the title and first line)
+  · Length: what I asked for, or the best length for the format
   · Timeline: second by second for short videos, min:sec chapters for long-form,
     slide by slide for a feed post, photo order and subheadings for a blog.
     For each part: what to film, the on-screen text, the voiceover, and a filming tip.
