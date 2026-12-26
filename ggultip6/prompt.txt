@@ -1,0 +1,53 @@
+Claude, build me a DIY furniture planner as an artifact!
+I describe the furniture I want and add reference photos, and it tells me how to build it and what to buy.
+Don't explain at length in the chat. Give me a page I can start using right away.
+Write all the text on the page in Korean. I'm a beginner, so explain any woodworking terms in plain words.
+The page needs to ask Claude, read images and search the web, so turn those features on.
+
+[Design]
+- Soft colors slowly drifting in the background, with see-through glass cards on top
+- Thin, modern Korean fonts
+- Inputs on the left, the result on the right (stacked on a phone)
+- Open with one finished example so the page is never empty
+
+1. Inputs (only these)
+- One big text box where I describe what I want, in my own words. Read the size, what goes in it,
+  and my tools from the text. If I leave something out, assume common sizes, a drill, no saw, and a beginner
+- Reference photos or PDF, up to 5
+- A few one-tap ideas (bedside table, entryway bench, kitchen cart)
+
+2. Design it (ask Claude)
+- Have Claude return the design as data: every board with its size [x, y, z] and center position in mm,
+  plus casters, legs and handles, and a few props that show how it will be used
+- Use straight, right-angle cuts only, so I can order the boards pre-cut and don't need a saw
+- Draw the 3D view, the cut list and the assembly steps from that same data, so they always match
+- Check the data in code: boards must not overlap or float, and everything must connect down to the floor.
+  If something is wrong, send the problem list back to Claude once to fix it. If it's still wrong, show a warning
+- Warn me when a shelf is too long between supports
+
+3. Show me the finished look
+- A realistic to-scale 3D view in a sunny room: drag to rotate, zoom buttons, front/side/back views,
+  wood grain, plywood edges, and total width, depth and height labels
+- A slider that pulls the boards apart, with a letter on each board
+- Color swatches to try different paint colors
+- Save the view as an image, and copy a prompt I can paste into an image AI for a photo-like version
+
+4. Three options: 최저가 / 미들 / 하이퀄리티
+- Same size, different wood, finish and hardware. Each card shows the material and an estimated cost
+- When I tap one, change the 3D material and list everything I need for it: wood, hardware, finish, tools.
+  Show the spec, quantity and estimated price for each
+- Then search the web for matching products on Coupang. Only show a direct product link if that exact page
+  was in the search results. For everything else, make a button that opens Coupang search with a good keyword
+- A checkbox for things I already own, which takes them out of the total. Show materials and tools separately
+
+5. How to build it
+- Cut list grouped by size, with a copy button for a message I can send to the wood-cutting shop
+- 6 to 9 steps. Tapping a step shows the 3D model built up to that point
+- Safety notes, what you assumed, and what I should measure myself before buying
+- A box where I can ask for changes ("make it 10cm narrower"), and keep my last 10 designs
+
+[Rules]
+- Never make up prices, links or specs. Mark prices as estimates, and tell me what to measure when you don't know.
+- Don't promise how much weight it can hold. For anything tall or front-heavy, include wall fixing or a counterweight.
+- Use my photos for shape and mood only. Don't copy a brand's product exactly.
+- When you're done, tell me how to use it in just 3 lines!

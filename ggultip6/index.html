@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>내 가구 설계소 만들기 | hachizip 꿀팁 6</title>
+<meta name="description" content="원하는 가구를 설명하고 참고 사진을 넣으면 3D 완성 모습, 재단표, 조립 순서, 최저가 · 미들 · 하이퀄리티 부품 목록까지 알려주는 가구 설계 페이지를 프롬프트 하나로 만들어요.">
+<meta property="og:title" content="내 가구 설계소, 프롬프트 하나로">
+<meta property="og:description" content="hachizip 꿀팁 6. 설명 · 사진 → 3D 완성 모습 · 재단표 · 부품 · 만드는 순서.">
+<meta property="og:image" content="https://sujinjung.com/gagu/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --text: #0E1116; --text-2: #5B6470; --hair: rgba(15, 23, 42, .1); --ease: cubic-bezier(.22, 1, .36, 1);
+  --display: 'Bricolage Grotesque', 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+body { --accent: #2F7A55; --deep: #1F4A35; --bg: #EEF3EE; --blob1: #A9D8BB; --blob2: #FFE1A0; }
+body { font-family: var(--body); font-size: 16px; line-height: 26px; color: var(--text); background: var(--bg); word-break: keep-all; overflow-wrap: break-word;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased; transition: background-color .5s ease; }
+/* soft drifting light for the glass to refract */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .85; will-change: transform; transition: background-color .6s ease; }
+.orb-a { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; background: var(--blob1); animation: drift-a 26s ease-in-out infinite alternate; }
+.orb-b { width: 40vmax; height: 40vmax; right: -10vmax; top: 10vmax; background: var(--blob2); animation: drift-b 32s ease-in-out infinite alternate; }
+.orb-c { width: 38vmax; height: 38vmax; left: 20vmax; bottom: -16vmax; background: var(--blob1); opacity: .6; animation: drift-c 30s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate3d(9vmax, 7vmax, 0) scale(1.12); } }
+@keyframes drift-b { to { transform: translate3d(-8vmax, 10vmax, 0) scale(.92); } }
+@keyframes drift-c { to { transform: translate3d(10vmax, -8vmax, 0) scale(1.1); } }
+:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+/* liquid glass */
+.glass { position: relative; background: linear-gradient(135deg, rgba(255, 255, 255, .68) 0%, rgba(255, 255, 255, .38) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(255, 255, 255, .74);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(255, 255, 255, .3), inset 1px 0 0 rgba(255, 255, 255, .35), 0 1px 2px rgba(15, 23, 42, .04), 0 22px 44px -22px rgba(15, 23, 42, .22); }
+.glass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .55), transparent 55%); }
+.glass:hover::after { opacity: 1; }
+.glass > * { position: relative; z-index: 1; }
+main { max-width: 720px; margin: 0 auto; padding: 28px 16px 64px; }
+a { color: var(--deep); font-weight: 600; }
+button { font: inherit; cursor: pointer; border: 0; }
+.by { display: inline-flex; align-items: center; gap: 10px; padding: 5px 16px 5px 5px; border-radius: 999px; color: var(--text); text-decoration: none; font-size: 14px; line-height: 20px; font-weight: 400; }
+.by img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+h1 { font-family: var(--display); font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -.035em; margin: 26px 0 12px; }
+.lead { font-size: 18px; line-height: 28px; color: var(--text-2); }
+
+.panel { display: flex; margin-top: 28px; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 28px 24px 22px; border-radius: 30px; }
+.shots { display: flex; gap: 18px; justify-content: center; align-items: flex-start; }
+.shots figure:nth-child(2) { animation-delay: -3.5s; }
+.flow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-weight: 700; }
+.flow span { background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .85); border-radius: 999px; padding: 5px 14px; }
+.flow i { font-style: normal; color: var(--deep); }
+.panel h2 { font-family: var(--display); font-size: 28px; line-height: 34px; letter-spacing: -.03em; margin: 0; }
+.panel p { color: var(--text-2); margin-top: -10px; }
+.panel code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; color: var(--text); background: rgba(255, 255, 255, .7); border-radius: 6px; padding: 2px 7px; }
+.panel figure { width: 210px; margin: 4px 0 6px; border-radius: 26px; overflow: hidden; border: 5px solid #14171C; background: #14171C; box-shadow: 0 30px 50px -24px rgba(15, 23, 42, .5); animation: bob 7s ease-in-out infinite alternate; }
+.panel figure img { display: block; width: 100%; border-radius: 20px; }
+@keyframes bob { from { transform: translateY(-4px); } to { transform: translateY(6px); } }
+.copy { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; padding: 14px 24px; border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), var(--deep)); border: 1px solid rgba(255, 255, 255, .25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 12px 24px -10px var(--deep); transition: transform .4s var(--ease); }
+.copy:hover { transform: translateY(-2px); }
+.copy:active { transform: scale(.98); }
+details { font-size: 14px; line-height: 22px; color: var(--text-2); }
+summary { cursor: pointer; font-weight: 600; }
+.peek { width: 100%; }
+.peek summary { display: inline-block; }
+.peek textarea { text-align: left; }
+textarea { display: block; width: 100%; height: 200px; margin-top: 8px; resize: vertical; border: 1px solid var(--hair); border-radius: 12px; padding: 12px; background: rgba(255, 255, 255, .75); color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }
+
+section { margin-top: 40px; }
+h2 { font-size: 22px; line-height: 30px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 14px; }
+.needs { display: grid; gap: 8px; list-style: none; }
+.needs li { padding: 13px 18px; border-radius: 18px; }
+.needs b { display: block; font-size: 16px; line-height: 24px; }
+.fee { float: right; margin-left: 10px; font-style: normal; font-size: 12px; line-height: 18px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.fee.free { color: #0B6B3A; background: rgba(3, 199, 90, .16); }
+.fee.paid { color: #8A4B00; background: rgba(255, 170, 0, .22); }
+.needs span { display: block; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.ic { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-right: .3em; }
+.small { font-size: 14px; line-height: 22px; color: var(--text-2); margin-top: 12px; }
+ol.steps { list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+ol.steps li { counter-increment: n; padding: 16px; border-radius: 22px; font-weight: 600; line-height: 22px; }
+ol.steps li::before { content: counter(n); display: block; font-family: var(--display); font-size: 26px; line-height: 30px; font-weight: 800; color: var(--deep); margin-bottom: 8px; }
+.say { display: inline-block; background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .85); border-radius: 8px; padding: 1px 9px; font-weight: 600; color: var(--text); }
+.fold { border-radius: 22px; padding: 16px 20px; }
+.fold summary { font-size: 16px; line-height: 24px; color: var(--text); font-weight: 700; }
+.fold ul { margin-top: 12px; }
+.fold li { margin: 0 0 10px 18px; }
+.fold b { color: var(--text); }
+footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.print-only { display: none; }
+@media (max-width: 600px) {
+  h1 { font-size: 32px; line-height: 38px; }
+  .lead { font-size: 16px; line-height: 26px; }
+  .panel { padding: 24px 18px 18px; }
+  .panel figure { width: 46%; border-width: 4px; border-radius: 20px; }
+  .panel figure img { border-radius: 15px; }
+  .shots { gap: 10px; width: 100%; }
+  .flow { font-size: 14px; gap: 5px; }
+  .flow span { padding: 4px 10px; }
+  ol.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }
+@media print {
+  body { background: #fff; font-size: 13px; line-height: 21px; }
+  .backdrop, .copy, .peek { display: none; }
+  .glass { background: #fff; border: 1px solid #D9DEE5; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  main { max-width: none; padding: 0; }
+  h1 { font-size: 28px; line-height: 34px; margin-top: 14px; }
+  section { margin-top: 22px; }
+  h2 { font-size: 18px; line-height: 26px; break-after: avoid; }
+  .panel { padding: 16px 18px; margin-top: 14px; border-radius: 16px; break-inside: avoid; }
+  .panel figure { width: 120px; margin: 0; border-width: 3px; border-radius: 14px; box-shadow: none; animation: none; }
+  .panel figure img { border-radius: 10px; }
+  ol.steps li, .fold li, .needs li { break-inside: avoid; }
+  .needs li { padding: 8px 14px; }
+  .print-only { display: block; padding: 12px 18px; border-radius: 16px; margin-top: 16px; }
+}
+.how { display: grid; gap: 8px; list-style: none; }
+.upgrade b { display: block; font-size: 16px; line-height: 24px; color: var(--text); }
+.upgrade p { margin-top: 6px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+.how li { padding: 12px 18px; border-radius: 18px; font-size: 15px; line-height: 24px; }
+.how b { margin-right: 6px; }
+@media print { .how li { break-inside: avoid; padding: 8px 14px; } }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i></div>
+<main>
+  <a class="by glass" href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener"><img src="profile.jpg" alt=""><span><b>hachizip</b> 꿀팁 6 🍯</span></a>
+  <h1>내 가구 설계, 프롬프트 하나로 🪚</h1>
+  <p class="lead">원하는 가구를 말로 설명하면 완성 모습 · 재단표 · 부품 · 만드는 순서까지 한 번에 ✨</p>
+  <div class="glass print-only"><b>프롬프트 복사: sujinjung.com/ggultip6</b></div>
+
+  <div class="panel glass">
+    <div class="flow"><span>📋 프롬프트 붙여넣기</span><i>→</i><span>🪄 Claude가 만들기</span><i>→</i><span>🪑 내 가구 설계</span></div>
+    <div class="shots">
+      <figure><img src="example-form.jpg" alt="원하는 가구를 설명하고 참고 사진을 넣는 입력 화면"></figure>
+      <figure><img src="example-plan.jpg" alt="43인치 TV 트롤리 3D 완성 모습과 최저가, 미들, 하이퀄리티 옵션 화면"></figure>
+    </div>
+    <button class="copy" data-copy="main">📋 프롬프트 복사</button>
+    <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-main" readonly spellcheck="false" aria-label="내 가구 설계소 프롬프트">Claude, build me a DIY furniture planner as an artifact!
+I describe the furniture I want and add reference photos, and it tells me how to build it and what to buy.
+Don't explain at length in the chat. Give me a page I can start using right away.
+Write all the text on the page in Korean. I'm a beginner, so explain any woodworking terms in plain words.
+The page needs to ask Claude, read images and search the web, so turn those features on.
+
+[Design]
+- Soft colors slowly drifting in the background, with see-through glass cards on top
+- Thin, modern Korean fonts
+- Inputs on the left, the result on the right (stacked on a phone)
+- Open with one finished example so the page is never empty
+
+1. Inputs (only these)
+- One big text box where I describe what I want, in my own words. Read the size, what goes in it,
+  and my tools from the text. If I leave something out, assume common sizes, a drill, no saw, and a beginner
+- Reference photos or PDF, up to 5
+- A few one-tap ideas (bedside table, entryway bench, kitchen cart)
+
+2. Design it (ask Claude)
+- Have Claude return the design as data: every board with its size [x, y, z] and center position in mm,
+  plus casters, legs and handles, and a few props that show how it will be used
+- Use straight, right-angle cuts only, so I can order the boards pre-cut and don't need a saw
+- Draw the 3D view, the cut list and the assembly steps from that same data, so they always match
+- Check the data in code: boards must not overlap or float, and everything must connect down to the floor.
+  If something is wrong, send the problem list back to Claude once to fix it. If it's still wrong, show a warning
+- Warn me when a shelf is too long between supports
+
+3. Show me the finished look
+- A realistic to-scale 3D view in a sunny room: drag to rotate, zoom buttons, front/side/back views,
+  wood grain, plywood edges, and total width, depth and height labels
+- A slider that pulls the boards apart, with a letter on each board
+- Color swatches to try different paint colors
+- Save the view as an image, and copy a prompt I can paste into an image AI for a photo-like version
+
+4. Three options: 최저가 / 미들 / 하이퀄리티
+- Same size, different wood, finish and hardware. Each card shows the material and an estimated cost
+- When I tap one, change the 3D material and list everything I need for it: wood, hardware, finish, tools.
+  Show the spec, quantity and estimated price for each
+- Then search the web for matching products on Coupang. Only show a direct product link if that exact page
+  was in the search results. For everything else, make a button that opens Coupang search with a good keyword
+- A checkbox for things I already own, which takes them out of the total. Show materials and tools separately
+
+5. How to build it
+- Cut list grouped by size, with a copy button for a message I can send to the wood-cutting shop
+- 6 to 9 steps. Tapping a step shows the 3D model built up to that point
+- Safety notes, what you assumed, and what I should measure myself before buying
+- A box where I can ask for changes ("make it 10cm narrower"), and keep my last 10 designs
+
+[Rules]
+- Never make up prices, links or specs. Mark prices as estimates, and tell me what to measure when you don't know.
+- Don't promise how much weight it can hold. For anything tall or front-heavy, include wall fixing or a counterweight.
+- Use my photos for shape and mood only. Don't copy a brand's product exactly.
+- When you're done, tell me how to use it in just 3 lines!</textarea></details>
+  </div>
+  <p class="small">👀 hachizip이 실제로 쓰는 화면이에요. 만들 때마다 모양은 조금씩 달라요. 프롬프트는 영어지만 결과는 한국어로 나와요. 바꿀 곳 없이 그대로 붙여넣으면 돼요.</p>
+  <p class="small">⚡ 먼저 구경하고 싶다면 <a href="https://sujinjung.com/gagu/">sujinjung.com/gagu</a>에서 제가 설계한 TV 트롤리를 돌려 보고, 내 가구도 바로 설계해 보세요 (설계는 Claude 로그인 필요).</p>
+
+  <section>
+    <h2>🎒 준비물</h2>
+    <ul class="needs">
+      <li class="glass"><b><svg class="ic" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude 계정 (claude.ai)<i class="fee free">무료로 시작</i></b><span>컴퓨터든 휴대폰이든 괜찮아요. 설계를 여러 번 하면 사용량이 금방 차서 유료 요금제가 편해요.</span></li>
+      <li class="glass"><b>📐 놓을 자리와 넣을 물건 크기<i class="fee free">줄자만 있으면</i></b><span>자리의 폭 · 깊이 · 높이와 올려 둘 물건 크기만 재 두세요. 이걸 넣으면 훨씬 정확해져요.</span></li>
+      <li class="glass"><b>📷 참고 사진<i class="fee free">선택</i></b><span>마음에 드는 가구 사진이나 놓을 자리 사진이면 충분해요.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>🚀 순서</h2>
+    <ol class="steps">
+      <li class="glass">위 버튼으로 프롬프트 복사 📋</li>
+      <li class="glass"><svg class="ic" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude 새 대화에 붙여넣기 ✍️</li>
+      <li class="glass">가구 설명 + 사진 + 크기 넣기 📐</li>
+      <li class="glass">설계하기 누르고 Claude 사용 허용 ✅</li>
+    </ol>
+    <p class="small">⏱️ 마음에 안 드는 곳은 같은 대화에서 <span class="say">3D 화면 더 크게 해줘</span>처럼 말하면 고쳐 줘요.</p>
+  </section>
+
+  <section>
+    <h2>💡 이렇게 써요</h2>
+    <ul class="how">
+      <li class="glass"><b>🪑</b>완성 모습을 실제 치수의 3D로 보여줘요. 돌려 보고, 색도 바꿔 보고, 판을 하나씩 분해해 볼 수 있어요.</li>
+      <li class="glass"><b>💰</b>최저가 · 미들 · 하이퀄리티 중 하나를 누르면 나무, 마감, 철물이 그 등급에 맞게 바뀌고 예상 비용이 나와요.</li>
+      <li class="glass"><b>🛒</b>부품마다 규격 · 수량 · 예상가를 알려주고 쿠팡으로 바로 이어 줘요. 이미 있는 건 체크하면 합계에서 빠져요.</li>
+      <li class="glass"><b>✂️</b>톱이 없어도 괜찮아요. 재단표를 복사해서 목재 재단 업체에 그대로 보내면 잘라서 보내 줘요.</li>
+      <li class="glass"><b>🔩</b>만드는 순서를 누르면 그 단계까지 조립한 모습이 3D로 나와요.</li>
+      <li class="glass"><b>✏️</b>"폭 10cm 줄여줘"처럼 말하면 판 크기와 부품까지 다시 맞춰 줘요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <details class="fold glass">
+      <summary>🆘 막힐 때</summary>
+      <ul>
+        <li><b>페이지 대신 긴 글로 답해요.</b> "아티팩트(페이지)로 만들어줘"라고 한 번 더 말해 주세요.</li>
+        <li><b>버튼을 눌러도 아무 일이 없어요.</b> 페이지가 Claude 사용 허락을 물어보면 허용을 눌러 주세요. 그래도 안 되면 "버튼이 안 돼"라고 말하세요.</li>
+        <li><b>쿠팡 상품이 바로 안 나와요.</b> 쿠팡 상품은 웹 검색에 잘 안 잡혀요. 그럴 땐 "쿠팡에서 찾기" 버튼이 알맞은 검색어로 열어 줘요.</li>
+        <li><b>판이 겹치거나 떠 보여요.</b> 그 판의 글자를 말해 주세요. 예: "C 판이 떠 있어, 맞춰줘"</li>
+        <li><b>사진 같은 이미지가 필요해요.</b> 3D 그림을 저장하고, 복사한 이미지 프롬프트와 함께 이미지 AI에 넣어 보세요.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section>
+    <h2>📌 꼭 읽어 주세요</h2>
+    <p>개인이 무료로 나누는 노하우예요. 결과를 보장하지 않으며, 사용에 따른 책임은 사용하는 분에게 있어요.</p>
+    <ul class="how" style="margin-top:14px">
+      <li class="glass"><b>📏</b>설계는 AI가 만든 초안이에요. 재단을 주문하기 전에 자리와 물건 크기를 꼭 직접 재서 확인해 주세요. 재단한 나무는 대개 환불이 안 돼요.</li>
+      <li class="glass"><b>⚠️</b>얼마나 무거운 걸 버티는지는 보장하지 못해요. 높은 가구는 벽에 고정하고, 아기 침대나 이층 침대, 천장에 매다는 가구는 전문가에게 맡겨 주세요.</li>
+      <li class="glass"><b>💸</b>가격은 예상가예요. 재고와 가격은 살 때 다시 확인해 주세요.</li>
+      <li class="glass"><b>🎨</b>참고 사진은 느낌만 참고하고, 다른 브랜드 제품을 똑같이 만들어 팔지 마세요.</li>
+      <li class="glass"><b>🤝</b>이 가이드는 쿠팡, Anthropic과 관련이 없고 후원이나 수수료를 받지 않았어요.</li>
+    </ul>
+  </section>
+
+  <footer><a href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener">@hachizip</a> · 2026.12.26 · <a href="https://sujinjung.com/ggultip1/">꿀팁 1</a> · <a href="https://sujinjung.com/ggultip2/">꿀팁 2</a> · <a href="https://sujinjung.com/ggultip3/">꿀팁 3</a> · <a href="https://sujinjung.com/ggultip4/">꿀팁 4</a> · <a href="https://sujinjung.com/ggultip5/">꿀팁 5</a></footer>
+</main>
+<script>
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  const t = document.getElementById('prompt-' + b.dataset.copy), label = b.textContent;
+  try { await navigator.clipboard.writeText(t.value); }
+  catch (err) { t.closest('details').open = true; t.select(); document.execCommand('copy'); }
+  b.textContent = '복사했어요';
+  setTimeout(() => { b.textContent = label; }, 2000);
+}));
+document.addEventListener('pointermove', e => {
+  const g = e.target.closest && e.target.closest('.glass');
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, { passive: true });
+window.addEventListener('beforeprint', () => document.querySelectorAll('.fold').forEach(d => { d.open = true; }));
+</script>
+</body>
+</html>
