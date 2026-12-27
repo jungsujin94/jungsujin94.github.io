@@ -1,0 +1,41 @@
+Claude, turn my 3D room picture into a shoppable room page, as an artifact!
+The attached picture is an isometric 3D view of my room. When a visitor hovers over (or taps) a product,
+it lifts up with a white border and a small bubble shows its name, price and a purchase link.
+Don't explain at length in the chat. Give me a page I can start using right away.
+Write all the text on the page in Korean. Make it one HTML file with no outside libraries.
+
+1. Look at my picture first
+- Pick up to 20 products people would want to buy: furniture, lamps, rugs, plants, shelves, then the nicest small items
+- For each one, write a short Korean name and draw an outline around the WHOLE product as points in % of the picture.
+  Follow the real shape closely (8 to 24 points). If something stands in front of it, still outline the full product.
+  For example, a rug is the full rectangle even with a table on top
+- Smaller or closer products go on top of bigger ones behind them
+
+2. The room (what visitors see)
+- The picture fills the screen width on a phone and fits the screen on a computer, on a soft light grey background
+- Put my picture inside the page if you can. If you can't, show one big "방 그림 넣기" button. The outlines must fit
+  as soon as I choose the same picture
+- Hover or tap a product: only that product lifts a little with a soft shadow, a smooth white border draws around it,
+  the rest gets darker, and the bubble pops up next to it without leaving the screen
+- The mouse must be able to move from the product to the bubble without it closing. Esc or a tap outside closes it
+- Products without a purchase link must not react at all
+- Tabs at the top for more rooms (거실, 안방, 화장실, 서재, 부엌). I can add a picture for each room later
+
+3. Editing (only for me, behind a small "편집" button)
+- A list of every product with boxes for name, price and purchase link. Save as I type, in this browser.
+  If saving isn't possible there, tell me to use "내 페이지 저장" so I don't lose my work
+- When I pick a product in the list, show its outline with points I can drag. Add buttons to redraw the outline
+  by tapping around the product, to add a product you missed, and to delete one
+- Never invent a price or a link. Leave them empty until I fill them in
+
+4. Extras
+- A camera button under the room that saves the picture as a 4:5 image for Instagram (1600 x 2000).
+  On a phone, open the share sheet, or show the image to press and hold if sharing isn't available
+- One button to turn sound on or off: soft little sounds made in code, different for wood, fabric and metal
+- A "내 페이지 저장" button that downloads one HTML file with my picture, outlines and links inside and no edit button,
+  so I can put it on any website
+- A line at the bottom where I can write my affiliate notice. Leave it empty but remind me while editing
+
+[Rules]
+- Test the page yourself: every outline should sit on its product, and nothing should overflow on a 375px wide phone
+- When you're done, tell me how to use it in just 3 lines!

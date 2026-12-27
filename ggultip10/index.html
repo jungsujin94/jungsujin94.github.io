@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리 집 3D 도면 만들기 | hachizip 꿀팁 10</title>
+<meta name="description" content="방 사진 몇 장과 프롬프트 2개로 우리 집을 3D 그림으로 만들고, 제품마다 이름, 가격, 구매 링크를 붙인 페이지까지 만들어요.">
+<meta property="og:title" content="방 사진 몇 장이면, 우리 집이 3D로">
+<meta property="og:description" content="hachizip 꿀팁 10. 방 사진 → 3D 그림 → 구매 링크가 달린 우리 집 페이지.">
+<meta property="og:image" content="https://sujinjung.com/ggultip10/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --text: #0E1116; --text-2: #5B6470; --hair: rgba(15, 23, 42, .1); --ease: cubic-bezier(.22, 1, .36, 1);
+  --display: 'Bricolage Grotesque', 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+body { --accent: #C4643A; --deep: #8A3F20; --bg: #F6F0EA; --blob1: #F6C9A8; --blob2: #F3C6CF; }
+body { font-family: var(--body); font-size: 16px; line-height: 26px; color: var(--text); background: var(--bg); word-break: keep-all; overflow-wrap: break-word;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased; transition: background-color .5s ease; }
+/* soft drifting light for the glass to refract */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .85; will-change: transform; transition: background-color .6s ease; }
+.orb-a { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; background: var(--blob1); animation: drift-a 26s ease-in-out infinite alternate; }
+.orb-b { width: 40vmax; height: 40vmax; right: -10vmax; top: 10vmax; background: var(--blob2); animation: drift-b 32s ease-in-out infinite alternate; }
+.orb-c { width: 38vmax; height: 38vmax; left: 20vmax; bottom: -16vmax; background: var(--blob1); opacity: .6; animation: drift-c 30s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate3d(9vmax, 7vmax, 0) scale(1.12); } }
+@keyframes drift-b { to { transform: translate3d(-8vmax, 10vmax, 0) scale(.92); } }
+@keyframes drift-c { to { transform: translate3d(10vmax, -8vmax, 0) scale(1.1); } }
+:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+/* liquid glass */
+.glass { position: relative; background: linear-gradient(135deg, rgba(255, 255, 255, .68) 0%, rgba(255, 255, 255, .38) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(255, 255, 255, .74);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(255, 255, 255, .3), inset 1px 0 0 rgba(255, 255, 255, .35), 0 1px 2px rgba(15, 23, 42, .04), 0 22px 44px -22px rgba(15, 23, 42, .22); }
+.glass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .55), transparent 55%); }
+.glass:hover::after { opacity: 1; }
+.glass > * { position: relative; z-index: 1; }
+main { max-width: 720px; margin: 0 auto; padding: 28px 16px 64px; }
+a { color: var(--deep); font-weight: 600; }
+button { font: inherit; cursor: pointer; border: 0; }
+.by { display: inline-flex; align-items: center; gap: 10px; padding: 5px 16px 5px 5px; border-radius: 999px; color: var(--text); text-decoration: none; font-size: 14px; line-height: 20px; font-weight: 400; }
+.by img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+h1 { font-family: var(--display); font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -.035em; margin: 26px 0 12px; }
+.lead { font-size: 18px; line-height: 28px; color: var(--text-2); }
+
+.panel { display: flex; margin-top: 28px; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 28px 24px 22px; border-radius: 30px; }
+.shots { display: flex; gap: 18px; justify-content: center; align-items: flex-start; }
+.shots figure:nth-child(2) { animation-delay: -3.5s; }
+.flow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-weight: 700; }
+.flow span { background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .85); border-radius: 999px; padding: 5px 14px; }
+.flow i { font-style: normal; color: var(--deep); }
+.panel h2 { font-family: var(--display); font-size: 28px; line-height: 34px; letter-spacing: -.03em; margin: 0; }
+.panel p { color: var(--text-2); margin-top: -10px; }
+.panel code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; color: var(--text); background: rgba(255, 255, 255, .7); border-radius: 6px; padding: 2px 7px; }
+.panel figure { width: 210px; margin: 4px 0 6px; border-radius: 26px; overflow: hidden; border: 5px solid #14171C; background: #14171C; box-shadow: 0 30px 50px -24px rgba(15, 23, 42, .5); animation: bob 7s ease-in-out infinite alternate; }
+.panel figure img { display: block; width: 100%; border-radius: 20px; }
+@keyframes bob { from { transform: translateY(-4px); } to { transform: translateY(6px); } }
+.copy { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; padding: 14px 24px; border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), var(--deep)); border: 1px solid rgba(255, 255, 255, .25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 12px 24px -10px var(--deep); transition: transform .4s var(--ease); }
+.copy:hover { transform: translateY(-2px); }
+.copy:active { transform: scale(.98); }
+details { font-size: 14px; line-height: 22px; color: var(--text-2); }
+summary { cursor: pointer; font-weight: 600; }
+.peek { width: 100%; }
+.peek summary { display: inline-block; }
+.peek textarea { text-align: left; }
+textarea { display: block; width: 100%; height: 200px; margin-top: 8px; resize: vertical; border: 1px solid var(--hair); border-radius: 12px; padding: 12px; background: rgba(255, 255, 255, .75); color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }
+
+section { margin-top: 40px; }
+h2 { font-size: 22px; line-height: 30px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 14px; }
+.needs { display: grid; gap: 8px; list-style: none; }
+.needs li { padding: 13px 18px; border-radius: 18px; }
+.needs b { display: block; font-size: 16px; line-height: 24px; }
+.fee { float: right; margin-left: 10px; font-style: normal; font-size: 12px; line-height: 18px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.fee.free { color: #0B6B3A; background: rgba(3, 199, 90, .16); }
+.fee.paid { color: #8A4B00; background: rgba(255, 170, 0, .22); }
+.needs span { display: block; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.ic { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-right: .3em; }
+.small { font-size: 14px; line-height: 22px; color: var(--text-2); margin-top: 12px; }
+ol.steps { list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+ol.steps li { counter-increment: n; padding: 16px; border-radius: 22px; font-weight: 600; line-height: 22px; }
+ol.steps li::before { content: counter(n); display: block; font-family: var(--display); font-size: 26px; line-height: 30px; font-weight: 800; color: var(--deep); margin-bottom: 8px; }
+.say { display: inline-block; background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .85); border-radius: 8px; padding: 1px 9px; font-weight: 600; color: var(--text); }
+.fold { border-radius: 22px; padding: 16px 20px; }
+.fold summary { font-size: 16px; line-height: 24px; color: var(--text); font-weight: 700; }
+.fold ul { margin-top: 12px; }
+.fold li { margin: 0 0 10px 18px; }
+.fold b { color: var(--text); }
+footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.print-only { display: none; }
+@media (max-width: 600px) {
+  h1 { font-size: 32px; line-height: 38px; }
+  .lead { font-size: 16px; line-height: 26px; }
+  .panel { padding: 24px 18px 18px; }
+  .panel figure { width: 46%; border-width: 4px; border-radius: 20px; }
+  .panel figure img { border-radius: 15px; }
+  .shots { gap: 10px; width: 100%; }
+  .flow { font-size: 14px; gap: 5px; }
+  .flow span { padding: 4px 10px; }
+  ol.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }
+@media print {
+  body { background: #fff; font-size: 13px; line-height: 21px; }
+  .backdrop, .copy, .peek { display: none; }
+  .glass { background: #fff; border: 1px solid #D9DEE5; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  main { max-width: none; padding: 0; }
+  h1 { font-size: 28px; line-height: 34px; margin-top: 14px; }
+  section { margin-top: 22px; }
+  h2 { font-size: 18px; line-height: 26px; break-after: avoid; }
+  .panel { padding: 16px 18px; margin-top: 14px; border-radius: 16px; break-inside: avoid; }
+  .panel figure { width: 120px; margin: 0; border-width: 3px; border-radius: 14px; box-shadow: none; animation: none; }
+  .panel figure img { border-radius: 10px; }
+  ol.steps li, .fold li, .needs li { break-inside: avoid; }
+  .needs li { padding: 8px 14px; }
+  .print-only { display: block; padding: 12px 18px; border-radius: 16px; margin-top: 16px; }
+}
+.how { display: grid; gap: 8px; list-style: none; }
+.upgrade b { display: block; font-size: 16px; line-height: 24px; color: var(--text); }
+.upgrade p { margin-top: 6px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+.how li { padding: 12px 18px; border-radius: 18px; font-size: 15px; line-height: 24px; }
+.how b { margin-right: 6px; }
+@media print { .how li { break-inside: avoid; padding: 8px 14px; } }
+.panel { gap: 16px; }
+.step { display: inline-block; font-weight: 700; font-size: 14px; line-height: 22px; color: #fff; background: var(--deep); border-radius: 999px; padding: 3px 13px; }
+.panel h2 { font-size: 24px; line-height: 32px; }
+.panel p { margin-top: -6px; }
+.panel .photos { display: grid; grid-template-columns: 1fr 1fr 2.05fr; gap: 10px; align-items: center; width: 100%; }
+.panel .photos img, .panel .wide img { display: block; width: 100%; border-radius: 16px; }
+.panel .wide { width: 100%; }
+.panel .shots { width: 100%; }
+@media (max-width: 600px) { .panel h2 { font-size: 21px; line-height: 29px; } .panel .photos { gap: 7px; } .panel .photos img { border-radius: 10px; } }
+@media print { .panel .photos, .panel .wide { width: 70%; } }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i></div>
+<main>
+  <a class="by glass" href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener"><img src="profile.jpg" alt=""><span><b>hachizip</b> 꿀팁 10 🍯</span></a>
+  <h1>방 사진 몇 장이면, 우리 집이 3D로 🏠</h1>
+  <p class="lead">사진을 넣으면 AI가 방 구조를 파악해서 3D 그림으로 만들어요. 제품마다 구매 링크까지 달 수 있어요 ✨</p>
+  <div class="glass print-only"><b>프롬프트 복사: sujinjung.com/ggultip10</b></div>
+  <p class="small">⚡ 먼저 구경하고 싶다면 <a href="https://sujinjung.com/homeproducts/">sujinjung.com/homeproducts</a>에서 저희 집을 둘러보세요. 제품을 누르면 이름, 가격, 구매 링크가 나와요.</p>
+
+  <div class="panel glass">
+    <span class="step">프롬프트 1</span>
+    <h2>방 사진을 3D 그림으로</h2>
+    <p>Gemini나 ChatGPT 같은 이미지 AI에 방 사진과 함께 넣어요</p>
+    <div class="photos"><img src="photo-1.jpg" alt="화장실을 한쪽 끝에서 찍은 사진"><img src="photo-2.jpg" alt="화장실을 반대쪽 끝에서 찍은 사진"><img src="room.jpg" alt="두 사진으로 만든 화장실 3D 그림"></div>
+    <button class="copy" data-copy="1">📋 그림 프롬프트 복사</button>
+    <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-1" readonly spellcheck="false" aria-label="그림 프롬프트 복사">The attached photos all show the same room in my home, taken from different angles.
+Make one image: an isometric 3D miniature of this exact room.
+
+First work out the layout from the photos: where the walls, windows and doors are,
+and where each piece of furniture stands next to the others. Then draw it.
+
+- Camera: isometric view from above at 45 degrees, no perspective distortion, 4:3 landscape
+- Room: a neat cutaway box. Show only the two back walls and the floor, with clean white cut edges.
+  Leave out the ceiling and the two front walls
+- Copy my room faithfully: same furniture, same colors, same materials, same wall and floor finish,
+  same placement. Do not add, swap or restyle anything
+- Keep every piece of furniture clearly separated and fully visible, so I can tap each one later
+- Style: crisp, realistic 3D render, soft daylight, gentle shadows
+- Background: plain pure white, nothing around the room
+- No people, no text, no logo, no watermark
+
+If a piece of furniture would be hidden behind a front wall, turn the view
+so the most important furniture faces the camera.</textarea></details>
+  </div>
+  <p class="small">👀 제 화장실 사진 2장을 이 프롬프트에 그대로 넣고, 한 번에 나온 그림이에요. 만들 때마다 조금씩 달라요.</p>
+
+  <div class="panel glass">
+    <span class="step">프롬프트 2</span>
+    <h2>3D 그림을 구매 링크 페이지로</h2>
+    <p>Claude 새 대화에 방금 만든 그림과 함께 넣어요</p>
+    <div class="shots">
+      <figure><img src="example-view.jpg" alt="3D 방에서 제품을 누르면 이름과 가격, 구매 링크가 뜨는 화면"></figure>
+      <figure><img src="example-edit.jpg" alt="제품마다 이름, 가격, 구매 링크를 넣는 편집 화면"></figure>
+    </div>
+    <button class="copy" data-copy="2">📋 페이지 프롬프트 복사</button>
+    <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-2" readonly spellcheck="false" aria-label="페이지 프롬프트 복사">Claude, turn my 3D room picture into a shoppable room page, as an artifact!
+The attached picture is an isometric 3D view of my room. When a visitor hovers over (or taps) a product,
+it lifts up with a white border and a small bubble shows its name, price and a purchase link.
+Don't explain at length in the chat. Give me a page I can start using right away.
+Write all the text on the page in Korean. Make it one HTML file with no outside libraries.
+
+1. Look at my picture first
+- Pick up to 20 products people would want to buy: furniture, lamps, rugs, plants, shelves, then the nicest small items
+- For each one, write a short Korean name and draw an outline around the WHOLE product as points in % of the picture.
+  Follow the real shape closely (8 to 24 points). If something stands in front of it, still outline the full product.
+  For example, a rug is the full rectangle even with a table on top
+- Smaller or closer products go on top of bigger ones behind them
+
+2. The room (what visitors see)
+- The picture fills the screen width on a phone and fits the screen on a computer, on a soft light grey background
+- Put my picture inside the page if you can. If you can't, show one big "방 그림 넣기" button. The outlines must fit
+  as soon as I choose the same picture
+- Hover or tap a product: only that product lifts a little with a soft shadow, a smooth white border draws around it,
+  the rest gets darker, and the bubble pops up next to it without leaving the screen
+- The mouse must be able to move from the product to the bubble without it closing. Esc or a tap outside closes it
+- Products without a purchase link must not react at all
+- Tabs at the top for more rooms (거실, 안방, 화장실, 서재, 부엌). I can add a picture for each room later
+
+3. Editing (only for me, behind a small "편집" button)
+- A list of every product with boxes for name, price and purchase link. Save as I type, in this browser.
+  If saving isn't possible there, tell me to use "내 페이지 저장" so I don't lose my work
+- When I pick a product in the list, show its outline with points I can drag. Add buttons to redraw the outline
+  by tapping around the product, to add a product you missed, and to delete one
+- Never invent a price or a link. Leave them empty until I fill them in
+
+4. Extras
+- A camera button under the room that saves the picture as a 4:5 image for Instagram (1600 x 2000).
+  On a phone, open the share sheet, or show the image to press and hold if sharing isn't available
+- One button to turn sound on or off: soft little sounds made in code, different for wood, fabric and metal
+- A "내 페이지 저장" button that downloads one HTML file with my picture, outlines and links inside and no edit button,
+  so I can put it on any website
+- A line at the bottom where I can write my affiliate notice. Leave it empty but remind me while editing
+
+[Rules]
+- Test the page yourself: every outline should sit on its product, and nothing should overflow on a 375px wide phone
+- When you're done, tell me how to use it in just 3 lines!</textarea></details>
+  </div>
+  <p class="small">👀 위 화장실 그림을 이 프롬프트에 넣어서 나온 화면이에요. 프롬프트는 영어지만 결과는 한국어로 나와요. 바꿀 곳 없이 그대로 붙여넣으면 돼요.</p>
+
+  <section>
+    <h2>🎒 준비물</h2>
+    <ul class="needs">
+      <li class="glass"><b>📷 방 사진 2~4장<i class="fee free">휴대폰이면 충분</i></b><span>방의 양쪽 끝에서 서로 마주 보게 찍어 주세요. 바닥과 벽, 문, 창문이 같이 나오면 구조를 더 잘 알아봐요.</span></li>
+      <li class="glass"><b>🎨 이미지 AI (Gemini, ChatGPT 등)<i class="fee free">무료로 시작</i></b><span>사진을 여러 장 넣을 수 있으면 돼요. 저는 구글의 나노바나나 모델로 만들었어요. 무료는 하루에 만들 수 있는 장수가 정해져 있어요.</span></li>
+      <li class="glass"><b><svg class="ic" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude 계정 (claude.ai)<i class="fee free">무료로 시작</i></b><span>구매 링크 페이지를 만들 때 써요. 고칠 게 많으면 유료 요금제가 편해요.</span></li>
+      <li class="glass"><b>🔗 구매 링크<i class="fee free">선택</i></b><span>오늘의집이나 쿠팡 링크를 미리 모아 두면 붙여넣기만 하면 돼요. 나중에 넣어도 괜찮아요.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>🚀 순서</h2>
+    <ol class="steps">
+      <li class="glass">방 양쪽 끝에서 사진 찍기 📷</li>
+      <li class="glass">이미지 AI에 사진 + 프롬프트 1 넣고 그림 저장 🎨</li>
+      <li class="glass"><svg class="ic" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude에 그림 + 프롬프트 2 넣고, 페이지가 나오면 "방 그림 넣기"로 같은 그림 고르기 ✍️</li>
+      <li class="glass">편집에서 구매 링크 붙여넣기 🔗</li>
+    </ol>
+    <p class="small">⏱️ 방이 여러 개면 방마다 프롬프트 1을 반복하세요. 첫 방 그림을 같이 넣고 <span class="say">Same style and camera as this picture</span>라고 덧붙이면 느낌이 맞춰져요.</p>
+  </section>
+
+  <section>
+    <h2>💡 이런 게 돼요</h2>
+    <ul class="how">
+      <li class="glass"><b>🧭</b>벽, 문, 창문, 가구 위치를 AI가 사진에서 알아서 파악해요. 치수를 재거나 도면을 그릴 필요가 없어요.</li>
+      <li class="glass"><b>🪑</b>제품에 마우스를 올리거나 누르면 그 제품만 살짝 떠오르면서 이름과 가격, 구매 링크가 나와요.</li>
+      <li class="glass"><b>🔗</b>링크를 넣은 제품만 반응해요. 그래서 하나씩 천천히 채워도 괜찮아요.</li>
+      <li class="glass"><b>📸</b>카메라 버튼을 누르면 인스타에 바로 올릴 수 있는 4:5 이미지로 저장돼요.</li>
+      <li class="glass"><b>💾</b>"내 페이지 저장"을 누르면 파일 하나로 받아서 내 홈페이지에 올릴 수 있어요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <details class="fold glass">
+      <summary>🆘 막힐 때</summary>
+      <ul>
+        <li><b>가구가 빠지거나 다른 모양으로 나와요.</b> 같은 대화에서 그 가구가 잘 나온 사진을 한 장 더 넣고 <span class="say">The sofa is wrong. Match this photo</span>처럼 말해 주세요.</li>
+        <li><b>가구 위치가 달라요.</b> <span class="say">Move the lamp to the left of the sofa</span>처럼 무엇을 어디로 옮길지 하나씩 말하면 잘 고쳐요.</li>
+        <li><b>새 가구를 들였어요.</b> 처음부터 다시 만들지 말고, 만든 그림과 새 가구 사진을 넣고 그 가구만 바꿔 달라고 하세요.</li>
+        <li><b>테두리가 제품과 조금 어긋나요.</b> 편집에서 그 제품을 고르고 점을 끌어 맞추거나 다시 그려 주세요.</li>
+        <li><b>페이지에 그림이 안 보여요.</b> "방 그림 넣기"를 누르고 Claude에 보낸 것과 똑같은 그림을 고르면 테두리가 자동으로 맞아요.</li>
+        <li><b>만드는 데 오래 걸려요.</b> 제품을 하나씩 찾고 테두리를 그리느라 몇 분 걸릴 수 있어요. 제가 시험했을 때는 6분 정도 걸렸어요.</li>
+        <li><b>Claude가 긴 글로 답해요.</b> "아티팩트(페이지)로 만들어줘"라고 한 번 더 말해 주세요.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section>
+    <h2>📌 꼭 읽어 주세요</h2>
+    <p>개인이 무료로 나누는 노하우예요. 결과를 보장하지 않으며, 사용에 따른 책임은 사용하는 분에게 있어요.</p>
+    <ul class="how" style="margin-top:14px">
+      <li class="glass"><b>🔒</b>AI에 넣기 전에 주소가 적힌 택배 상자, 가족사진, 서류가 찍히지 않았는지 확인해 주세요.</li>
+      <li class="glass"><b>📏</b>AI가 사진을 보고 그린 그림이라 실제 치수와는 달라요. 가구를 살 때는 꼭 직접 재 주세요.</li>
+      <li class="glass"><b>💰</b>수수료를 받는 링크를 넣었다면 페이지에 꼭 표시해 주세요. 편집 화면에 적는 칸이 있어요.</li>
+      <li class="glass"><b>🤝</b>이 가이드는 Google, OpenAI, Anthropic과 관련이 없고 후원이나 수수료를 받지 않았어요.</li>
+    </ul>
+  </section>
+
+  <footer><a href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener">@hachizip</a> · 2026.12.27 · <a href="https://sujinjung.com/ggultip1/">꿀팁 1</a> · <a href="https://sujinjung.com/ggultip2/">꿀팁 2</a> · <a href="https://sujinjung.com/ggultip3/">꿀팁 3</a> · <a href="https://sujinjung.com/ggultip4/">꿀팁 4</a> · <a href="https://sujinjung.com/ggultip5/">꿀팁 5</a> · <a href="https://sujinjung.com/ggultip6/">꿀팁 6</a></footer>
+</main>
+<script>
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  const t = document.getElementById('prompt-' + b.dataset.copy), label = b.textContent;
+  try { await navigator.clipboard.writeText(t.value); }
+  catch (err) { t.closest('details').open = true; t.select(); document.execCommand('copy'); }
+  b.textContent = '복사했어요';
+  setTimeout(() => { b.textContent = label; }, 2000);
+}));
+document.addEventListener('pointermove', e => {
+  const g = e.target.closest && e.target.closest('.glass');
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, { passive: true });
+window.addEventListener('beforeprint', () => document.querySelectorAll('.fold').forEach(d => { d.open = true; }));
+</script>
+</body>
+</html>

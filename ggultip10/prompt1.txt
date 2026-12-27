@@ -1,0 +1,18 @@
+The attached photos all show the same room in my home, taken from different angles.
+Make one image: an isometric 3D miniature of this exact room.
+
+First work out the layout from the photos: where the walls, windows and doors are,
+and where each piece of furniture stands next to the others. Then draw it.
+
+- Camera: isometric view from above at 45 degrees, no perspective distortion, 4:3 landscape
+- Room: a neat cutaway box. Show only the two back walls and the floor, with clean white cut edges.
+  Leave out the ceiling and the two front walls
+- Copy my room faithfully: same furniture, same colors, same materials, same wall and floor finish,
+  same placement. Do not add, swap or restyle anything
+- Keep every piece of furniture clearly separated and fully visible, so I can tap each one later
+- Style: crisp, realistic 3D render, soft daylight, gentle shadows
+- Background: plain pure white, nothing around the room
+- No people, no text, no logo, no watermark
+
+If a piece of furniture would be hidden behind a front wall, turn the view
+so the most important furniture faces the camera.
