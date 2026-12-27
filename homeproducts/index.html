@@ -52,7 +52,7 @@ main > .stage, main > .empty { grid-area: 1 / 1; align-self: start; }
 .scene > img { display: block; width: 100%; height: 100%; }
 /* 입체 그림: 방 전체가 한 화면에 들어오도록 */
 .iso { padding: 14px 0 26px; }
-.iso .scene { width: min(100% - 16px, max(460px, 100svh - 190px) * var(--ratio)); }
+.iso .scene { width: min(100% - 16px, max(460px, 100svh - 240px) * var(--ratio)); }
 .iso .scene > img { filter: drop-shadow(0 26px 30px rgba(30, 22, 14, .2)); transition: filter .35s ease; }
 .iso .scene.lit > img { filter: drop-shadow(0 26px 30px rgba(30, 22, 14, .2)) brightness(.5) saturate(.8); }
 .iso .dim { display: none; }
@@ -123,6 +123,23 @@ main > .stage, main > .empty { grid-area: 1 / 1; align-self: start; }
 .angles img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--out); }
 .angles button:hover img { transform: scale(1.1); }
 .angles button[aria-current] img { padding: 3px; border-radius: 12px; transform: none; }
+
+/* 방 그림 저장 */
+.snap { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px; width: max-content; height: 46px; margin: 4px auto 0; padding: 0 20px 0 16px; border-radius: 23px; background: #fff; border: 1px solid var(--line); font-weight: 600; transition: border-color .25s, transform .4s var(--spring); }
+.iso:has(.snap) { padding-bottom: 22px; }
+.snap svg { width: 22px; height: 22px; transition: transform .5s var(--spring); }
+.snap:hover { border-color: var(--ink); } .snap:hover svg { transform: rotate(-10deg) scale(1.12); }
+.snap:active { transform: scale(.95); }
+.snap[aria-busy="true"] { pointer-events: none; }
+.flash { position: absolute; inset: 0; z-index: 7; background: #fff; pointer-events: none; animation: flash .55s ease-out forwards; }
+@keyframes flash { from { opacity: .95; } to { opacity: 0; } }
+.print { position: fixed; inset: 0; margin: auto; width: min(86vw, 420px); max-height: calc(100dvh - 24px); overflow: auto; padding: 14px; border: 0; border-radius: 22px; background: #fff; color: var(--ink); text-align: center; }
+.print::backdrop { background: rgba(14, 17, 22, .6); }
+.print[open] { animation: print .7s var(--spring); }
+@keyframes print { from { opacity: 0; transform: translateY(40px) rotate(-3deg); } }
+.print img { display: block; width: auto; max-width: 100%; max-height: 64dvh; margin: 0 auto; border-radius: 12px; -webkit-touch-callout: default; }
+.print p { margin: 12px 0; font-weight: 600; }
+.print button { width: 100%; padding: 12px; border-radius: 14px; background: var(--ink); color: #fff; font-weight: 600; }
 
 .empty { display: grid; place-content: center; justify-items: center; gap: 24px; width: 100%; height: min(66vh, 600px); background: var(--empty); color: var(--ink-2); text-align: center; padding: 24px; }
 .walk { display: flex; gap: 14px; fill: #A9B1BC; }
@@ -274,7 +291,7 @@ function render(room, i) {
   moveInk();
 
   let next;
-  if (room.photos.length) next = stage(room.photos[i]);
+  if (room.photos.length) next = stage(room.photos[i], room);
   else {
     const walk = el('div', { className: 'walk' });
     for (let k = 0; k < 6; k++) { const p = paw(''); p.style.setProperty('--i', k); walk.append(p); }
@@ -325,8 +342,69 @@ function dock(room, i) {
   $('dock').append(strip);
 }
 
+// 방 그림을 4:5 비율 이미지로 저장합니다
+const SNAP = { w: 1600, h: 2000, pad: 60 };
+async function snapshot(photo) {
+  const img = new Image();
+  img.src = photo.src;
+  await img.decode();
+  const c = el('canvas', { width: SNAP.w, height: SNAP.h }), g = c.getContext('2d');
+  g.fillStyle = '#EEF0F3';
+  g.fillRect(0, 0, c.width, c.height);
+  const k = Math.min((c.width - SNAP.pad * 2) / photo.width, (c.height - SNAP.pad * 2) / photo.height);
+  const w = photo.width * k, h = photo.height * k;
+  g.imageSmoothingQuality = 'high';
+  g.shadowColor = 'rgba(30, 22, 14, .22)'; g.shadowBlur = 70; g.shadowOffsetY = 50;
+  g.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('toBlob')), 'image/jpeg', .94));
+}
+function showPrint(url, alt) {
+  const d = el('dialog', { className: 'print' }, el('img', { src: url, alt }), el('p', { textContent: '이미지를 길게 눌러 저장하세요.' }), el('button', { type: 'button', textContent: '닫기', onclick: () => d.close() }));
+  d.addEventListener('close', () => { d.remove(); URL.revokeObjectURL(url); });
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  document.body.append(d);
+  d.showModal();
+}
+function snapButton(photo, room, outer) {
+  const text = el('span', { textContent: '이미지로 저장' });
+  const btn = el('button', { type: 'button', className: 'snap' },
+    svg('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+      svg('path', { d: 'M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 8z' }), svg('circle', { cx: 12, cy: 13, r: 3.4 })), text);
+  text.setAttribute('role', 'status');
+  let shot = null, back;
+  const say = t => { text.textContent = t; clearTimeout(back); back = setTimeout(() => { text.textContent = '이미지로 저장'; }, 2200); };
+  // 휴대폰에서는 누르자마자 공유 창이 뜨도록 미리 만들어 둡니다
+  const make = () => shot ||= snapshot(photo).catch(e => { shot = null; throw e; });
+  btn.addEventListener('pointerdown', () => { make().catch(() => {}); });
+  btn.addEventListener('click', async () => {
+    if (btn.getAttribute('aria-busy') === 'true') return;
+    btn.setAttribute('aria-busy', 'true');
+    sound.play('shutter', .7);
+    const f = el('div', { className: 'flash' });
+    f.addEventListener('animationend', () => f.remove());
+    outer.append(f);
+    try {
+      const blob = await make(), name = `hachizip-${room.id}.jpg`, alt = `${room.name} 입체 그림`;
+      if (matchMedia('(hover: none)').matches) {
+        const file = new File([blob], name, { type: 'image/jpeg' });
+        try {
+          if (!navigator.canShare?.({ files: [file] })) throw new Error('no share');
+          await navigator.share({ files: [file] });
+        } catch (e) { if (e.name !== 'AbortError') showPrint(URL.createObjectURL(blob), alt); }
+      } else {
+        const a = el('a', { href: URL.createObjectURL(blob), download: name });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        say('저장했어요');
+      }
+    } catch (e) { console.warn(e); say('저장하지 못했어요. 다시 눌러 주세요.'); }
+    btn.removeAttribute('aria-busy');
+  });
+  return btn;
+}
+
 let uid = 0;
-function stage(photo) {
+function stage(photo, room) {
   const W = photo.width, H = photo.height;
   const box = el('div', { className: 'scene' });
   const outer = el('div', { className: photo.iso ? 'stage iso' : 'stage' }, box);
@@ -340,6 +418,7 @@ function stage(photo) {
   map.append(art, hits);
   const bubble = el('div', { className: 'bubble', hidden: true });
   box.append(map);
+  if (photo.iso) outer.append(snapButton(photo, room, outer));
 
   let active = null, timer;
   const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
@@ -420,7 +499,7 @@ function stage(photo) {
   box.addEventListener('focusout', e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) close(); });
   // 빈 곳을 누르면 하치 발자국
   outer.addEventListener('click', e => {
-    if (e.target.closest('.hit, .dot, .bubble')) return;
+    if (e.target.closest('.hit, .dot, .bubble, .snap')) return;
     const r = outer.getBoundingClientRect(), p = paw('paw');
     p.style.left = e.clientX - r.left + 'px';
     p.style.top = e.clientY - r.top + 'px';
