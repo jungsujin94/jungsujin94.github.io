@@ -34,7 +34,7 @@
                 [8.0, 27.0],
                 [4.5, 20.0]
               ],
-              "dot": [9, 24]
+              "dot": [9, 24.0]
             },
             {
               "product": "leo-armchair",
@@ -59,7 +59,7 @@
                 [85.0, 64.0],
                 [61.0, 53.0]
               ],
-              "dot": [75, 52]
+              "dot": [75, 52.0]
             },
             {
               "product": "washable-non-slip-bath-mat-rug",
@@ -91,7 +91,7 @@
                 [31.5, 66.0],
                 [31.5, 60.0]
               ],
-              "dot": [45, 82]
+              "dot": [45, 82.0]
             },
             {
               "product": "blin-home-office-recliner-chair",
@@ -106,7 +106,7 @@
                 [94.5, 51.8],
                 [95.5, 46.0]
               ],
-              "dot": [92, 64]
+              "dot": [92, 64.0]
             },
             {
               "product": "rosa-square-handle-stool-4color",
@@ -115,206 +115,206 @@
                 [84.0, 72.3],
                 [100.0, 80.0],
                 [100.0, 98.5],
-                [97.5, 100.0],
-                [78.0, 100.0],
+                [97.5, 100],
+                [78.0, 100],
                 [73.0, 92.0]
               ],
-              "dot": [86, 87]
+              "dot": [86, 87.0]
             }
           ]
         },
         {
           "src": "photos/living-2.jpg",
           "width": 1086,
-          "height": 1448,
+          "height": 985,
           "alt": "원형 테이블과 큰 극락조가 있는 거실",
           "spots": [
             {
               "product": "wood-room-divider-partition-screen",
               "points": [
-                [47.5, 42.3],
-                [67.6, 42.6],
-                [67.6, 46.2],
-                [63.8, 46.5],
-                [63.8, 52.0],
-                [67.5, 52.0],
-                [67.0, 56.5],
-                [60.0, 57.0],
-                [60.0, 53.5],
-                [54.0, 50.0],
-                [49.0, 50.0],
-                [49.0, 55.0],
-                [47.5, 56.0]
+                [47.5, 21.07],
+                [67.6, 21.51],
+                [67.6, 26.8],
+                [63.8, 27.24],
+                [63.8, 35.33],
+                [67.5, 35.33],
+                [67.0, 41.94],
+                [60.0, 42.68],
+                [60.0, 37.53],
+                [54.0, 32.39],
+                [49.0, 32.39],
+                [49.0, 39.74],
+                [47.5, 41.21]
               ],
-              "dot": [58, 46]
+              "dot": [58, 26.51]
             },
             {
               "product": "midcentury-modern-interior-poster",
               "points": [
-                [89.3, 41.2],
-                [98.5, 41.2],
-                [98.0, 50.7],
-                [88.5, 50.3]
+                [89.3, 19.45],
+                [98.5, 19.45],
+                [98.0, 33.41],
+                [88.5, 32.83]
               ]
             },
             {
               "product": "blin-home-office-recliner-chair",
               "points": [
-                [49.0, 50.5],
-                [52.0, 49.7],
-                [54.5, 51.0],
-                [55.0, 53.2],
-                [59.5, 53.7],
-                [60.0, 56.0],
-                [56.0, 57.2],
-                [49.5, 56.5]
+                [49.0, 33.12],
+                [52.0, 31.94],
+                [54.5, 33.86],
+                [55.0, 37.09],
+                [59.5, 37.82],
+                [60.0, 41.21],
+                [56.0, 42.97],
+                [49.5, 41.94]
               ]
             },
             {
               "product": "autobel-1800-mid-century-modular-storage",
               "points": [
-                [19.0, 55.0],
-                [43.2, 52.3],
-                [43.2, 60.5],
-                [19.0, 65.7]
+                [19.0, 39.74],
+                [43.2, 35.77],
+                [43.2, 47.82],
+                [19.0, 55.47]
               ],
-              "dot": [40.3, 58]
+              "dot": [40.3, 44.15]
             },
             {
               "product": "leo-armchair",
               "points": [
-                [33.0, 57.5],
-                [35.0, 56.7],
-                [37.0, 62.0],
-                [47.5, 62.7],
-                [47.5, 67.3],
-                [36.0, 67.5],
-                [33.7, 74.5],
-                [32.5, 74.3],
-                [33.2, 67.5],
-                [33.0, 62.0]
+                [33.0, 43.41],
+                [35.0, 42.24],
+                [37.0, 50.03],
+                [47.5, 51.06],
+                [47.5, 57.82],
+                [36.0, 58.11],
+                [33.7, 68.4],
+                [32.5, 68.11],
+                [33.2, 58.11],
+                [33.0, 50.03]
               ],
-              "dot": [40, 65]
+              "dot": [40, 54.44]
             },
             {
               "product": "realtouch-paradise-bird-artificial-flower",
               "points": [
-                [0.0, 45.0],
-                [6.0, 46.0],
-                [13.0, 50.0],
-                [16.0, 51.0],
-                [18.0, 51.0],
-                [18.8, 56.0],
-                [19.0, 61.0],
-                [20.0, 61.5],
-                [23.0, 54.0],
-                [25.0, 59.0],
-                [28.0, 56.0],
-                [29.0, 49.5],
-                [35.0, 45.5],
-                [41.0, 44.5],
-                [40.0, 50.0],
-                [34.0, 59.0],
-                [28.5, 61.5],
-                [25.0, 66.0],
-                [23.0, 77.0],
-                [23.0, 85.0],
-                [20.0, 86.0],
-                [17.0, 85.0],
-                [17.0, 79.0],
-                [13.0, 71.0],
-                [8.0, 66.0],
-                [5.0, 63.7],
-                [0.0, 63.5]
+                [0.0, 25.04],
+                [6.0, 26.51],
+                [13.0, 32.39],
+                [16.0, 33.86],
+                [18.0, 33.86],
+                [18.8, 41.21],
+                [19.0, 48.56],
+                [20.0, 49.29],
+                [23.0, 38.27],
+                [25.0, 45.62],
+                [28.0, 41.21],
+                [29.0, 31.65],
+                [35.0, 25.77],
+                [41.0, 24.3],
+                [40.0, 32.39],
+                [34.0, 45.62],
+                [28.5, 49.29],
+                [25.0, 55.91],
+                [23.0, 72.08],
+                [23.0, 83.84],
+                [20.0, 85.31],
+                [17.0, 83.84],
+                [17.0, 75.02],
+                [13.0, 63.26],
+                [8.0, 55.91],
+                [5.0, 52.53],
+                [0.0, 52.23]
               ],
-              "dot": [9, 53]
+              "dot": [9, 36.8]
             }
           ]
         },
         {
           "src": "photos/living-3.jpg",
           "width": 1086,
-          "height": 1448,
+          "height": 984,
           "alt": "식탁에서 바라본 거실과 하치",
           "spots": [
             {
               "product": "wood-room-divider-partition-screen",
               "points": [
-                [0.0, 36.0],
-                [7.0, 36.0],
-                [10.0, 36.8],
-                [33.5, 36.8],
-                [33.3, 42.7],
-                [29.0, 42.7],
-                [29.5, 51.5],
-                [33.7, 51.5],
-                [33.5, 62.0],
-                [28.5, 62.0],
-                [28.0, 57.0],
-                [25.5, 57.0],
-                [25.0, 50.0],
-                [12.0, 49.5],
-                [10.5, 57.0],
-                [3.0, 58.0],
-                [0.0, 60.0]
+                [0.0, 17.61],
+                [7.0, 17.61],
+                [10.0, 18.79],
+                [33.5, 18.79],
+                [33.3, 27.47],
+                [29.0, 27.47],
+                [29.5, 40.42],
+                [33.7, 40.42],
+                [33.5, 55.87],
+                [28.5, 55.87],
+                [28.0, 48.51],
+                [25.5, 48.51],
+                [25.0, 38.21],
+                [12.0, 37.48],
+                [10.5, 48.51],
+                [3.0, 49.98],
+                [0.0, 52.93]
               ],
-              "dot": [21, 43]
+              "dot": [21, 27.91]
             },
             {
               "product": "midcentury-modern-interior-poster",
               "points": [
-                [62.0, 34.7],
-                [73.8, 35.0],
-                [73.3, 47.0],
-                [61.8, 46.9]
+                [62.0, 15.7],
+                [73.8, 16.14],
+                [73.3, 33.8],
+                [61.8, 33.65]
               ]
             },
             {
               "product": "blin-home-office-recliner-chair",
               "points": [
-                [10.5, 50.5],
-                [14.0, 49.2],
-                [23.0, 49.3],
-                [25.3, 51.5],
-                [25.5, 62.0],
-                [24.5, 64.0],
-                [20.0, 64.0],
-                [5.0, 65.0],
-                [3.0, 61.0],
-                [2.7, 58.5],
-                [5.0, 57.3],
-                [10.5, 57.0]
+                [10.5, 38.95],
+                [14.0, 37.03],
+                [23.0, 37.18],
+                [25.3, 40.42],
+                [25.5, 55.87],
+                [24.5, 58.81],
+                [20.0, 58.81],
+                [5.0, 60.28],
+                [3.0, 54.4],
+                [2.7, 50.72],
+                [5.0, 48.95],
+                [10.5, 48.51]
               ],
-              "dot": [9, 61]
+              "dot": [9, 54.4]
             },
             {
               "product": "claude-wooden-stool-navy",
               "points": [
-                [25.0, 57.2],
-                [28.5, 57.2],
-                [28.5, 64.0],
-                [25.3, 64.0]
+                [25.0, 48.81],
+                [28.5, 48.81],
+                [28.5, 58.81],
+                [25.3, 58.81]
               ]
             },
             {
               "product": "rosa-square-handle-stool-4color",
               "points": [
-                [31.0, 62.0],
-                [41.9, 61.6],
-                [41.9, 64.7],
-                [31.0, 64.8]
+                [31.0, 55.87],
+                [41.9, 55.28],
+                [41.9, 59.84],
+                [31.0, 59.99]
               ]
             },
             {
               "product": "typo-ii-blue-blanket",
               "points": [
-                [31.0, 64.7],
-                [58.9, 64.9],
-                [58.8, 67.2],
-                [45.0, 67.3],
-                [30.3, 69.0]
+                [31.0, 59.84],
+                [58.9, 60.14],
+                [58.8, 63.52],
+                [45.0, 63.67],
+                [30.3, 66.17]
               ],
-              "dot": [50, 66.2]
+              "dot": [50, 62.05]
             }
           ]
         }
@@ -327,122 +327,122 @@
         {
           "src": "photos/bedroom-1.jpg",
           "width": 1086,
-          "height": 1448,
+          "height": 1390,
           "alt": "연두색 줄무늬 침구와 한지 조명이 있는 안방",
           "spots": [
             {
               "product": "paper-lamp-standard-korean-fabric",
               "points": [
-                [77.2, 9.9],
-                [76.99, 11.69],
-                [76.37, 13.42],
-                [75.36, 15.05],
-                [73.99, 16.52],
-                [72.31, 17.79],
-                [70.35, 18.82],
-                [68.19, 19.58],
-                [65.88, 20.04],
-                [63.5, 20.2],
-                [61.12, 20.04],
-                [58.81, 19.58],
-                [56.65, 18.82],
-                [54.69, 17.79],
-                [53.01, 16.52],
-                [51.64, 15.05],
-                [50.63, 13.42],
-                [50.01, 11.69],
-                [49.8, 9.9],
-                [50.01, 8.11],
-                [50.63, 6.38],
-                [51.64, 4.75],
-                [53.01, 3.28],
-                [54.69, 2.01],
-                [56.65, 0.98],
-                [58.81, 0.22],
+                [77.2, 10.31],
+                [76.99, 12.18],
+                [76.37, 13.98],
+                [75.36, 15.68],
+                [73.99, 17.21],
+                [72.31, 18.53],
+                [70.35, 19.61],
+                [68.19, 20.4],
+                [65.88, 20.88],
+                [63.5, 21.04],
+                [61.12, 20.88],
+                [58.81, 20.4],
+                [56.65, 19.61],
+                [54.69, 18.53],
+                [53.01, 17.21],
+                [51.64, 15.68],
+                [50.63, 13.98],
+                [50.01, 12.18],
+                [49.8, 10.31],
+                [50.01, 8.45],
+                [50.63, 6.65],
+                [51.64, 4.95],
+                [53.01, 3.42],
+                [54.69, 2.09],
+                [56.65, 1.02],
+                [58.81, 0.23],
                 [61.12, 0],
                 [63.5, 0],
                 [65.88, 0],
-                [68.19, 0.22],
-                [70.35, 0.98],
-                [72.31, 2.01],
-                [73.99, 3.28],
-                [75.36, 4.75],
-                [76.37, 6.38],
-                [76.99, 8.11]
+                [68.19, 0.23],
+                [70.35, 1.02],
+                [72.31, 2.09],
+                [73.99, 3.42],
+                [75.36, 4.95],
+                [76.37, 6.65],
+                [76.99, 8.45]
               ]
             },
             {
               "product": "bisk-low-wood-grain-bed-frame",
               "points": [
-                [25.5, 59.0],
-                [26.5, 60.0],
-                [18.0, 69.0],
-                [11.0, 76.0],
-                [5.5, 82.0],
-                [9.5, 85.7],
-                [12.5, 84.5],
-                [14.5, 91.0],
-                [18.0, 93.0],
-                [50.0, 97.5],
-                [98.0, 100.0],
-                [40.0, 100.0],
-                [0.0, 98.0],
-                [0.0, 85.0],
-                [19.0, 66.0]
+                [25.5, 61.46],
+                [26.5, 62.5],
+                [18.0, 71.88],
+                [11.0, 79.17],
+                [5.5, 85.42],
+                [9.5, 89.28],
+                [12.5, 88.03],
+                [14.5, 94.8],
+                [18.0, 96.88],
+                [50.0, 100],
+                [98.0, 100],
+                [40.0, 100],
+                [0.0, 100],
+                [0.0, 88.55],
+                [19.0, 68.75]
               ],
-              "dot": [8, 90]
+              "dot": [8, 93.76]
             },
             {
               "product": "corn-cotton-stripe-french-bedding",
               "points": [
-                [39.7, 43.4],
-                [61.0, 42.7],
-                [73.5, 43.0],
-                [86.2, 43.8],
-                [85.3, 54.0],
-                [88.0, 58.0],
-                [92.0, 64.0],
-                [91.5, 73.0],
-                [90.5, 78.0],
-                [89.5, 84.8],
-                [84.0, 84.0],
-                [75.0, 80.5],
-                [66.0, 81.0],
-                [56.0, 78.3],
-                [50.0, 80.0],
-                [38.0, 81.0],
-                [15.0, 80.5],
-                [9.5, 85.7],
-                [5.5, 82.0],
-                [11.0, 76.0],
-                [18.0, 69.0],
-                [23.0, 62.0],
-                [27.0, 59.0],
-                [26.0, 56.5],
-                [30.0, 53.0],
-                [38.0, 51.0],
-                [41.0, 49.0]
+                [39.7, 45.21],
+                [61.0, 44.48],
+                [73.5, 44.79],
+                [86.2, 45.63],
+                [85.3, 56.25],
+                [88.0, 60.42],
+                [92.0, 66.67],
+                [91.5, 76.05],
+                [90.5, 81.25],
+                [89.5, 88.34],
+                [84.0, 87.51],
+                [75.0, 83.86],
+                [66.0, 84.38],
+                [56.0, 81.57],
+                [50.0, 83.34],
+                [38.0, 84.38],
+                [15.0, 83.86],
+                [9.5, 89.28],
+                [5.5, 85.42],
+                [11.0, 79.17],
+                [18.0, 71.88],
+                [23.0, 64.59],
+                [27.0, 61.46],
+                [26.0, 58.86],
+                [30.0, 55.21],
+                [38.0, 53.13],
+                [41.0, 51.04]
               ],
-              "dot": [65, 66]
+              "dot": [65, 68.75]
             },
             {
               "product": "kubrin-lighting-360-acrylic",
               "points": [
-                [28.0, 49.3],
-                [30.5, 48.2],
-                [34.8, 49.2],
-                [33.7, 53.0],
-                [28.3, 54.0]
+                [28.0, 51.36],
+                [30.5, 50.21],
+                [34.8, 51.25],
+                [33.7, 55.21],
+                [28.3, 56.25]
               ]
             },
             {
               "product": "pantone-wire-single-shelf",
               "points": [
-                [15.0, 55.0],
-                [26.0, 54.3],
-                [26.5, 59.0],
-                [24.0, 61.2],
-                [14.5, 61.0]
+                [15.0, 57.29],
+                [26.0, 56.57],
+                [26.5, 61.46],
+                [24.0, 63.75],
+                [14.5, 63.55]
               ]
             }
           ]
@@ -450,35 +450,35 @@
         {
           "src": "photos/bedroom-2.jpg",
           "width": 1086,
-          "height": 1448,
+          "height": 1332,
           "alt": "노란 의자가 놓인 안방",
           "spots": [
             {
               "product": "paper-lamp-standard-korean-fabric",
               "points": [
-                [86.7, 7.2],
-                [86.47, 9.09],
-                [85.79, 10.93],
-                [84.68, 12.65],
-                [83.17, 14.21],
-                [81.31, 15.55],
-                [79.15, 16.64],
-                [76.76, 17.44],
-                [74.22, 17.93],
-                [71.6, 18.1],
-                [68.98, 17.93],
-                [66.44, 17.44],
-                [64.05, 16.64],
-                [61.89, 15.55],
-                [60.03, 14.21],
-                [58.52, 12.65],
-                [57.41, 10.93],
-                [56.73, 9.09],
-                [56.5, 7.2],
-                [56.73, 5.31],
-                [57.41, 3.47],
-                [58.52, 1.75],
-                [60.03, 0.19],
+                [86.7, 7.83],
+                [86.47, 9.88],
+                [85.79, 11.88],
+                [84.68, 13.75],
+                [83.17, 15.45],
+                [81.31, 16.9],
+                [79.15, 18.09],
+                [76.76, 18.96],
+                [74.22, 19.49],
+                [71.6, 19.68],
+                [68.98, 19.49],
+                [66.44, 18.96],
+                [64.05, 18.09],
+                [61.89, 16.9],
+                [60.03, 15.45],
+                [58.52, 13.75],
+                [57.41, 11.88],
+                [56.73, 9.88],
+                [56.5, 7.83],
+                [56.73, 5.77],
+                [57.41, 3.77],
+                [58.52, 1.9],
+                [60.03, 0.21],
                 [61.89, 0],
                 [64.05, 0],
                 [66.44, 0],
@@ -488,59 +488,59 @@
                 [76.76, 0],
                 [79.15, 0],
                 [81.31, 0],
-                [83.17, 0.19],
-                [84.68, 1.75],
-                [85.79, 3.47],
-                [86.47, 5.31]
+                [83.17, 0.21],
+                [84.68, 1.9],
+                [85.79, 3.77],
+                [86.47, 5.77]
               ]
             },
             {
               "product": "corn-cotton-stripe-french-bedding",
               "points": [
-                [28.7, 45.5],
-                [43.0, 42.0],
-                [50.0, 41.0],
-                [68.0, 38.8],
-                [69.0, 43.5],
-                [73.0, 45.5],
-                [82.0, 50.0],
-                [90.0, 56.0],
-                [100.0, 62.0],
-                [100.0, 85.5],
-                [85.0, 85.5],
-                [60.0, 83.0],
-                [49.0, 85.0],
-                [48.5, 91.0],
-                [45.0, 95.0],
-                [34.0, 97.0],
-                [31.0, 95.0],
-                [31.0, 85.0],
-                [33.0, 73.0],
-                [30.5, 70.0],
-                [30.0, 62.5],
-                [24.0, 60.0],
-                [25.0, 56.0],
-                [29.0, 52.0],
-                [33.0, 50.5]
+                [28.7, 49.46],
+                [43.0, 45.66],
+                [50.0, 44.57],
+                [68.0, 42.18],
+                [69.0, 47.29],
+                [73.0, 49.46],
+                [82.0, 54.35],
+                [90.0, 60.88],
+                [100.0, 67.4],
+                [100.0, 92.95],
+                [85.0, 92.95],
+                [60.0, 90.23],
+                [49.0, 92.4],
+                [48.5, 98.92],
+                [45.0, 100],
+                [34.0, 100],
+                [31.0, 100],
+                [31.0, 92.4],
+                [33.0, 79.36],
+                [30.5, 76.1],
+                [30.0, 67.94],
+                [24.0, 65.23],
+                [25.0, 60.88],
+                [29.0, 56.53],
+                [33.0, 54.9]
               ],
-              "dot": [60, 74]
+              "dot": [60, 80.44]
             },
             {
               "product": "my-comfort-office-chair-yellow",
               "points": [
-                [0.0, 50.5],
-                [6.0, 49.5],
-                [10.0, 52.0],
-                [15.0, 59.8],
-                [21.0, 60.0],
-                [30.0, 62.5],
-                [29.0, 66.0],
-                [24.0, 73.0],
-                [15.0, 78.0],
-                [10.0, 78.0],
-                [0.0, 74.0]
+                [0.0, 54.9],
+                [6.0, 53.81],
+                [10.0, 56.53],
+                [15.0, 65.01],
+                [21.0, 65.23],
+                [30.0, 67.94],
+                [29.0, 71.75],
+                [24.0, 79.36],
+                [15.0, 84.79],
+                [10.0, 84.79],
+                [0.0, 80.44]
               ],
-              "dot": [12, 68]
+              "dot": [12, 73.92]
             }
           ]
         }
@@ -558,100 +558,100 @@
         {
           "src": "photos/study-1.jpg",
           "width": 1086,
-          "height": 1448,
+          "height": 1086,
           "alt": "책상 두 개가 놓인 서재",
           "spots": [
             {
               "product": "milano-950-bookshelf-4colors",
               "points": [
-                [55.3, 33.3],
-                [58.5, 32.2],
-                [62.5, 32.2],
-                [64.0, 34.0],
-                [64.0, 40.0],
-                [63.8, 47.0],
-                [63.3, 54.0],
-                [64.0, 57.5],
-                [67.3, 58.2],
-                [62.0, 60.3],
-                [49.3, 59.2],
-                [53.5, 57.2],
-                [55.0, 53.0],
-                [54.5, 47.0],
-                [54.8, 37.0]
+                [55.3, 31.05],
+                [58.5, 29.58],
+                [62.5, 29.58],
+                [64.0, 31.98],
+                [64.0, 39.98],
+                [63.8, 49.31],
+                [63.3, 58.65],
+                [64.0, 63.31],
+                [67.3, 64.25],
+                [62.0, 67.05],
+                [49.3, 65.58],
+                [53.5, 62.91],
+                [55.0, 57.31],
+                [54.5, 49.31],
+                [54.8, 35.98]
               ],
-              "dot": [60, 46]
+              "dot": [60, 47.98]
             },
             {
               "product": "artemide-tizio-50-black-table-lamp",
               "points": [
-                [78.7, 35.2],
-                [82.0, 35.2],
-                [84.3, 37.8],
-                [80.0, 38.0],
-                [72.0, 42.0],
-                [72.0, 59.7],
-                [67.5, 59.7],
-                [67.7, 52.0],
-                [68.3, 44.5],
-                [66.0, 44.3],
-                [66.0, 42.4],
-                [69.0, 41.8],
-                [78.0, 37.0]
+                [78.7, 33.58],
+                [82.0, 33.58],
+                [84.3, 37.05],
+                [80.0, 37.31],
+                [72.0, 42.65],
+                [72.0, 66.25],
+                [67.5, 66.25],
+                [67.7, 55.98],
+                [68.3, 45.98],
+                [66.0, 45.71],
+                [66.0, 43.18],
+                [69.0, 42.38],
+                [78.0, 35.98]
               ],
-              "dot": [70, 56]
+              "dot": [70, 61.31]
             }
           ]
         },
         {
           "src": "photos/study-2.jpg",
           "width": 1086,
-          "height": 1448,
+          "height": 1100,
           "alt": "책이 쌓인 선반과 검은 스탠드가 있는 책상",
           "spots": [
             {
               "product": "milano-950-bookshelf-4colors",
               "points": [
-                [27.8, 22.0],
-                [36.0, 20.9],
-                [43.0, 20.9],
-                [43.2, 24.0],
-                [44.5, 26.0],
-                [44.8, 34.0],
-                [44.5, 38.0],
-                [45.5, 46.0],
-                [45.0, 53.0],
-                [46.0, 62.0],
-                [49.0, 65.0],
-                [39.0, 70.5],
-                [21.0, 66.0],
-                [28.5, 63.0],
-                [30.0, 55.0],
-                [29.3, 53.0],
-                [28.8, 40.0],
-                [28.8, 30.0],
-                [26.0, 27.5]
+                [27.8, 10.51],
+                [36.0, 9.06],
+                [43.0, 9.06],
+                [43.2, 13.14],
+                [44.5, 15.77],
+                [44.8, 26.3],
+                [44.5, 31.57],
+                [45.5, 42.1],
+                [45.0, 51.31],
+                [46.0, 63.16],
+                [49.0, 67.11],
+                [39.0, 74.35],
+                [21.0, 68.43],
+                [28.5, 64.48],
+                [30.0, 53.95],
+                [29.3, 51.31],
+                [28.8, 34.2],
+                [28.8, 21.04],
+                [26.0, 17.75]
               ],
-              "dot": [37, 44]
+              "dot": [37, 39.47]
             },
             {
               "product": "artemide-tizio-50-black-table-lamp",
               "points": [
-                [56.0, 26.6],
-                [62.0, 26.7],
-                [64.7, 33.0],
-                [59.5, 33.0],
-                [55.8, 38.0],
-                [56.0, 69.0],
-                [49.0, 69.0],
-                [48.5, 55.0],
-                [48.8, 42.3],
-                [48.0, 42.2],
-                [48.0, 38.8],
-                [49.3, 38.0],
-                [56.0, 29.5]
+                [56.0, 16.56],
+                [62.0, 16.69],
+                [64.7, 24.99],
+                [59.5, 24.99],
+                [55.8, 31.57],
+                [56.0, 72.37],
+                [49.0, 72.37],
+                [48.5, 53.95],
+                [48.8, 37.23],
+                [48.0, 37.1],
+                [48.0, 32.62],
+                [49.3, 31.57],
+                [56.0, 20.38]
               ],
-              "dot": [52.3, 60]
+              "dot": [52.3, 60.53]
             }
           ]
         }
@@ -664,53 +664,53 @@
         {
           "src": "photos/kitchen-1.jpg",
           "width": 1086,
-          "height": 1448,
+          "height": 1029,
           "alt": "아일랜드 식탁과 스틸 스툴이 있는 부엌",
           "spots": [
             {
               "product": "ern-bar-chair-stool-adjustable",
               "points": [
-                [4.3, 69.0],
-                [8.0, 67.4],
-                [14.0, 67.2],
-                [17.3, 69.0],
-                [17.0, 70.8],
-                [11.5, 71.5],
-                [9.0, 73.0],
-                [10.2, 75.5],
-                [10.2, 81.0],
-                [4.5, 82.5],
-                [3.0, 84.7],
-                [5.0, 86.4],
-                [9.5, 86.6],
-                [10.2, 81.0],
-                [10.2, 71.2],
-                [5.0, 70.6]
+                [4.3, 60.56],
+                [8.0, 58.3],
+                [14.0, 58.02],
+                [17.3, 60.56],
+                [17.0, 63.09],
+                [11.5, 64.07],
+                [9.0, 66.18],
+                [10.2, 69.7],
+                [10.2, 77.44],
+                [4.5, 79.55],
+                [3.0, 82.65],
+                [5.0, 85.04],
+                [9.5, 85.32],
+                [10.2, 77.44],
+                [10.2, 63.65],
+                [5.0, 62.81]
               ],
-              "dot": [8, 69]
+              "dot": [8, 60.56]
             },
             {
               "product": "ern-bar-chair-stool-adjustable",
               "points": [
-                [9.0, 72.5],
-                [13.0, 71.0],
-                [20.0, 70.7],
-                [24.2, 72.5],
-                [23.5, 74.5],
-                [17.9, 75.9],
-                [17.9, 87.0],
-                [24.0, 88.5],
-                [25.5, 90.5],
-                [22.0, 93.5],
-                [14.0, 94.6],
-                [8.5, 93.0],
-                [8.0, 90.5],
-                [11.0, 88.0],
-                [15.9, 87.0],
-                [15.9, 75.9],
-                [10.0, 75.0]
+                [9.0, 65.48],
+                [13.0, 63.37],
+                [20.0, 62.95],
+                [24.2, 65.48],
+                [23.5, 68.3],
+                [17.9, 70.27],
+                [17.9, 85.89],
+                [24.0, 88.0],
+                [25.5, 90.81],
+                [22.0, 95.03],
+                [14.0, 96.58],
+                [8.5, 94.33],
+                [8.0, 90.81],
+                [11.0, 87.29],
+                [15.9, 85.89],
+                [15.9, 70.27],
+                [10.0, 69.0]
               ],
-              "dot": [17, 73.2]
+              "dot": [17, 66.47]
             }
           ]
         }
@@ -729,7 +729,8 @@
       "price": "54,000원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/2226337",
-      "image": "products/realtouch-paradise-bird-artificial-flower.webp"
+      "image": "products/realtouch-paradise-bird-artificial-flower.webp",
+      "sound": "leaf"
     },
     "leo-armchair": {
       "name": "LEO ARMCHAIR 의자",
@@ -737,7 +738,8 @@
       "price": "650,000원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/2987226?airbridge_referrer=airbridge%3Dtrue%26client_id%3Dc450e3d4-cdc1-4f8a-b594-23f17647d5e5%26event_uuid%3Dc7dd6b5e-6958-40aa-8e71-eb81a65339a8%26referrer_timestamp%3D1776436801038%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_2987226%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260417&utm_content=Production_2987226&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260417&ad_creative=23748&ad_group=19149613&content=Production_2987226&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F2987226&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F2987226",
-      "image": "products/leo-armchair.webp"
+      "image": "products/leo-armchair.webp",
+      "sound": "chair"
     },
     "autobel-1800-mid-century-modular-storage": {
       "name": "오트벨 1800 미드센츄리 모듈 수납 선반 와이드 서랍장",
@@ -745,7 +747,8 @@
       "price": "398,000원",
       "store": "오늘의집",
       "url": "https://ozip.me/xswm041?af",
-      "image": "products/autobel-1800-mid-century-modular-storage.webp"
+      "image": "products/autobel-1800-mid-century-modular-storage.webp",
+      "sound": "drawer"
     },
     "washable-non-slip-bath-mat-rug": {
       "name": "러그 발매트 워셔블 먼지없는 미끄럼방지 욕실 화장실 주방 현관 소형 4Colors",
@@ -753,7 +756,8 @@
       "price": "21,900원",
       "store": "오늘의집",
       "url": "https://ozip.me/xzkDjOn?af",
-      "image": "products/washable-non-slip-bath-mat-rug.webp"
+      "image": "products/washable-non-slip-bath-mat-rug.webp",
+      "sound": "fabric"
     },
     "typo-ii-blue-blanket": {
       "name": "Typo II Blue 블랭킷",
@@ -761,7 +765,8 @@
       "price": "59,000원",
       "store": "오늘의집",
       "url": "https://ozip.me/09CS7gx?af",
-      "image": "products/typo-ii-blue-blanket.webp"
+      "image": "products/typo-ii-blue-blanket.webp",
+      "sound": "fabric"
     },
     "blin-home-office-recliner-chair": {
       "name": "블린 홈오피스 체어 리클라이너 컴퓨터 의자",
@@ -769,7 +774,8 @@
       "price": "229,000원",
       "store": "오늘의집",
       "url": "https://ozip.me/3BBVWhK?af",
-      "image": "products/blin-home-office-recliner-chair.webp"
+      "image": "products/blin-home-office-recliner-chair.webp",
+      "sound": "chair"
     },
     "rosa-square-handle-stool-4color": {
       "name": "로사 사각손잡이 스툴",
@@ -777,7 +783,8 @@
       "price": "78,900원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/1120274?airbridge_referrer=airbridge%3Dtrue%26client_id%3D87a31806-cfe6-4803-bb03-0c53668a7100%26event_uuid%3D0ad2e894-d788-40b6-be4b-5278aba68224%26referrer_timestamp%3D1776430832423%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_1120274%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260417&utm_content=Production_1120274&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260417&ad_creative=23748&ad_group=19149613&content=Production_1120274&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F1120274&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F1120274",
-      "image": "products/rosa-square-handle-stool-4color.webp"
+      "image": "products/rosa-square-handle-stool-4color.webp",
+      "sound": "chair"
     },
     "wood-room-divider-partition-screen": {
       "name": "우드 룸 디바이더 공간분리 가벽 파티션 스크린",
@@ -785,7 +792,8 @@
       "price": "89,000원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/3475957?airbridge_referrer=airbridge%3Dtrue%26client_id%3Db6797bea-04a6-4a52-805d-f7613a653e18%26event_uuid%3D26e56f4f-9f81-498e-9ef0-0c0e5107c475%26referrer_timestamp%3D1776435275019%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3475957%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260417&utm_content=Production_3475957&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260417&ad_creative=23748&ad_group=19149613&content=Production_3475957&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3475957&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3475957",
-      "image": "products/wood-room-divider-partition-screen.webp"
+      "image": "products/wood-room-divider-partition-screen.webp",
+      "sound": "wood"
     },
     "midcentury-modern-interior-poster": {
       "name": "미드센츄리 모던 인테리어 액자 포스터",
@@ -793,7 +801,8 @@
       "price": "8,400원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/3615323?airbridge_referrer=airbridge%3Dtrue%26client_id%3D0406f984-c1aa-4795-b1b9-8511a37fc889%26event_uuid%3D8352ee1f-652a-4e45-af72-1dbf3555fa1b%26referrer_timestamp%3D1776443396926%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3615323%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260418&utm_content=Production_3615323&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260418&ad_creative=23748&ad_group=19149613&content=Production_3615323&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3615323&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3615323",
-      "image": "products/midcentury-modern-interior-poster.webp"
+      "image": "products/midcentury-modern-interior-poster.webp",
+      "sound": "paper"
     },
     "claude-wooden-stool-navy": {
       "name": "클로드 원목 스툴 네이비",
@@ -801,7 +810,8 @@
       "price": "79,000원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/3322092?airbridge_referrer=airbridge%3Dtrue%26client_id%3D0504781b-e7e1-4b2d-ac0c-0ff6485914e3%26event_uuid%3Dbfaa931e-7eb1-4b1a-a5b5-913b96eddccd%26referrer_timestamp%3D1776435505599%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3322092%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260417&utm_content=Production_3322092&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260417&ad_creative=23748&ad_group=19149613&content=Production_3322092&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3322092&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3322092",
-      "image": "products/claude-wooden-stool-navy.webp"
+      "image": "products/claude-wooden-stool-navy.webp",
+      "sound": "wood"
     },
     "paper-lamp-standard-korean-fabric": {
       "name": "페이퍼램프 스탠다드 한지조명",
@@ -809,7 +819,8 @@
       "price": "34,900원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/3395370?airbridge_referrer=airbridge%3Dtrue%26client_id%3Dae61197f-0c3e-4f23-9ebe-2de51d96e709%26event_uuid%3Dee0a0110-0a2b-4033-9f27-cfc3d88a0155%26referrer_timestamp%3D1776430079314%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3395370%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260417&utm_content=Production_3395370&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260417&ad_creative=23748&ad_group=19149613&content=Production_3395370&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3395370&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3395370",
-      "image": "products/paper-lamp-standard-korean-fabric.webp"
+      "image": "products/paper-lamp-standard-korean-fabric.webp",
+      "sound": "lamp"
     },
     "bisk-low-wood-grain-bed-frame": {
       "name": "비스크 저상형 무늬목 침대 프레임",
@@ -817,7 +828,8 @@
       "price": "220,000원",
       "store": "오늘의집",
       "url": "https://ozip.me/ScAyhyo?af",
-      "image": "products/bisk-low-wood-grain-bed-frame.webp"
+      "image": "products/bisk-low-wood-grain-bed-frame.webp",
+      "sound": "wood"
     },
     "corn-cotton-stripe-french-bedding": {
       "name": "옥수수솜 클래식 스트라이프 프렌치감성 부드러운 사계절 차렵이불",
@@ -825,7 +837,8 @@
       "price": "39,900원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/3091712?airbridge_referrer=airbridge%3Dtrue%26client_id%3D7305e434-64f7-42c4-ba69-c7b68a7ba29f%26event_uuid%3D7b7857a7-0434-48fa-9544-0eefc480ec87%26referrer_timestamp%3D1776445352467%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3091712%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260418&utm_content=Production_3091712&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260418&ad_creative=23748&ad_group=19149613&content=Production_3091712&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3091712&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3091712",
-      "image": "products/corn-cotton-stripe-french-bedding.webp"
+      "image": "products/corn-cotton-stripe-french-bedding.webp",
+      "sound": "fabric"
     },
     "kubrin-lighting-360-acrylic": {
       "name": "Kubrin lighting 360 (올 아크릴)",
@@ -833,7 +846,8 @@
       "price": "395,000원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/3729219?airbridge_referrer=airbridge%3Dtrue%26client_id%3D10c64037-456a-44bf-9f96-25f025635eea%26event_uuid%3D551d9e54-fbef-4d3b-bc40-7e6327cb5a78%26referrer_timestamp%3D1776429957127%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3729219%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260417&utm_content=Production_3729219&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260417&ad_creative=23748&ad_group=19149613&content=Production_3729219&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3729219&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3729219",
-      "image": "products/kubrin-lighting-360-acrylic.webp"
+      "image": "products/kubrin-lighting-360-acrylic.webp",
+      "sound": "lamp"
     },
     "pantone-wire-single-shelf": {
       "name": "팬톤 와이어 싱글 선반 34.8x34.8x34.8 cm",
@@ -841,7 +855,8 @@
       "price": "269,000원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/3362688?airbridge_referrer=airbridge%3Dtrue%26client_id%3D6ba73194-5797-4598-a92f-af700acdec87%26event_uuid%3Da6c3a085-5ac2-4c8b-84bb-a74099df4cd1%26referrer_timestamp%3D1776444324205%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3362688%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260418&utm_content=Production_3362688&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260418&ad_creative=23748&ad_group=19149613&content=Production_3362688&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3362688&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3362688",
-      "image": "products/pantone-wire-single-shelf.webp"
+      "image": "products/pantone-wire-single-shelf.webp",
+      "sound": "metal"
     },
     "my-comfort-office-chair-yellow": {
       "name": "마이 컴포트 오피스 의자 옐로우",
@@ -849,7 +864,8 @@
       "price": "159,000원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/3266299?airbridge_referrer=airbridge%3Dtrue%26client_id%3D8b1a936c-7e54-462d-a159-5eecb82be9c7%26event_uuid%3D598c088f-950a-45a4-a63c-507cb9ce084b%26referrer_timestamp%3D1776429828415%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3266299%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260417&utm_content=Production_3266299&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260417&ad_creative=23748&ad_group=19149613&content=Production_3266299&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3266299&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3266299",
-      "image": "products/my-comfort-office-chair-yellow.webp"
+      "image": "products/my-comfort-office-chair-yellow.webp",
+      "sound": "chair"
     },
     "milano-950-bookshelf-4colors": {
       "name": "밀라노 950 북선반 4colors",
@@ -857,7 +873,8 @@
       "price": "119,000원",
       "store": "오늘의집",
       "url": "https://ozip.me/vtLoqZU?af",
-      "image": "products/milano-950-bookshelf-4colors.webp"
+      "image": "products/milano-950-bookshelf-4colors.webp",
+      "sound": "paper"
     },
     "artemide-tizio-50-black-table-lamp": {
       "name": "아르떼미데 티지오 50 블랙 테이블 램프",
@@ -865,7 +882,8 @@
       "price": "496,320원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/1028989?airbridge_referrer=airbridge%3Dtrue%26client_id%3De33b3218-401a-49b2-b957-9f8fa8d58067%26event_uuid%3Dcb1eb436-6593-45fa-bda0-5135c3923abb%26referrer_timestamp%3D1776436883739%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_1028989%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260417&utm_content=Production_1028989&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260417&ad_creative=23748&ad_group=19149613&content=Production_1028989&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F1028989&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F1028989",
-      "image": "products/artemide-tizio-50-black-table-lamp.webp"
+      "image": "products/artemide-tizio-50-black-table-lamp.webp",
+      "sound": "lamp"
     },
     "ern-bar-chair-stool-adjustable": {
       "name": "에른 바체어 스툴 아일랜드 식탁 의자",
@@ -873,7 +891,8 @@
       "price": "99,000원",
       "store": "오늘의집",
       "url": "https://store.ohou.se/goods/4061563?airbridge_referrer=airbridge%3Dtrue%26client_id%3D8403b91d-5865-4ed6-8ca0-27ef00361067%26event_uuid%3D3397ae78-d8c0-4cd2-aa81-d32eb444aaed%26referrer_timestamp%3D1786602048703%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_4061563%26term%3D20260813%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260813&utm_content=Production_4061563&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260813&ad_creative=23748&ad_group=19149613&content=Production_4061563&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F4061563&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F4061563",
-      "image": "products/ern-bar-chair-stool-adjustable.webp"
+      "image": "products/ern-bar-chair-stool-adjustable.webp",
+      "sound": "metal"
     }
   }
 }

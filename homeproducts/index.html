@@ -5,78 +5,138 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>하치집 제품 구경</title>
 <meta name="description" content="하치집 사진 속 제품의 이름, 가격, 구매 링크를 바로 확인하세요.">
-<!-- 실제 사진을 넣고 공개할 때 아래 한 줄을 지우세요 -->
+<!-- 공개할 때 아래 한 줄을 지우세요 -->
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --ink: #0E1116; --ink-2: #5B6470; --bg: #fff; --empty: #EEF0F3; --line: #DDE1E6; }
-body { font: 400 15px/1.5 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: var(--ink); background: var(--bg); word-break: keep-all; overflow-wrap: break-word; overflow-x: clip; -webkit-font-smoothing: antialiased; }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:root { --ink: #0E1116; --ink-2: #5B6470; --empty: #EEF0F3; --line: #CDD2D9;
+  --out: cubic-bezier(.22, 1, .36, 1);
+  --spring: linear(0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017, 1.077 20.4%, 1.121 23.2%, 1.149 27%, 1.159, 1.151 33.6%, 1.011 47.7%, .989 53.7%, .981 60.7%, .999 82.5%, 1); }
+body { font: 400 15px/1.5 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: var(--ink); background: #fff; word-break: keep-all; overflow-wrap: break-word; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-header, nav, main, footer { max-width: 1200px; margin: 0 auto; padding-inline: 24px; }
-header { padding-top: 40px; }
-h1 { font-size: 28px; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; }
-header p { margin-top: 6px; color: var(--ink-2); }
+
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding: 28px 32px 0; }
+h1 { font-size: 28px; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; cursor: default; }
+h1 span { display: inline-block; white-space: pre; animation: rise .7s var(--spring) backwards; animation-delay: calc(var(--i) * 45ms); }
+h1.hop span { animation: hop .55s var(--out); animation-delay: calc(var(--i) * 35ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(28px) rotate(8deg); } }
+@keyframes hop { 40% { transform: translateY(-9px) rotate(-4deg); } }
+header p { margin-top: 4px; color: var(--ink-2); }
 .touch { display: none; }
 @media (hover: none) { .touch { display: inline; } .mouse { display: none; } }
+.audio { display: flex; gap: 8px; flex: none; }
+.audio button { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 13px; border-radius: 19px; border: 1px solid var(--line); color: var(--ink-2); font-size: 14px; font-weight: 600; white-space: nowrap; transition: background .25s, color .25s, border-color .25s, transform .4s var(--spring); }
+.audio button:hover { border-color: var(--ink); }
+.audio button:active { transform: scale(.93); }
+.audio button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.bars { display: flex; align-items: center; gap: 2px; height: 14px; }
+.bars i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform: scaleY(.25); }
+[aria-pressed="true"] .bars i { animation: bars .9s ease-in-out infinite alternate; }
+.bars i:nth-child(2) { animation-delay: -.5s !important; } .bars i:nth-child(3) { animation-delay: -.8s !important; }
+.pop[aria-pressed="true"] .bars i { animation: none; transform: scaleY(.55); } .pop[aria-pressed="true"] .bars i:nth-child(2) { transform: none; }
+.pop.hit .bars i { animation: bars .16s ease-in-out 4 alternate !important; }
+@keyframes bars { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 
-nav { display: flex; gap: 28px; margin-top: 24px; overflow-x: auto; scrollbar-width: none; }
-nav a { flex: none; padding: 10px 0; color: var(--ink-2); text-decoration: none; font-size: 16px; font-weight: 600; border-bottom: 2px solid transparent; }
-nav a:hover { color: var(--ink); }
-nav a[aria-current] { color: var(--ink); border-color: var(--ink); }
+nav { position: sticky; top: 0; z-index: 10; margin-top: 14px; padding: 0 32px; background: #fff; overflow-x: auto; scrollbar-width: none; }
+.tabs { position: relative; display: flex; gap: 28px; width: max-content; }
+nav a { flex: none; padding: 12px 0; color: var(--ink-2); text-decoration: none; font-size: 16px; font-weight: 600; transition: color .2s, transform .4s var(--spring); }
+nav a:hover { color: var(--ink); transform: translateY(-2px); }
+nav a[aria-current] { color: var(--ink); }
 nav a:focus-visible { outline-offset: -2px; }
+.ink { position: absolute; left: 0; bottom: 0; width: 100px; height: 3px; border-radius: 2px; background: var(--ink); transform-origin: 0 50%; transition: transform .6s var(--spring); }
 
-main { padding-top: 20px; }
-.stage { position: relative; margin: 0 auto; }
-.stage > img { display: block; width: 100%; height: 100%; border-radius: 6px; background: var(--empty); }
+main { display: grid; }
+main > .stage, main > .empty { grid-area: 1 / 1; align-self: start; }
+.stage { position: relative; width: 100%; background: var(--empty); }
+.stage > img { display: block; width: 100%; height: 100%; }
 .map { position: absolute; inset: 0; width: 100%; height: 100%; }
-.map polygon { vector-effect: non-scaling-stroke; stroke-linejoin: round; fill: transparent; stroke: transparent; }
-.map .hit { cursor: pointer; pointer-events: all; }
-.map g.on .halo { stroke: rgba(14, 17, 22, .55); stroke-width: 7; }
-.map g.on .hit { stroke: #fff; stroke-width: 3; fill: rgba(255, 255, 255, .14); }
-.dot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; }
-.dot::before { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(14, 17, 22, .35), 0 1px 6px rgba(14, 17, 22, .4); }
-.dot[aria-expanded="true"]::before { background: var(--ink); box-shadow: 0 0 0 3px #fff; }
+.map path { stroke-linejoin: round; stroke-linecap: round; }
+.hit { fill: transparent; pointer-events: all; cursor: pointer; }
+.art { pointer-events: none; }
+.dim { fill: #140C06; opacity: 0; transition: opacity .35s ease; }
+.map.lit .dim { opacity: .52; }
+/* 고른 제품만 사진에서 살짝 떠오릅니다 */
+.lift { opacity: 0; transition: opacity .28s ease, transform .3s ease; }
+.lift.on { opacity: 1; transform: scale(1.045); transition: opacity .12s, transform .8s var(--spring); }
+.shade { fill: #000; opacity: .45; filter: blur(12px); transform: translateY(14px); }
+.line { fill: none; stroke: #fff; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.lift.on .line { animation: draw .75s cubic-bezier(.5, 0, .2, 1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
 
-.bubble { position: absolute; z-index: 5; width: 272px; padding: 14px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(14, 17, 22, .08), 0 12px 32px rgba(14, 17, 22, .24); }
+.dot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; animation: dot-in .7s var(--spring) backwards; animation-delay: calc(650ms + var(--i) * 80ms); transition: opacity .3s; }
+.dot::before, .dot::after { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: #fff; }
+.dot::before { box-shadow: 0 0 0 1px rgba(14, 17, 22, .3), 0 1px 6px rgba(14, 17, 22, .4); transition: transform .5s var(--spring), background .2s; }
+.dot::after { z-index: -1; animation: ripple 3.2s ease-out infinite; animation-delay: calc(1.4s + var(--i) * 370ms); opacity: 0; }
+.dot[aria-expanded="true"]::before { transform: scale(.7); background: var(--ink); box-shadow: 0 0 0 4px #fff; }
+.map.lit ~ .dot:not([aria-expanded="true"]) { opacity: .35; }
+@keyframes dot-in { from { transform: scale(0); } }
+@keyframes ripple { 0% { transform: scale(1); opacity: .75; } 45%, 100% { transform: scale(3); opacity: 0; } }
+
+.bubble { position: absolute; z-index: 8; width: 280px; padding: 14px; border-radius: 22px; background: #fff; box-shadow: 0 14px 40px rgba(14, 10, 6, .34); animation: bubble .6s var(--spring); }
 .bubble[hidden] { display: none; }
-.bubble::before { content: ''; position: absolute; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); }
-.bubble[data-side="right"]::before { left: -6px; top: calc(var(--tail) - 7px); }
-.bubble[data-side="left"]::before { right: -6px; top: calc(var(--tail) - 7px); }
-.bubble[data-side="below"]::before { top: -6px; left: calc(var(--tail) - 7px); }
-.bubble[data-side="above"]::before { bottom: -6px; left: calc(var(--tail) - 7px); }
+@keyframes bubble { from { opacity: 0; transform: scale(.5); } 25% { opacity: 1; } }
+.bubble::before { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 4px; background: #fff; transform: rotate(45deg); }
+.bubble[data-side="right"] { transform-origin: 0 var(--tail); } .bubble[data-side="right"]::before { left: -6px; top: calc(var(--tail) - 8px); }
+.bubble[data-side="left"] { transform-origin: 100% var(--tail); } .bubble[data-side="left"]::before { right: -6px; top: calc(var(--tail) - 8px); }
+.bubble[data-side="below"] { transform-origin: var(--tail) 0; } .bubble[data-side="below"]::before { top: -6px; left: calc(var(--tail) - 8px); }
+.bubble[data-side="above"] { transform-origin: var(--tail) 100%; } .bubble[data-side="above"]::before { bottom: -6px; left: calc(var(--tail) - 8px); }
 .info { position: relative; display: flex; gap: 12px; align-items: center; }
-.info img { flex: none; width: 72px; height: 72px; object-fit: contain; border-radius: 8px; }
+.info img { flex: none; width: 76px; height: 76px; object-fit: contain; animation: wiggle .9s .12s var(--out) backwards; }
+@keyframes wiggle { from { transform: scale(.4) rotate(-22deg); } 45% { transform: scale(1.1) rotate(8deg); } 70% { transform: rotate(-3deg); } }
 .brand { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
 .name { font-weight: 600; line-height: 1.35; }
-.price { margin-top: 4px; font-size: 17px; line-height: 1.3; font-weight: 700; }
-.buy { position: relative; display: block; margin-top: 12px; padding: 11px; border-radius: 8px; background: var(--ink); color: #fff; text-align: center; text-decoration: none; font-weight: 600; }
-.buy:hover { background: #2B313A; }
+.price { margin-top: 4px; font-size: 18px; line-height: 1.3; font-weight: 700; }
+.buy { position: relative; display: flex; justify-content: center; gap: 6px; margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; transition: background .2s, transform .4s var(--spring); }
+.buy svg { width: 18px; height: 22px; transition: transform .4s var(--spring); }
+.buy:hover { background: #2B313A; transform: scale(1.025); } .buy:hover svg { transform: translateX(5px); }
+.buy:active { transform: scale(.97); }
 
-.note { margin-top: 10px; text-align: center; font-size: 14px; color: var(--ink-2); }
-.angles { display: flex; justify-content: safe center; gap: 10px; margin-top: 14px; padding: 4px; overflow-x: auto; }
-.angles button { flex: none; width: 88px; height: 66px; border-radius: 6px; overflow: hidden; opacity: .6; }
+.paw { position: absolute; z-index: 4; width: 44px; height: 44px; margin: -22px 0 0 -22px; fill: #fff; pointer-events: none; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .4)); animation: paw 1.3s var(--out) forwards; }
+@keyframes paw { from { opacity: 0; transform: rotate(var(--r)) scale(1.7); } 18%, 55% { opacity: .95; transform: rotate(var(--r)); } to { opacity: 0; transform: rotate(var(--r)); } }
+
+.angles { position: sticky; bottom: 14px; z-index: 6; display: flex; gap: 8px; width: max-content; max-width: calc(100vw - 24px); margin: 14px auto 0; padding: 7px; border-radius: 18px; background: #fff; box-shadow: 0 8px 28px rgba(14, 10, 6, .26); overflow-x: auto; animation: dock .8s .5s var(--spring) backwards; }
+@keyframes dock { from { opacity: 0; transform: translateY(90px); } }
+.angles button { flex: none; width: 72px; height: 54px; border-radius: 12px; overflow: hidden; opacity: .6; transition: opacity .2s, width .5s var(--out); }
 .angles button:hover { opacity: 1; }
-.angles button[aria-current] { opacity: 1; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
-.angles img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.empty { display: grid; place-items: center; height: min(60vh, 520px); border-radius: 6px; background: var(--empty); color: var(--ink-2); text-align: center; padding: 24px; }
-footer { margin-top: 48px; padding-block: 20px 40px; font-size: 13px; color: var(--ink-2); }
+.angles button[aria-current] { opacity: 1; width: 104px; box-shadow: inset 0 0 0 3px var(--ink); }
+.angles img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--out); }
+.angles button:hover img { transform: scale(1.1); }
+.angles button[aria-current] img { padding: 3px; border-radius: 12px; transform: none; }
+
+.empty { display: grid; place-content: center; justify-items: center; gap: 24px; width: 100%; height: min(66vh, 600px); background: var(--empty); color: var(--ink-2); text-align: center; padding: 24px; }
+.walk { display: flex; gap: 14px; fill: #A9B1BC; }
+.walk svg { width: 34px; height: 34px; opacity: 0; animation: walk 3s ease-in-out infinite; animation-delay: calc(var(--i) * 260ms); rotate: 90deg; }
+.walk svg:nth-child(even) { translate: 0 20px; }
+@keyframes walk { 0% { opacity: 0; transform: scale(1.5); } 12%, 55% { opacity: 1; transform: none; } 75%, 100% { opacity: 0; } }
+footer { padding: 36px 32px 40px; font-size: 13px; color: var(--ink-2); }
 @media (max-width: 600px) {
-  header, nav, main, footer { padding-inline: 16px; }
-  header { padding-top: 28px; }
+  header { flex-wrap: wrap; padding: 22px 16px 0; }
   h1 { font-size: 24px; }
-  nav { gap: 20px; margin-top: 16px; }
+  nav { padding: 0 16px; margin-top: 8px; } .tabs { gap: 20px; }
+  footer { padding-inline: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .walk svg { opacity: 1; animation: none; } .paw { display: none; }
 }
 </style>
 </head>
 <body>
 <header>
-  <h1>하치집 제품 구경</h1>
-  <p><span class="mouse">사진 속 제품에 마우스를 올려보세요.</span><span class="touch">사진 속 제품을 눌러보세요.</span></p>
+  <div>
+    <h1 id="title" aria-label="하치집 제품 구경"></h1>
+    <p><span class="mouse">사진 속 제품에 마우스를 올려보세요.</span><span class="touch">사진 속 제품을 눌러보세요.</span></p>
+  </div>
+  <div class="audio">
+    <button type="button" class="pop" id="sfxBtn" aria-pressed="true"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>효과음</button>
+    <button type="button" id="bgmBtn" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>음악</button>
+  </div>
 </header>
-<nav id="rooms" aria-label="공간"></nav>
+<nav aria-label="공간"><div class="tabs" id="rooms"></div></nav>
 <main id="view"></main>
+<div id="dock"></div>
 <footer>
   <p>이 포스팅은 오늘의집 큐레이터 활동의 일환으로, 구매시 이에 따른 일정액의 수수료를 제공받습니다.</p>
   <p>가격은 판매처에서 달라질 수 있어요.</p>
@@ -85,15 +145,91 @@ footer { margin-top: 48px; padding-block: 20px 40px; font-size: 13px; color: var
 <script>
 // 공간, 사진, 제품 내용은 모두 rooms.json 에 있습니다. 이 파일은 고칠 필요가 없습니다.
 const $ = id => document.getElementById(id);
-const SVG = 'http://www.w3.org/2000/svg';
 const view = $('view');
-let data, closeCurrent = () => {};
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let data, closeCurrent = () => {}, lastClick = null, shown = '';
 
 function el(tag, props = {}, ...kids) {
   const n = Object.assign(document.createElement(tag), props);
   n.append(...kids);
   return n;
 }
+function svg(tag, attrs = {}, ...kids) {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  n.append(...kids);
+  return n;
+}
+const paw = cls => svg('svg', { viewBox: '0 0 40 40', class: cls, 'aria-hidden': 'true' },
+  svg('path', { d: 'M20 19c5 0 10 6 10 11 0 4-3 6-6 5-3-1-5-1-8 0-3 1-6-1-6-5 0-5 5-11 10-11z' }),
+  ...[[7, 18, 3.4, 4.6], [15, 9.5, 3.7, 5.2], [25, 9.5, 3.7, 5.2], [33, 18, 3.4, 4.6]].map(([cx, cy, rx, ry]) => svg('ellipse', { cx, cy, rx, ry })));
+
+/* ---------- 소리 ---------- */
+const sound = (() => {
+  const NAMES = ['lamp', 'drawer', 'fabric', 'leaf', 'chair', 'wood', 'paper', 'metal', 'door', 'shutter', 'bell'];
+  const buf = {};
+  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  let ctx, sfxOn = store.get('hp-sfx') !== 'off', bgmOn = false, bgm, bgmGain, sleep;
+  const load = n => buf[n] ||= fetch(`sounds/${n}.mp3`).then(r => { if (!r.ok) throw new Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).catch(e => { console.warn(e); delete buf[n]; });
+  // 브라우저는 방문자가 한 번 누르기 전까지 소리를 막습니다
+  function unlock() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      NAMES.forEach(load);
+    }
+    if (ctx.state !== 'running') ctx.resume();
+  }
+  for (const t of ['pointerdown', 'click', 'keydown']) addEventListener(t, unlock, true);
+
+  async function play(name, vol = .55) {
+    if (!sfxOn || !ctx) return;
+    const asked = performance.now(), b = await load(name);
+    if (!b || !sfxOn || performance.now() - asked > 400) return;   // 늦게 도착한 소리는 버립니다
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = b;
+    s.playbackRate.value = .95 + Math.random() * .1;
+    g.gain.value = vol;
+    s.connect(g).connect(ctx.destination);
+    s.start();
+    const btn = $('sfxBtn');
+    btn.classList.remove('hit'); void btn.offsetWidth; btn.classList.add('hit');
+  }
+  async function music(on) {
+    bgmOn = on;
+    $('bgmBtn').setAttribute('aria-pressed', on);
+    if (!ctx) return;
+    if (on && !bgm) {
+      const b = await load('bgm');
+      if (!b) { bgmOn = false; $('bgmBtn').setAttribute('aria-pressed', false); return; }
+      if (!bgm) {
+        bgm = ctx.createBufferSource(); bgmGain = ctx.createGain();
+        bgm.buffer = b; bgm.loop = true; bgm.loopStart = .2; bgm.loopEnd = 32.9225;  // 12마디 반복
+        bgmGain.gain.value = 0;
+        bgm.connect(bgmGain).connect(ctx.destination);
+        bgm.start();
+      }
+    }
+    if (bgmGain) bgmGain.gain.setTargetAtTime(bgmOn ? .28 : 0, ctx.currentTime, bgmOn ? .5 : .15);
+  }
+  const paint = () => $('sfxBtn').setAttribute('aria-pressed', sfxOn);
+  $('sfxBtn').onclick = () => { sfxOn = !sfxOn; store.set('hp-sfx', sfxOn ? 'on' : 'off'); paint(); play('wood'); };
+  $('bgmBtn').onclick = () => music(!bgmOn);
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(sleep);
+    if (!ctx) return;
+    if (document.hidden) sleep = setTimeout(() => ctx.suspend(), 900);
+    else ctx.resume();
+  });
+  paint();
+  return { play };
+})();
+
+/* ---------- 화면 ---------- */
+$('title').append(...[...'하치집 제품 구경'].map((c, i) => { const s = el('span', { textContent: c }); s.style.setProperty('--i', i); s.setAttribute('aria-hidden', 'true'); return s; }));
+$('title').addEventListener('pointerenter', () => { const t = $('title'); t.classList.remove('hop'); void t.offsetWidth; t.classList.add('hop'); });
+addEventListener('pointerdown', e => { lastClick = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
 
 // 주소: #living 또는 #living/2 (두 번째 사진)
 function route() {
@@ -103,46 +239,102 @@ function route() {
   render(room, i);
 }
 
-function render(room, i) {
-  closeCurrent();
-  closeCurrent = () => {};
-  for (const a of $('rooms').children) {
-    if (a.hash === '#' + room.id) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
-  }
-  if (!room.photos.length) {
-    view.replaceChildren(el('div', { className: 'empty' }, el('p', { textContent: `${room.name} 사진을 준비하고 있어요.` })));
-    return;
-  }
-  const photo = room.photos[i];
-  view.replaceChildren(stage(photo));
-  if (room.photos.length > 1) {
-    const strip = el('div', { className: 'angles' });
-    room.photos.forEach((p, k) => {
-      const b = el('button', { type: 'button', onclick: () => {
-        history.replaceState(null, '', `#${room.id}/${k + 1}`);
-        render(room, k);
-        view.querySelectorAll('.angles button')[k].focus({ preventScroll: true });
-      } }, el('img', { src: p.src, alt: '' }));
-      b.setAttribute('aria-label', `${room.name} 사진 ${k + 1}`);
-      if (k === i) b.setAttribute('aria-current', 'true');
-      strip.append(b);
-    });
-    view.append(strip);
-  }
+function moveInk() {
+  const a = document.querySelector('nav a[aria-current]');
+  if (a) $('ink').style.transform = `translateX(${a.offsetLeft}px) scaleX(${a.offsetWidth / 100})`;
 }
 
-function stage(photo) {
-  const box = el('div', { className: 'stage' });
-  box.style.width = `min(100%, calc(84vh * ${photo.width / photo.height}))`;
-  box.style.aspectRatio = `${photo.width} / ${photo.height}`;
-  box.append(el('img', { src: photo.src, alt: photo.alt || '', width: photo.width, height: photo.height }));
+function render(room, i) {
+  const key = room.id + i;
+  if (key === shown) return;
+  const first = !shown, sameRoom = shown.startsWith(room.id);
+  shown = key;
+  closeCurrent();
+  closeCurrent = () => {};
+  if (!first) sound.play(sameRoom ? 'shutter' : 'door', .5);
+  for (const a of document.querySelectorAll('nav a')) {
+    if (a.hash === '#' + room.id) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    else a.removeAttribute('aria-current');
+  }
+  moveInk();
 
-  const map = document.createElementNS(SVG, 'svg');
-  map.setAttribute('class', 'map');
-  map.setAttribute('viewBox', '0 0 100 100');
-  map.setAttribute('preserveAspectRatio', 'none');
-  map.setAttribute('aria-hidden', 'true');
+  let next;
+  if (room.photos.length) next = stage(room.photos[i]);
+  else {
+    const walk = el('div', { className: 'walk' });
+    for (let k = 0; k < 6; k++) { const p = paw(''); p.style.setProperty('--i', k); walk.append(p); }
+    next = el('div', { className: 'empty' }, walk, el('p', { textContent: `${room.name} 사진을 준비하고 있어요.` }));
+  }
+  swap(next);
+
+  if (sameRoom && $('dock').firstChild) {
+    [...$('dock').firstChild.children].forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  } else dock(room, i);
+}
+
+// 누른 자리에서 동그랗게 번지며 다음 사진이 나타납니다
+function swap(next) {
+  const olds = [...view.children];
+  view.append(next);
+  const navH = document.querySelector('nav').offsetHeight;
+  const top = view.getBoundingClientRect().top - navH;
+  if (olds.length && top < 0) scrollBy({ top, behavior: 'instant' });
+  if (calm.matches) { olds.forEach(o => o.remove()); return; }
+  const r = next.getBoundingClientRect();
+  const click = lastClick && performance.now() - lastClick.t < 800 ? lastClick : { x: innerWidth / 2, y: innerHeight * .6 };
+  const x = click.x - r.left, y = Math.max(0, click.y - r.top);
+  const R = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+  olds.forEach(o => { o.inert = true; });
+  const a = next.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], { duration: 1000, easing: 'cubic-bezier(.6, 0, .2, 1)' });
+  const done = () => olds.forEach(o => o.remove());
+  a.finished.then(done, done);
+  next.querySelector(':scope > img')?.animate([{ transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 1400, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  next.style.overflow = 'clip';
+  setTimeout(() => { next.style.overflow = ''; }, 1400);
+}
+
+function dock(room, i) {
+  $('dock').replaceChildren();
+  $('dock').style.display = 'contents';
+  if (room.photos.length < 2) return;
+  const strip = el('div', { className: 'angles' });
+  room.photos.forEach((p, k) => {
+    const b = el('button', { type: 'button', onclick: () => {
+      history.replaceState(null, '', `#${room.id}/${k + 1}`);
+      render(room, k);
+    } }, el('img', { src: p.src, alt: '' }));
+    b.setAttribute('aria-label', `${room.name} 사진 ${k + 1}`);
+    if (k === i) b.setAttribute('aria-current', 'true');
+    strip.append(b);
+  });
+  $('dock').append(strip);
+}
+
+// 꼭짓점을 둥글려 부드러운 곡선으로
+function soften(pts, radius) {
+  const n = pts.length;
+  const toward = (a, b) => {
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(radius, d / 2) / d;
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  };
+  const f = p => p.map(v => v.toFixed(1)).join(' ');
+  return pts.map((p, i) => {
+    const a = toward(p, pts[(i - 1 + n) % n]), b = toward(p, pts[(i + 1) % n]);
+    return `${i ? 'L' : 'M'}${f(a)}Q${f(p)} ${f(b)}`;
+  }).join('') + 'Z';
+}
+
+let uid = 0;
+function stage(photo) {
+  const W = photo.width, H = photo.height;
+  const box = el('div', { className: 'stage' });
+  box.style.aspectRatio = `${W} / ${H}`;
+  box.append(el('img', { src: photo.src, alt: photo.alt || '', width: W, height: H }));
+
+  const map = svg('svg', { class: 'map', viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
+  const art = svg('g', { class: 'art' }, svg('rect', { class: 'dim', width: W, height: H }));
+  const hits = svg('g');
+  map.append(art, hits);
   const bubble = el('div', { className: 'bubble', hidden: true });
   box.append(map);
 
@@ -151,9 +343,10 @@ function stage(photo) {
   const close = () => {
     clearTimeout(timer);
     if (!active) return;
-    active.g.classList.remove('on');
+    active.lift.classList.remove('on');
     active.dot.setAttribute('aria-expanded', 'false');
     active = null;
+    map.classList.remove('lit');
     bubble.hidden = true;
   };
   const open = spot => {
@@ -161,12 +354,17 @@ function stage(photo) {
     if (active === spot) return;
     close();
     active = spot;
-    spot.g.classList.add('on');
+    art.append(spot.lift);
+    spot.line.setAttribute('stroke-width', 3.5 * W / box.offsetWidth);
+    spot.lift.getBoundingClientRect();
+    spot.lift.classList.add('on');
+    map.classList.add('lit');
     spot.dot.setAttribute('aria-expanded', 'true');
     fill(bubble, spot.product);
     spot.dot.after(bubble);           // Tab 키로 바로 구매 버튼에 닿도록
     bubble.hidden = false;
     place(box, bubble, spot.bounds);
+    sound.play(spot.product.sound || 'wood');
   };
   closeCurrent = close;
 
@@ -174,38 +372,56 @@ function stage(photo) {
   const enter = spot => e => { if (e.pointerType === 'mouse') active && active !== spot ? later(() => open(spot), 140) : open(spot); };
   const leave = e => { if (e.pointerType === 'mouse') later(close, 260); };
 
-  for (const s of photo.spots) {
+  photo.spots.forEach((s, i) => {
     const product = data.products[s.product];
-    if (!product) { console.warn('rooms.json 에 없는 제품:', s.product); continue; }
+    if (!product) { console.warn('rooms.json 에 없는 제품:', s.product); return; }
     const xs = s.points.map(p => p[0]), ys = s.points.map(p => p[1]);
     const bounds = { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) };
-    const g = document.createElementNS(SVG, 'g');
-    const halo = document.createElementNS(SVG, 'polygon'), hit = document.createElementNS(SVG, 'polygon');
-    for (const p of [halo, hit]) p.setAttribute('points', s.points.map(p => p.join()).join(' '));
-    halo.setAttribute('class', 'halo');
-    hit.setAttribute('class', 'hit');
-    g.append(halo, hit);
-    map.append(g);
+    const pts = s.points.map(([x, y]) => [x * W / 100, y * H / 100]);
+    const size = Math.min((bounds.r - bounds.l) * W, (bounds.b - bounds.t) * H) / 100;
+    const d = soften(pts, Math.min(46, size * .3));
+    const id = 'clip' + uid++;
+    const line = svg('path', { d, class: 'line', pathLength: 1 });
+    const lift = svg('g', { class: 'lift' },
+      svg('clipPath', { id }, svg('path', { d })),
+      svg('path', { d, class: 'shade' }),
+      svg('image', { href: photo.src, width: W, height: H, 'clip-path': `url(#${id})` }),
+      line);
+    lift.style.transformOrigin = `${(bounds.l + bounds.r) / 200 * W}px ${(bounds.t + bounds.b) / 200 * H}px`;
+    const hit = svg('path', { d, class: 'hit' });
+    hits.append(hit);
 
     const [dx, dy] = s.dot || [(bounds.l + bounds.r) / 2, (bounds.t + bounds.b) / 2];
     const dot = el('button', { type: 'button', className: 'dot' });
     dot.style.left = dx + '%';
     dot.style.top = dy + '%';
+    dot.style.setProperty('--i', i);
     dot.setAttribute('aria-label', product.name);
     dot.setAttribute('aria-expanded', 'false');
     box.append(dot);
 
-    const spot = { product, bounds, g, dot };
+    const spot = { product, bounds, lift, line, dot };
     for (const t of [hit, dot]) {
       t.addEventListener('pointerenter', enter(spot));
       t.addEventListener('pointerleave', leave);
       t.addEventListener('click', () => open(spot));
     }
     dot.addEventListener('focus', () => { if (dot.matches(':focus-visible')) open(spot); });
-  }
+  });
   bubble.addEventListener('pointerenter', () => clearTimeout(timer));
   bubble.addEventListener('pointerleave', leave);
   box.addEventListener('focusout', e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) close(); });
+  // 빈 곳을 누르면 하치 발자국
+  box.addEventListener('click', e => {
+    if (e.target.closest('.hit, .dot, .bubble')) return;
+    const r = box.getBoundingClientRect(), p = paw('paw');
+    p.style.left = e.clientX - r.left + 'px';
+    p.style.top = e.clientY - r.top + 'px';
+    p.style.setProperty('--r', (Math.random() * 60 - 30).toFixed() + 'deg');
+    p.addEventListener('animationend', () => p.remove());
+    box.append(p);
+    sound.play('wood', .3);
+  });
   return box;
 }
 
@@ -219,46 +435,52 @@ function fill(bubble, p) {
   info.append(text);
   bubble.replaceChildren(info);
   if (/^https:\/\//.test(p.url || '')) {
-    bubble.append(el('a', { className: 'buy', href: p.url, target: '_blank', rel: 'noopener sponsored', textContent: p.store ? `${p.store}에서 보기` : '제품 보러 가기' }));
+    bubble.append(el('a', { className: 'buy', href: p.url, target: '_blank', rel: 'noopener sponsored', onclick: () => sound.play('bell', .5) },
+      p.store ? `${p.store}에서 보기` : '제품 보러 가기',
+      svg('svg', { viewBox: '0 0 18 22', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, svg('path', { d: 'M3 11h12M10 6l5 5-5 5' }))));
   }
 }
 
 // 제품 옆(오른쪽, 왼쪽)에 자리가 있으면 옆에, 없으면 위나 아래에
 function place(box, bubble, b) {
-  const GAP = 14, EDGE = 12;
+  const GAP = 18, EDGE = 12;
   const r = box.getBoundingClientRect();
   const W = bubble.offsetWidth, H = bubble.offsetHeight;
   const vw = document.documentElement.clientWidth, vh = innerHeight;
+  const roof = Math.max(0, document.querySelector('nav').getBoundingClientRect().bottom) + 8;
   const L = r.left + r.width * b.l / 100, R = r.left + r.width * b.r / 100;
   const T = r.top + r.height * b.t / 100, B = r.top + r.height * b.b / 100;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+  // 화면에 보이는 부분의 가운데를 가리킵니다
+  const cx = (L + R) / 2, cy = (Math.max(T, roof) + Math.min(B, vh)) / 2;
   let side, x, y;
   if (R + GAP + W + EDGE <= vw) { side = 'right'; x = R + GAP; }
   else if (L - GAP - W >= EDGE) { side = 'left'; x = L - GAP - W; }
   else {
-    side = T - GAP - H >= EDGE || T > vh - B ? 'above' : 'below';
-    y = side === 'above' ? T - GAP - H : B + GAP;
-    x = clamp((L + R) / 2 - W / 2, EDGE, vw - W - EDGE);
+    side = T - GAP - H >= roof || T - roof > vh - B ? 'above' : 'below';
+    y = clamp(side === 'above' ? T - GAP - H : B + GAP, roof, vh - H - EDGE);
+    x = clamp(cx - W / 2, EDGE, vw - W - EDGE);
   }
   const beside = side === 'right' || side === 'left';
-  const cx = (L + R) / 2, cy = (T + B) / 2;
-  if (beside) y = clamp(cy - H / 2, EDGE, Math.max(EDGE, vh - H - EDGE));
+  if (beside) y = clamp(cy - H / 2, roof, Math.max(roof, vh - H - EDGE));
   bubble.dataset.side = side;
-  bubble.style.setProperty('--tail', (beside ? clamp(cy - y, 22, H - 22) : clamp(cx - x, 22, W - 22)) + 'px');
+  bubble.style.setProperty('--tail', (beside ? clamp(cy - y, 28, H - 28) : clamp(cx - x, 28, W - 28)) + 'px');
   bubble.style.left = x - r.left + 'px';
   bubble.style.top = y - r.top + 'px';
 }
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCurrent(); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.hit, .dot, .bubble')) closeCurrent(); });
-addEventListener('resize', () => closeCurrent());
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; closeCurrent(); moveInk(); } });
 addEventListener('hashchange', route);
+document.fonts?.ready.then(moveInk);
 
 fetch('rooms.json', { cache: 'no-cache' })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => {
     data = d;
-    $('rooms').append(...d.rooms.map(r => el('a', { href: '#' + r.id, textContent: r.name })));
+    $('rooms').append(...d.rooms.map(r => el('a', { href: '#' + r.id, textContent: r.name })), el('span', { className: 'ink', id: 'ink' }));
     route();
   })
   .catch(e => {
