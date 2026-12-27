@@ -50,9 +50,17 @@ nav a:focus-visible { outline-offset: -2px; }
 main { display: grid; }
 main > .stage, main > .empty { grid-area: 1 / 1; align-self: start; }
 .stage { position: relative; width: 100%; background: var(--empty); }
-.stage > img { display: block; width: 100%; height: 100%; }
+.scene { position: relative; margin: 0 auto; }
+.scene > img { display: block; width: 100%; height: 100%; }
+/* 입체 그림: 방 전체가 한 화면에 들어오도록 */
+.iso { padding: 14px 0 26px; }
+.iso .scene { width: min(100% - 16px, max(460px, 100svh - 190px) * var(--ratio)); }
+.iso .scene > img { filter: drop-shadow(0 26px 30px rgba(30, 22, 14, .2)); transition: filter .35s ease; }
+.iso .scene.lit > img { filter: drop-shadow(0 26px 30px rgba(30, 22, 14, .2)) brightness(.5) saturate(.8); }
+.iso .dim { display: none; }
 .map { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map path { stroke-linejoin: round; stroke-linecap: round; }
+.map path { fill-rule: evenodd; clip-rule: evenodd; }
 .hit { fill: transparent; pointer-events: all; cursor: pointer; }
 .art { pointer-events: none; }
 .dim { fill: #140C06; opacity: 0; transition: opacity .35s ease; }
@@ -74,6 +82,16 @@ main > .stage, main > .empty { grid-area: 1 / 1; align-self: start; }
 @keyframes dot-in { from { transform: scale(0); } }
 @keyframes ripple { 0% { transform: scale(1); opacity: .75; } 45%, 100% { transform: scale(3); opacity: 0; } }
 
+.iso .dot { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+.iso .dot::before, .iso .dot::after { inset: 10px; }
+@media (max-width: 600px) {
+  /* 작은 화면: 점은 표시만 하고, 물건을 직접 누릅니다 */
+  .dot { width: 24px; height: 24px; margin: -12px 0 0 -12px; pointer-events: none; }
+  .dot::before, .dot::after { inset: 6px; }
+  .iso .dot { width: 20px; height: 20px; margin: -10px 0 0 -10px; }
+  .iso .dot::before, .iso .dot::after { inset: 6.5px; }
+}
+
 .bubble { position: absolute; z-index: 8; width: 280px; padding: 14px; border-radius: 22px; background: #fff; box-shadow: 0 14px 40px rgba(14, 10, 6, .34); animation: bubble .6s var(--spring); }
 .bubble[hidden] { display: none; }
 @keyframes bubble { from { opacity: 0; transform: scale(.5); } 25% { opacity: 1; } }
@@ -92,6 +110,8 @@ main > .stage, main > .empty { grid-area: 1 / 1; align-self: start; }
 .buy svg { width: 18px; height: 22px; transition: transform .4s var(--spring); }
 .buy:hover { background: #2B313A; transform: scale(1.025); } .buy:hover svg { transform: translateX(5px); }
 .buy:active { transform: scale(.97); }
+
+.soon { margin-top: 4px; font-size: 14px; color: var(--ink-2); }
 
 .paw { position: absolute; z-index: 4; width: 44px; height: 44px; margin: -22px 0 0 -22px; fill: #fff; pointer-events: none; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .4)); animation: paw 1.3s var(--out) forwards; }
 @keyframes paw { from { opacity: 0; transform: rotate(var(--r)) scale(1.7); } 18%, 55% { opacity: .95; transform: rotate(var(--r)); } to { opacity: 0; transform: rotate(var(--r)); } }
@@ -288,7 +308,7 @@ function swap(next) {
   const a = next.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], { duration: 1000, easing: 'cubic-bezier(.6, 0, .2, 1)' });
   const done = () => olds.forEach(o => o.remove());
   a.finished.then(done, done);
-  next.querySelector(':scope > img')?.animate([{ transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 1400, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  next.querySelector('.scene > img')?.animate([{ transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 1400, easing: 'cubic-bezier(.22, 1, .36, 1)' });
   next.style.overflow = 'clip';
   setTimeout(() => { next.style.overflow = ''; }, 1400);
 }
@@ -310,25 +330,13 @@ function dock(room, i) {
   $('dock').append(strip);
 }
 
-// 꼭짓점을 둥글려 부드러운 곡선으로
-function soften(pts, radius) {
-  const n = pts.length;
-  const toward = (a, b) => {
-    const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(radius, d / 2) / d;
-    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-  };
-  const f = p => p.map(v => v.toFixed(1)).join(' ');
-  return pts.map((p, i) => {
-    const a = toward(p, pts[(i - 1 + n) % n]), b = toward(p, pts[(i + 1) % n]);
-    return `${i ? 'L' : 'M'}${f(a)}Q${f(p)} ${f(b)}`;
-  }).join('') + 'Z';
-}
-
 let uid = 0;
 function stage(photo) {
   const W = photo.width, H = photo.height;
-  const box = el('div', { className: 'stage' });
+  const box = el('div', { className: 'scene' });
+  const outer = el('div', { className: photo.iso ? 'stage iso' : 'stage' }, box);
   box.style.aspectRatio = `${W} / ${H}`;
+  box.style.setProperty('--ratio', W / H);
   box.append(el('img', { src: photo.src, alt: photo.alt || '', width: W, height: H }));
 
   const map = svg('svg', { class: 'map', viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
@@ -344,9 +352,10 @@ function stage(photo) {
     clearTimeout(timer);
     if (!active) return;
     active.lift.classList.remove('on');
-    active.dot.setAttribute('aria-expanded', 'false');
+    active.dot?.setAttribute('aria-expanded', 'false');
     active = null;
     map.classList.remove('lit');
+    box.classList.remove('lit');
     bubble.hidden = true;
   };
   const open = spot => {
@@ -355,13 +364,14 @@ function stage(photo) {
     close();
     active = spot;
     art.append(spot.lift);
-    spot.line.setAttribute('stroke-width', 3.5 * W / box.offsetWidth);
+    spot.line.setAttribute('stroke-width', (innerWidth < 601 ? 2.2 : 3) * W / box.offsetWidth);
     spot.lift.getBoundingClientRect();
     spot.lift.classList.add('on');
     map.classList.add('lit');
-    spot.dot.setAttribute('aria-expanded', 'true');
+    box.classList.add('lit');
+    spot.dot?.setAttribute('aria-expanded', 'true');
     fill(bubble, spot.product);
-    spot.dot.after(bubble);           // Tab 키로 바로 구매 버튼에 닿도록
+    (spot.dot || map).after(bubble);           // Tab 키로 바로 구매 버튼에 닿도록
     bubble.hidden = false;
     place(box, bubble, spot.bounds);
     sound.play(spot.product.sound || 'wood');
@@ -375,11 +385,7 @@ function stage(photo) {
   photo.spots.forEach((s, i) => {
     const product = data.products[s.product];
     if (!product) { console.warn('rooms.json 에 없는 제품:', s.product); return; }
-    const xs = s.points.map(p => p[0]), ys = s.points.map(p => p[1]);
-    const bounds = { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) };
-    const pts = s.points.map(([x, y]) => [x * W / 100, y * H / 100]);
-    const size = Math.min((bounds.r - bounds.l) * W, (bounds.b - bounds.t) * H) / 100;
-    const d = soften(pts, Math.min(46, size * .3));
+    const [l, t, r, b] = s.box, bounds = { l, t, r, b }, d = s.path;
     const id = 'clip' + uid++;
     const line = svg('path', { d, class: 'line', pathLength: 1 });
     const lift = svg('g', { class: 'lift' },
@@ -391,38 +397,42 @@ function stage(photo) {
     const hit = svg('path', { d, class: 'hit' });
     hits.append(hit);
 
-    const [dx, dy] = s.dot || [(bounds.l + bounds.r) / 2, (bounds.t + bounds.b) / 2];
-    const dot = el('button', { type: 'button', className: 'dot' });
-    dot.style.left = dx + '%';
-    dot.style.top = dy + '%';
-    dot.style.setProperty('--i', i);
-    dot.setAttribute('aria-label', product.name);
-    dot.setAttribute('aria-expanded', 'false');
-    box.append(dot);
+    // 점은 구매 링크가 있는 제품에만 찍습니다
+    let dot = null;
+    if (product.url) {
+      dot = el('button', { type: 'button', className: 'dot' });
+      dot.style.left = s.dot[0] + '%';
+      dot.style.top = s.dot[1] + '%';
+      dot.style.setProperty('--i', i);
+      dot.setAttribute('aria-label', product.name);
+      dot.setAttribute('aria-expanded', 'false');
+      box.append(dot);
+    }
 
     const spot = { product, bounds, lift, line, dot };
-    for (const t of [hit, dot]) {
-      t.addEventListener('pointerenter', enter(spot));
-      t.addEventListener('pointerleave', leave);
-      t.addEventListener('click', () => open(spot));
+    for (const n of [hit, dot]) {
+      if (!n) continue;
+      n.addEventListener('pointerenter', enter(spot));
+      n.addEventListener('pointerleave', leave);
+      n.addEventListener('click', () => open(spot));
     }
-    dot.addEventListener('focus', () => { if (dot.matches(':focus-visible')) open(spot); });
+    dot?.addEventListener('focus', () => { if (dot.matches(':focus-visible')) open(spot); });
   });
   bubble.addEventListener('pointerenter', () => clearTimeout(timer));
   bubble.addEventListener('pointerleave', leave);
   box.addEventListener('focusout', e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) close(); });
   // 빈 곳을 누르면 하치 발자국
-  box.addEventListener('click', e => {
+  outer.addEventListener('click', e => {
     if (e.target.closest('.hit, .dot, .bubble')) return;
-    const r = box.getBoundingClientRect(), p = paw('paw');
+    const r = outer.getBoundingClientRect(), p = paw('paw');
     p.style.left = e.clientX - r.left + 'px';
     p.style.top = e.clientY - r.top + 'px';
     p.style.setProperty('--r', (Math.random() * 60 - 30).toFixed() + 'deg');
     p.addEventListener('animationend', () => p.remove());
-    box.append(p);
+    outer.append(p);
     sound.play('wood', .3);
   });
-  return box;
+  return outer;
 }
 
 function fill(bubble, p) {
@@ -438,7 +448,7 @@ function fill(bubble, p) {
     bubble.append(el('a', { className: 'buy', href: p.url, target: '_blank', rel: 'noopener sponsored', onclick: () => sound.play('bell', .5) },
       p.store ? `${p.store}에서 보기` : '제품 보러 가기',
       svg('svg', { viewBox: '0 0 18 22', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, svg('path', { d: 'M3 11h12M10 6l5 5-5 5' }))));
-  }
+  } else text.append(el('p', { className: 'soon', textContent: '구매 링크를 준비하고 있어요.' }));
 }
 
 // 제품 옆(오른쪽, 왼쪽)에 자리가 있으면 옆에, 없으면 위나 아래에
