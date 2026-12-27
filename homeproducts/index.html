@@ -384,7 +384,7 @@ function snapButton(photo, room, outer) {
     f.addEventListener('animationend', () => f.remove());
     outer.append(f);
     try {
-      const blob = await make(), name = `hachizip-${room.id}.jpg`, alt = `${room.name} 입체 그림`;
+      const blob = await make(), n = room.photos.indexOf(photo), name = `hachizip-${room.id}${n ? '-' + (n + 1) : ''}.jpg`, alt = `${room.name} 입체 그림`;
       if (matchMedia('(hover: none)').matches) {
         const file = new File([blob], name, { type: 'image/jpeg' });
         try {
