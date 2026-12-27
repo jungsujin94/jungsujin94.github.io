@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>하치집 제품 구경</title>
-<meta name="description" content="하치집 방마다 놓인 제품의 이름, 가격, 구매 링크를 바로 확인하세요.">
+<title>hachizip 제품 구경</title>
+<meta name="description" content="hachizip 방마다 놓인 제품의 이름, 가격, 구매 링크를 바로 확인하세요.">
 <!-- 공개할 때 아래 한 줄을 지우세요 -->
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -35,8 +35,6 @@ header p { margin-top: 4px; color: var(--ink-2); }
 .bars i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform: scaleY(.25); }
 [aria-pressed="true"] .bars i { animation: bars .9s ease-in-out infinite alternate; }
 .bars i:nth-child(2) { animation-delay: -.5s !important; } .bars i:nth-child(3) { animation-delay: -.8s !important; }
-.pop[aria-pressed="true"] .bars i { animation: none; transform: scaleY(.55); } .pop[aria-pressed="true"] .bars i:nth-child(2) { transform: none; }
-.pop.hit .bars i { animation: bars .16s ease-in-out 4 alternate !important; }
 @keyframes bars { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 
 nav { position: sticky; top: 0; z-index: 10; margin-top: 14px; padding: 0 32px; background: #fff; overflow-x: auto; scrollbar-width: none; }
@@ -131,7 +129,8 @@ main > .stage, main > .empty { grid-area: 1 / 1; align-self: start; }
 .walk svg { width: 34px; height: 34px; opacity: 0; animation: walk 3s ease-in-out infinite; animation-delay: calc(var(--i) * 260ms); rotate: 90deg; }
 .walk svg:nth-child(even) { translate: 0 20px; }
 @keyframes walk { 0% { opacity: 0; transform: scale(1.5); } 12%, 55% { opacity: 1; transform: none; } 75%, 100% { opacity: 0; } }
-footer { padding: 36px 32px 40px; font-size: 13px; color: var(--ink-2); }
+footer { padding: 32px 32px 44px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.notice { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
 @media (max-width: 600px) {
   header { flex-wrap: wrap; padding: 22px 16px 0; }
   h1 { font-size: 24px; }
@@ -147,19 +146,18 @@ footer { padding: 36px 32px 40px; font-size: 13px; color: var(--ink-2); }
 <body>
 <header>
   <div>
-    <h1 id="title" aria-label="하치집 제품 구경"></h1>
+    <h1 id="title" aria-label="hachizip 제품 구경"></h1>
     <p><span class="mouse">제품에 마우스를 올려보세요.</span><span class="touch">제품을 눌러보세요.</span></p>
   </div>
   <div class="audio">
-    <button type="button" class="pop" id="sfxBtn" aria-pressed="true"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>효과음</button>
-    <button type="button" id="bgmBtn" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>음악</button>
+    <button type="button" id="soundBtn" aria-label="소리" aria-pressed="true"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="soundTxt">소리 켜짐</span></button>
   </div>
 </header>
 <nav aria-label="공간"><div class="tabs" id="rooms"></div></nav>
 <main id="view"></main>
 <div id="dock"></div>
 <footer>
-  <p>이 포스팅은 오늘의집 큐레이터 활동의 일환으로, 구매시 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  <p class="notice">이 포스팅은 오늘의집 큐레이터 활동의 일환으로, 구매시 이에 따른 일정액의 수수료를 제공받습니다.</p>
   <p>가격은 판매처에서 달라질 수 있어요.</p>
 </footer>
 
@@ -190,7 +188,7 @@ const sound = (() => {
   const NAMES = ['lamp', 'drawer', 'fabric', 'leaf', 'chair', 'wood', 'paper', 'metal', 'door', 'shutter', 'bell'];
   const buf = {};
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
-  let ctx, sfxOn = store.get('hp-sfx') !== 'off', bgmOn = false, bgm, bgmGain, sleep;
+  let ctx, on = store.get('hp-sound') !== 'off', bgm, bgmGain, sleep;
   const load = n => buf[n] ||= fetch(`sounds/${n}.mp3`).then(r => { if (!r.ok) throw new Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).catch(e => { console.warn(e); delete buf[n]; });
   // 브라우저는 방문자가 한 번 누르기 전까지 소리를 막습니다
   function unlock() {
@@ -199,32 +197,29 @@ const sound = (() => {
       if (!AC) return;
       ctx = new AC();
       NAMES.forEach(load);
+      music();
     }
     if (ctx.state !== 'running') ctx.resume();
   }
   for (const t of ['pointerdown', 'click', 'keydown']) addEventListener(t, unlock, true);
 
   async function play(name, vol = .55) {
-    if (!sfxOn || !ctx) return;
+    if (!on || !ctx) return;
     const asked = performance.now(), b = await load(name);
-    if (!b || !sfxOn || performance.now() - asked > 400) return;   // 늦게 도착한 소리는 버립니다
+    if (!b || !on || performance.now() - asked > 400) return;   // 늦게 도착한 소리는 버립니다
     const s = ctx.createBufferSource(), g = ctx.createGain();
     s.buffer = b;
     s.playbackRate.value = .95 + Math.random() * .1;
     g.gain.value = vol;
     s.connect(g).connect(ctx.destination);
     s.start();
-    const btn = $('sfxBtn');
-    btn.classList.remove('hit'); void btn.offsetWidth; btn.classList.add('hit');
   }
-  async function music(on) {
-    bgmOn = on;
-    $('bgmBtn').setAttribute('aria-pressed', on);
+  // 배경 음악도 소리 버튼 하나로 함께 켜고 끕니다
+  async function music() {
     if (!ctx) return;
     if (on && !bgm) {
       const b = await load('bgm');
-      if (!b) { bgmOn = false; $('bgmBtn').setAttribute('aria-pressed', false); return; }
-      if (!bgm) {
+      if (b && !bgm) {
         bgm = ctx.createBufferSource(); bgmGain = ctx.createGain();
         bgm.buffer = b; bgm.loop = true; bgm.loopStart = .2; bgm.loopEnd = 32.9225;  // 12마디 반복
         bgmGain.gain.value = 0;
@@ -232,11 +227,10 @@ const sound = (() => {
         bgm.start();
       }
     }
-    if (bgmGain) bgmGain.gain.setTargetAtTime(bgmOn ? .28 : 0, ctx.currentTime, bgmOn ? .5 : .15);
+    if (bgmGain) bgmGain.gain.setTargetAtTime(on ? .28 : 0, ctx.currentTime, on ? .5 : .15);
   }
-  const paint = () => $('sfxBtn').setAttribute('aria-pressed', sfxOn);
-  $('sfxBtn').onclick = () => { sfxOn = !sfxOn; store.set('hp-sfx', sfxOn ? 'on' : 'off'); paint(); play('wood'); };
-  $('bgmBtn').onclick = () => music(!bgmOn);
+  const paint = () => { $('soundBtn').setAttribute('aria-pressed', on); $('soundTxt').textContent = on ? '소리 켜짐' : '소리 꺼짐'; };
+  $('soundBtn').onclick = () => { on = !on; store.set('hp-sound', on ? 'on' : 'off'); paint(); music(); play('wood'); };
   document.addEventListener('visibilitychange', () => {
     clearTimeout(sleep);
     if (!ctx) return;
@@ -248,7 +242,7 @@ const sound = (() => {
 })();
 
 /* ---------- 화면 ---------- */
-$('title').append(...[...'하치집 제품 구경'].map((c, i) => { const s = el('span', { textContent: c }); s.style.setProperty('--i', i); s.setAttribute('aria-hidden', 'true'); return s; }));
+$('title').append(...[...'hachizip 제품 구경'].map((c, i) => { const s = el('span', { textContent: c }); s.style.setProperty('--i', i); s.setAttribute('aria-hidden', 'true'); return s; }));
 $('title').addEventListener('pointerenter', () => { const t = $('title'); t.classList.remove('hop'); void t.offsetWidth; t.classList.add('hop'); });
 addEventListener('pointerdown', e => { lastClick = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
 
