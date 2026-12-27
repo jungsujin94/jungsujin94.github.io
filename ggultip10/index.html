@@ -151,7 +151,7 @@ footer { margin-top: 40px; font-size: 14px; line-height: 22px; color: var(--text
     <span class="step">프롬프트 1</span>
     <h2>방 사진을 3D 그림으로</h2>
     <p>Gemini나 ChatGPT 같은 이미지 AI에 방 사진과 함께 넣어요</p>
-    <div class="photos"><img src="photo-1.jpg" alt="화장실을 한쪽 끝에서 찍은 사진"><img src="photo-2.jpg" alt="화장실을 반대쪽 끝에서 찍은 사진"><img src="room.jpg" alt="두 사진으로 만든 화장실 3D 그림"></div>
+    <div class="photos"><img src="photo-1.jpg?v=2" alt="식탁 쪽에서 찍은 거실 사진"><img src="photo-2.jpg?v=2" alt="다른 각도에서 찍은 거실 사진"><img src="room.jpg?v=2" alt="두 사진으로 만든 거실 3D 그림"></div>
     <button class="copy" data-copy="1">📋 그림 프롬프트 복사</button>
     <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-1" readonly spellcheck="false" aria-label="그림 프롬프트 복사">The attached photos all show the same room in my home, taken from different angles.
 Make one image: an isometric 3D miniature of this exact room.
@@ -172,15 +172,15 @@ and where each piece of furniture stands next to the others. Then draw it.
 If a piece of furniture would be hidden behind a front wall, turn the view
 so the most important furniture faces the camera.</textarea></details>
   </div>
-  <p class="small">👀 제 화장실 사진 2장을 이 프롬프트에 그대로 넣고, 한 번에 나온 그림이에요. 만들 때마다 조금씩 달라요.</p>
+  <p class="small">👀 제 거실 사진 2장을 이 프롬프트에 그대로 넣어서 나온 그림이에요. 만들 때마다 조금씩 달라서, 두 번쯤 만들고 고르면 좋아요.</p>
 
   <div class="panel glass">
     <span class="step">프롬프트 2</span>
     <h2>3D 그림을 구매 링크 페이지로</h2>
     <p>Claude 새 대화에 방금 만든 그림과 함께 넣어요</p>
     <div class="shots">
-      <figure><img src="example-view.jpg" alt="3D 방에서 제품을 누르면 이름과 가격, 구매 링크가 뜨는 화면"></figure>
-      <figure><img src="example-edit.jpg" alt="제품마다 이름, 가격, 구매 링크를 넣는 편집 화면"></figure>
+      <figure><img src="example-view.jpg?v=2" alt="3D 방에서 제품을 누르면 이름과 가격, 구매 링크가 뜨는 화면"></figure>
+      <figure><img src="example-edit.jpg?v=2" alt="제품마다 이름, 가격, 구매 링크를 넣는 편집 화면"></figure>
     </div>
     <button class="copy" data-copy="2">📋 페이지 프롬프트 복사</button>
     <details class="peek"><summary>프롬프트 보기</summary><textarea id="prompt-2" readonly spellcheck="false" aria-label="페이지 프롬프트 복사">Claude, turn my 3D room picture into a shoppable room page, as an artifact!
@@ -225,7 +225,7 @@ Write all the text on the page in Korean. Make it one HTML file with no outside 
 - Test the page yourself: every outline should sit on its product, and nothing should overflow on a 375px wide phone
 - When you're done, tell me how to use it in just 3 lines!</textarea></details>
   </div>
-  <p class="small">👀 위 화장실 그림을 이 프롬프트에 넣어서 나온 화면이에요. 프롬프트는 영어지만 결과는 한국어로 나와요. 바꿀 곳 없이 그대로 붙여넣으면 돼요.</p>
+  <p class="small">👀 이 프롬프트로 만든 페이지에 제 거실을 넣은 화면이에요. 거실 그림은 사진을 더 넣어서 다듬었고, 제품 테두리도 조금 손봤어요. 프롬프트는 영어지만 결과는 한국어로 나와요. 바꿀 곳 없이 그대로 붙여넣으면 돼요.</p>
 
   <section>
     <h2>🎒 준비물</h2>
