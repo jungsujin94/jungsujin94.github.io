@@ -471,6 +471,16 @@ const placing = (() => {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { l = Math.min(l, x); r = Math.max(r, x + 1); t = Math.min(t, y); b = Math.max(b, y + 1); }
     return r > l ? [l / W, t / H, r / W, b / H] : [0, 0, 1, 1];
   }
+  // 네 귀퉁이가 모두 비어 있으면 둥근 제품, 아니면 네모난 제품입니다
+  function rounded(c) {
+    const { width: W, height: H } = c, [l, t, r, b] = box4(c), d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+    const pw = (r - l) * .07, ph = (b - t) * .07;
+    return [[l, t], [r - pw, t], [l, b - ph], [r - pw, b - ph]].every(([x, y]) => {
+      let n = 0, gone = 0;
+      for (let v = Math.floor(y * H); v < (y + ph) * H && v < H; v++) for (let u = Math.floor(x * W); u < (x + pw) * W && u < W; u++) { n++; if (d[(v * W + u) * 4 + 3] < 40) gone++; }
+      return gone > n * .6;
+    });
+  }
   const rect = ([l, t, r, b]) => [[l, t], [r, t], [r, b], [l, b]];
   // 네 모서리로 고른 부분을 반듯하게 폅니다
   function flatten(src, pts, ratio) {
@@ -546,7 +556,8 @@ const placing = (() => {
       try {
         const c = await toCanvas(cur.pics[i]);
         if (mine !== busy) return;
-        photo = { i, ...cutout(c) };
+        const k = cutout(c);
+        photo = { i, raw: c, clean: k.canvas, clear: k.cut, fits: k.cut && k.canvas !== c, choice: null, canvas: k.canvas, cut: k.cut };
         edit();
       } catch (e) { console.warn(e); tell('이 사진은 열 수 없어요. 다른 사진을 넣어 주세요.', true); }
     }
@@ -591,7 +602,11 @@ const placing = (() => {
       kind ||= guess(cur.name);
       const shape = solid.SHAPES[kind] && kind !== 'box' ? kind : null, whole = shape && shape !== 'sofa';   // whole: 사진 전체에서 색만 고릅니다
       const flat = kind !== 'stand' && !whole;
-      pts = flat ? rect(photo.cut ? box4(photo.canvas) : [.12, .12, .88, .88]) : [];
+      // 네모난 러그, 액자, 수납장은 모서리만 맞추면 되므로 배경을 지우지 않습니다. 흰 제품이 배경으로 잘못 지워지는 일을 막습니다
+      const square = flat && !shape, wipe = photo.fits ? photo.choice ?? !(square && !rounded(photo.clean)) : photo.clear;
+      photo.canvas = wipe ? photo.clean : photo.raw; photo.cut = wipe;
+      const [bl, bt, br, bb] = photo.clear ? box4(photo.clean) : [.12, .12, .88, .88], inset = photo.fits && !wipe ? .005 : 0;
+      pts = flat ? rect([bl + inset, bt + inset, br - inset, bb - inset]) : [];
       const known = shape ? null : sizeIn(cur.name);
       const span = () => { const [a, b, c, e] = pts.map(([x, y]) => [x * photo.canvas.width, y * photo.canvas.height]); const L = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]); return (L(a, b) + L(e, c)) / Math.max(1, L(a, e) + L(b, c)); };
       const size = shape ? Object.fromEntries(['w', 'd', 'h'].map((k, i) => [k, solid.SHAPES[shape].size[i]])) : flat ? { w: known ? known[0] : SIZE[kind], h: 0, d: 40 } : { h: preset || SIZE.stand };
@@ -633,6 +648,8 @@ const placing = (() => {
         if (!flat && !whole && !photo.cut && pts.length < 3) { tell('배경이 있는 사진이에요. 제품 둘레에 점을 세 개 이상 찍어 주세요.', true); return; }
         go.disabled = true;
         try {
+          // 가로로 찍힌 러그에 세로로 긴 크기를 넣었으면 (또는 반대) 무늬가 눌리지 않게 사진을 돌립니다
+          if (kind === 'floor' && (span() > 1.15 && size.w < size.h * .87 || span() < .87 && size.w > size.h * 1.15)) pts = [pts[3], pts[0], pts[1], pts[2]];
           const tex = whole ? photo.canvas : flat ? flatten(photo.canvas, pts, shape ? span() : size.w / size.h) : lasso(photo.canvas, pts);
           const extra = shape ? { kind: 'solid', shape, rot: 0, opt: {} } : kind === 'box' ? { shape: 'cabinet', rot: 0, opt: {} } : {};
           if (shape) await new Promise(ok => {   // 입체 모양을 맞추는 단계
@@ -653,7 +670,7 @@ const placing = (() => {
         } catch (e) { console.warn(e); go.disabled = false; tell('사진을 다듬지 못했어요. 다른 사진으로 해 주세요.', true); }
       }, { className: 'chip main' });
       tell('');
-      body.replaceChildren(el('h2', { textContent: '제품 다듬기' }), pics, kinds, el('p', { className: 'say', textContent: preset ? '방 그림에 있던 제품이라 바로 놓을 수 있어요.' : help }), crop, sizes, el('label', { className: 'wide' }, '이름', name), say,
+      body.replaceChildren(el('h2', { textContent: '제품 다듬기' }), pics, kinds, el('p', { className: 'say', textContent: preset ? '방 그림에 있던 제품이라 바로 놓을 수 있어요.' : help }), crop, ...(photo.fits ? [el('div', { className: 'row' }, el('label', { className: 'num' }, el('input', { type: 'checkbox', checked: wipe, onchange: e => { photo.choice = e.target.checked; edit(); } }), '배경 지우기 (제품까지 지워졌으면 꺼 주세요)'))] : []), sizes, el('label', { className: 'wide' }, '이름', name), say,
         el('div', { className: 'row' }, go, ...(!flat ? [chip('점 지우기', () => edit())] : []), chip('다른 사진 넣기', () => { kind = null; ask(); })));
     }
     ask();
