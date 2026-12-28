@@ -1,0 +1,119 @@
+{
+ "rooms": [
+  {
+   "id": "living",
+   "name": "거실",
+   "size": {
+    "a": 9.0,
+    "b": 7.2,
+    "h": 2.8
+   },
+   "photos": [
+    {
+     "src": "photos/living.webp",
+     "width": 2200,
+     "height": 1614,
+     "alt": "텅 빈 거실 입체 그림",
+     "iso": true,
+     "spots": []
+    }
+   ]
+  },
+  {
+   "id": "bedroom",
+   "name": "안방",
+   "size": {
+    "a": 6.6,
+    "b": 5.0,
+    "h": 2.6
+   },
+   "photos": [
+    {
+     "src": "photos/bedroom.webp",
+     "width": 2200,
+     "height": 1764,
+     "alt": "텅 빈 안방 입체 그림",
+     "iso": true,
+     "spots": []
+    }
+   ]
+  },
+  {
+   "id": "bathroom",
+   "name": "화장실",
+   "size": {
+    "a": 4.0,
+    "b": 3.4,
+    "h": 2.5
+   },
+   "photos": [
+    {
+     "src": "photos/bathroom.webp",
+     "width": 2200,
+     "height": 2082,
+     "alt": "텅 빈 화장실 입체 그림",
+     "iso": true,
+     "spots": []
+    }
+   ]
+  },
+  {
+   "id": "study",
+   "name": "서재",
+   "size": {
+    "a": 5.2,
+    "b": 5.0,
+    "h": 2.7
+   },
+   "photos": [
+    {
+     "src": "photos/study.webp",
+     "width": 2200,
+     "height": 1876,
+     "alt": "텅 빈 서재 입체 그림",
+     "iso": true,
+     "spots": []
+    }
+   ]
+  },
+  {
+   "id": "kitchen",
+   "name": "부엌",
+   "size": {
+    "a": 5.6,
+    "b": 5.4,
+    "h": 2.6
+   },
+   "photos": [
+    {
+     "src": "photos/kitchen.webp",
+     "width": 2200,
+     "height": 1799,
+     "alt": "텅 빈 부엌 입체 그림",
+     "iso": true,
+     "spots": []
+    }
+   ]
+  },
+  {
+   "id": "etc",
+   "name": "기타",
+   "size": {
+    "a": 5.0,
+    "b": 4.4,
+    "h": 2.6
+   },
+   "photos": [
+    {
+     "src": "photos/etc.webp",
+     "width": 2200,
+     "height": 1911,
+     "alt": "텅 빈 기타 입체 그림",
+     "iso": true,
+     "spots": []
+    }
+   ]
+  }
+ ],
+ "products": {}
+}
