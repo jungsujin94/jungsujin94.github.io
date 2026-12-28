@@ -6,13 +6,13 @@
    "size": {
     "a": 9.0,
     "b": 7.2,
-    "h": 2.8
+    "h": 3.0
    },
    "photos": [
     {
      "src": "photos/living.webp",
      "width": 2200,
-     "height": 1614,
+     "height": 1646,
      "alt": "텅 빈 거실 입체 그림",
      "iso": true,
      "spots": []
@@ -25,13 +25,13 @@
    "size": {
     "a": 6.6,
     "b": 5.0,
-    "h": 2.6
+    "h": 3.0
    },
    "photos": [
     {
      "src": "photos/bedroom.webp",
      "width": 2200,
-     "height": 1764,
+     "height": 1853,
      "alt": "텅 빈 안방 입체 그림",
      "iso": true,
      "spots": []
@@ -44,13 +44,13 @@
    "size": {
     "a": 4.0,
     "b": 3.4,
-    "h": 2.5
+    "h": 3.0
    },
    "photos": [
     {
      "src": "photos/bathroom.webp",
      "width": 2200,
-     "height": 2082,
+     "height": 2252,
      "alt": "텅 빈 화장실 입체 그림",
      "iso": true,
      "spots": []
@@ -63,13 +63,13 @@
    "size": {
     "a": 5.2,
     "b": 5.0,
-    "h": 2.7
+    "h": 3.0
    },
    "photos": [
     {
      "src": "photos/study.webp",
      "width": 2200,
-     "height": 1876,
+     "height": 1951,
      "alt": "텅 빈 서재 입체 그림",
      "iso": true,
      "spots": []
@@ -82,13 +82,13 @@
    "size": {
     "a": 5.6,
     "b": 5.4,
-    "h": 2.6
+    "h": 3.0
    },
    "photos": [
     {
      "src": "photos/kitchen.webp",
      "width": 2200,
-     "height": 1799,
+     "height": 1892,
      "alt": "텅 빈 부엌 입체 그림",
      "iso": true,
      "spots": []
@@ -101,13 +101,13 @@
    "size": {
     "a": 5.0,
     "b": 4.4,
-    "h": 2.6
+    "h": 3.0
    },
    "photos": [
     {
      "src": "photos/etc.webp",
      "width": 2200,
-     "height": 1911,
+     "height": 2020,
      "alt": "텅 빈 기타 입체 그림",
      "iso": true,
      "spots": []
