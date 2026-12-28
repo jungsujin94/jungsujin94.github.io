@@ -161,6 +161,7 @@ footer { padding: 32px 32px 44px; font-size: 14px; line-height: 1.6; color: var(
   .walk svg { opacity: 1; animation: none; } .paw { display: none; }
 }
 </style>
+<link rel="stylesheet" href="place.css">
 </head>
 <body>
 <header>
@@ -177,8 +178,10 @@ footer { padding: 32px 32px 44px; font-size: 14px; line-height: 1.6; color: var(
 <div id="dock"></div>
 <footer>
   <p id="total"></p>
+  <p class="notice">이 포스팅은 오늘의집 큐레이터 활동의 일환으로, 구매시 이에 따른 일정액의 수수료를 제공받습니다.</p>
 </footer>
 
+<script src="place.js"></script>
 <script>
 // 공간, 사진, 제품 내용은 모두 rooms.json 에 있습니다. 이 파일은 고칠 필요가 없습니다.
 const $ = id => document.getElementById(id);
@@ -357,6 +360,9 @@ async function snapshot(photo) {
   g.imageSmoothingQuality = 'high';
   g.shadowColor = 'rgba(30, 22, 14, .22)'; g.shadowBlur = 70; g.shadowOffsetY = 50;
   g.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  g.shadowColor = 'transparent';
+  const mine = placing.canvas();
+  if (mine) g.drawImage(mine, (c.width - w) / 2, (c.height - h) / 2, w, h);   // 내가 놓은 제품도 함께
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('toBlob')), 'image/jpeg', .94));
 }
 function showPrint(url, alt) {
@@ -372,10 +378,10 @@ function snapButton(photo, room, outer) {
     svg('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
       svg('path', { d: 'M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 8z' }), svg('circle', { cx: 12, cy: 13, r: 3.4 })), text);
   text.setAttribute('role', 'status');
-  let shot = null, back;
+  let shot = null, shotOf, back;
   const say = t => { text.textContent = t; clearTimeout(back); back = setTimeout(() => { text.textContent = '이미지로 저장'; }, 2200); };
   // 휴대폰에서는 누르자마자 공유 창이 뜨도록 미리 만들어 둡니다
-  const make = () => shot ||= snapshot(photo).catch(e => { shot = null; throw e; });
+  const make = () => (shotOf !== placing.version() && (shot = null, shotOf = placing.version()), shot) || (shot = snapshot(photo).catch(e => { shot = null; throw e; }));
   btn.addEventListener('pointerdown', () => { make().catch(() => {}); });
   btn.addEventListener('click', async () => {
     if (btn.getAttribute('aria-busy') === 'true') return;
@@ -425,7 +431,8 @@ function stage(photo, room) {
     const { a, b, h } = room.size;
     outer.append(el('p', { className: 'size' }, `약 ${pyeong(a * b)}평`, el('span', { textContent: `${a} × ${b} m, 높이 ${h} m` })));
   }
-  if (photo.iso) outer.append(snapButton(photo, room, outer));
+  const under = el('div', { className: 'under' });
+  if (photo.iso) { under.append(snapButton(photo, room, outer)); outer.append(under); }
 
   let active = null, timer;
   const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
@@ -501,12 +508,13 @@ function stage(photo, room) {
     }
     dot?.addEventListener('focus', () => { if (dot.matches(':focus-visible')) open(spot); });
   });
+  placing.mount({ photo, room, box, outer, map, hits, under });
   bubble.addEventListener('pointerenter', () => clearTimeout(timer));
   bubble.addEventListener('pointerleave', leave);
   box.addEventListener('focusout', e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) close(); });
   // 빈 곳을 누르면 하치 발자국
   outer.addEventListener('click', e => {
-    if (e.target.closest('.hit, .dot, .bubble, .snap')) return;
+    if (e.target.closest('.hit, .dot, .bubble, .snap, .placed, .tool')) return;
     const r = outer.getBoundingClientRect(), p = paw('paw');
     p.style.left = e.clientX - r.left + 'px';
     p.style.top = e.clientY - r.top + 'px';
@@ -571,11 +579,13 @@ document.fonts?.ready.then(moveInk);
 
 fetch('rooms.json', { cache: 'no-cache' })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(d => {
+  .then(async d => {
     data = d;
+    await placing.start().catch(e => console.warn(e));
     $('rooms').append(...d.rooms.map(r => el('a', { href: '#' + r.id, textContent: r.name })), el('span', { className: 'ink', id: 'ink' }));
     $('total').textContent = `전체 약 ${pyeong(d.rooms.reduce((s, r) => s + r.size.a * r.size.b, 0))}평, 방 ${d.rooms.length}곳`;
     route();
+    placing.receive();
     // 탭을 누르면 바로 보이도록 나머지 방 그림도 미리 받아 둡니다
     d.rooms.forEach(r => r.photos.forEach(p => { new Image().src = p.src; }));
   })
