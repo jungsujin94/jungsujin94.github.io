@@ -1,7 +1,9 @@
 // 내 제품 놓아보기: 상품 링크와 사진을 받아 입체 방 안에 놓습니다.
 // 방의 바닥 네 모서리와 실제 크기(cm)는 space.json 에 있습니다. 놓은 제품은 이 브라우저에만 저장됩니다.
 const placing = (() => {
-  const KINDS = { floor: '러그·매트', wall: '벽에 거는 것', box: '수납장·네모 가구', stand: '의자·조명·소품' };
+  const KINDS = { sofa: '소파', bed: '침대', table: '테이블·책상', chair: '의자', box: '수납장·네모 가구', floor: '러그·매트', wall: '벽에 거는 것', stand: '조명·식물·소품' };
+  const block = it => it.kind === 'box' || it.kind === 'solid';   // 크기로 입체를 만드는 가구 (solid.js)
+  const span2 = it => solid.turnOf(it) % 2 ? [it.d, it.w] : [it.w, it.d];   // 방의 x, y 방향으로 차지하는 폭
   const SIZE = { floor: 200, wall: 60, box: 100, stand: 80 };   // 기본 가로 (stand 는 높이)
   let spaces = {}, catalog = {}, items = [], now = null, selected = null, version = 0;
 
@@ -39,7 +41,7 @@ const placing = (() => {
     fetch('catalog.json').then(r => r.json()).then(d => { catalog = d; }).catch(e => console.warn(e))
   ]).then(() => {
     (self.mineStore ? self.mineStore.all() : run('readonly', s => s.getAll())).then(async all => {
-      for (const it of all) { try { it.tex = await toCanvas(it.blob); items.push(it); } catch (e) { console.warn(e); } }
+      for (const it of all) { try { it.tex = await toCanvas(it.blob); if (it.kind === 'box') it.shape ||= 'cabinet'; items.push(it); } catch (e) { console.warn(e); } }
       if (all.length) now?.full();
     }).catch(e => { console.warn(e); self.mineStore?.warn('놓아둔 제품을 불러오지 못했어요. 새로고침해 주세요.'); });
   });
@@ -79,18 +81,13 @@ const placing = (() => {
         ? (u, v) => G.P(0, y - (u - .5) * w, it.z + (.5 - v) * h)
         : (u, v) => G.P(x + (u - .5) * w, 0, it.z + (.5 - v) * h) };
     }
-    if (it.kind === 'box') {
-      const d = it.d, up = it.lift || 0;
-      return it.side === 'L' ? {
-        main: (u, v) => G.P(x + d / 2, y - (u - .5) * w, up + (1 - v) * h),
-        side: (u, v) => G.P(x + (u - .5) * d, y + w / 2, up + (1 - v) * h),
-        top: (u, v) => G.P(x + (u - .5) * d, y + (v - .5) * w, up + h),
-        base: (u, v) => G.P(x + (u - .5) * d, y + (v - .5) * w)
-      } : {
-        main: (u, v) => G.P(x + (u - .5) * w, y + d / 2, up + (1 - v) * h),
-        side: (u, v) => G.P(x + w / 2, y - (u - .5) * d, up + (1 - v) * h),
-        top: (u, v) => G.P(x + (u - .5) * w, y + (v - .5) * d, up + h),
-        base: (u, v) => G.P(x + (u - .5) * w, y + (v - .5) * d)
+    if (block(it)) {
+      const [a, b] = span2(it), up = it.lift || 0;
+      return {
+        main: (u, v) => G.P(x + (u - .5) * a, y + b / 2, up + (1 - v) * h),
+        side: (u, v) => G.P(x + a / 2, y - (u - .5) * b, up + (1 - v) * h),
+        top: (u, v) => G.P(x + (u - .5) * a, y + (v - .5) * b, up + h),
+        base: (u, v) => G.P(x + (u - .5) * a, y + (v - .5) * b)
       };
     }
     const [px, py] = G.P(x, y, it.lift || 0), k = G.scale(x, y);
@@ -185,17 +182,21 @@ const placing = (() => {
         } else if (it.kind === 'wall') {
           if (!fast && !it.cut) shadow(t, c => { trace(c, quad(F.main)); c.fill(); }, 14, 5, 8, .4);
           drape(t, it.tex, F.main, 4);
-        } else if (it.kind === 'box') {
-          if (!it.lift) onFloor(t, c => { trace(c, quad(F.base)); c.fill(); }, 24, 4, 8, .5);
-          for (const [f, k] of [[F.side, .76], [F.top, 1.08]]) {
-            t.fillStyle = `rgb(${it.tone.map(v => Math.min(255, Math.round(v * k)))})`;
-            trace(t, quad(f)); t.fill();
+        } else if (block(it)) {
+          const s = solid.sprite(it, spec), [px, py] = G.P(it.x, it.y);
+          if (s) {
+            if (!it.lift) { t.drawImage(s.shadow, px + s.x, py + s.y); t.globalCompositeOperation = 'destination-in'; t.fill(ground); t.globalCompositeOperation = 'source-over'; }
+            t.drawImage(s.body, px + s.x, py + s.y - (it.lift || 0) * G.scale(it.x, it.y));
+          } else {   // 입체를 그릴 수 없는 브라우저: 네모 상자로
+            const c = it.tone ||= tone(it.tex), r = solid.turnOf(it);
+            if (!it.lift) onFloor(t, q => { trace(q, quad(F.base)); q.fill(); }, 24, 4, 8, .5);
+            for (const [f, k] of [[F.main, .9], [F.side, .76], [F.top, 1.08]]) { t.fillStyle = `rgb(${c.map(v => Math.min(255, Math.round(v * k)))})`; trace(t, quad(f)); t.fill(); }
+            if (r < 2) drape(t, it.tex, r ? F.side : F.main, 5);
           }
-          drape(t, it.tex, F.main, 5);
         } else {
           if (!it.lift) {
-            const r = Math.min(it.w * .42, 60), pts = Array.from({ length: 24 }, (_, i) => G.P(it.x + r * Math.cos(i * Math.PI / 12), it.y + r * Math.sin(i * Math.PI / 12)));
-            onFloor(t, c => { trace(c, pts); c.fill(); }, 22, 3, 4, .42);
+            const r = Math.min(it.w * .34, 45), pts = Array.from({ length: 24 }, (_, i) => G.P(it.x + r * (Math.cos(i * Math.PI / 12) - .45), it.y + r * (Math.sin(i * Math.PI / 12) - .45)));   // 그림자가 발밑에 붙도록
+            onFloor(t, c => { trace(c, pts); c.fill(); }, 14, 0, 0, .5);
           }
           const [a, , c, e] = quad(F.main);
           t.save();
@@ -304,7 +305,7 @@ const placing = (() => {
     if (it.lift) py += it.lift * G.scale(it.x, it.y);
     const [x, y] = G.floorAt(px, py);
     let a = 0, b = 0;
-    if (it.kind === 'box') { a = (it.side === 'L' ? it.d : it.w) / 2; b = (it.side === 'L' ? it.w : it.d) / 2; }
+    if (block(it)) [a, b] = span2(it).map(v => v / 2);
     if (it.kind === 'floor') {
       const t = (it.turn || 0) * Math.PI / 180, c = Math.abs(Math.cos(t)), s = Math.abs(Math.sin(t));
       a = Math.min((it.w * c + it.h * s) / 2, G.W / 2); b = Math.min((it.w * s + it.h * c) / 2, G.D / 2);
@@ -351,17 +352,20 @@ const placing = (() => {
     const head = el('header', {}, el('div', {}, el('p', { className: 'name', textContent: it.name }), ...(it.price ? [el('p', { className: 'price', textContent: it.price })] : [])));
     if (/^https:\/\//.test(it.url || '')) head.append(el('a', { className: 'chip main', href: it.url, target: '_blank', rel: 'noopener', textContent: '상품 보기' }));
     const sizes = el('div', { className: 'row' }), acts = el('div', { className: 'row' });
-    if (it.kind === 'stand') sizes.append(number('높이', it, 'h'));
-    else {
-      sizes.append(number('가로', it, 'w'), number(it.kind === 'box' ? '높이' : '세로', it, 'h'));
-      if (it.kind === 'box') sizes.append(number('깊이', it, 'd'));
-    }
+    if (block(it)) sizes.append(number('가로', it, 'w'), number('깊이', it, 'd'), number('높이', it, 'h'));
+    else sizes.append(number('가로', it, 'w'), number(it.kind === 'stand' ? '높이' : '세로', it, 'h'));
     if (it.kind === 'floor') sizes.append(range('돌리기', it, 'turn', 359, 1));
-    if (it.kind === 'stand' || it.kind === 'box') sizes.append(range('띄우기', it, 'lift', 200, 1));
+    if (it.kind === 'stand' || block(it)) sizes.append(range('띄우기', it, 'lift', 200, 1));
     if (it.kind === 'floor') acts.append(chip('90° 돌리기', () => { change(it, () => { it.turn = ((it.turn || 0) + 90) % 360; }); select(it); }));
-    if (it.kind === 'box') acts.append(chip('방향 바꾸기', () => change(it, () => { it.side = it.side === 'L' ? 'R' : 'L'; })));
+    if (block(it)) acts.append(chip('90° 돌리기', () => change(it, () => { it.rot = (solid.turnOf(it) + 1) % 4; })));
+    if (block(it)) acts.append(chip('모양 맞추기', () => adjust(it)));
+    if (block(it) || it.kind === 'stand') {   // 사진으로 세운 것도 언제든 입체로 바꿀 수 있습니다
+      const cur = it.kind === 'stand' ? 'stand' : it.shape, sel = el('select', {}, ...[['stand', '사진 그대로'], ...Object.entries(solid.SHAPES).map(([k, s]) => [k, s.name])].map(([value, textContent]) => el('option', { value, textContent, selected: value === cur })));
+      sel.addEventListener('change', () => { change(it, () => reshape(it, sel.value)); select(it); if (sel.value !== 'stand') adjust(it); });
+      acts.append(el('label', { className: 'num' }, '모양', sel));
+    }
     if (it.kind === 'stand') acts.append(chip('좌우 뒤집기', () => change(it, () => { it.flip = !it.flip; })));
-    if (it.kind === 'stand' || it.kind === 'box') {
+    if (it.kind === 'stand' || block(it)) {
       const b = chip('맨 앞에 두기', () => { change(it, () => { it.front = !it.front; }); b.setAttribute('aria-pressed', !!it.front); });
       b.setAttribute('aria-pressed', !!it.front);
       acts.append(b);
@@ -373,6 +377,53 @@ const placing = (() => {
     bar.hidden = false;
     now.outer.append(bar);
     bar.classList.toggle('side', (now.outer.offsetWidth - now.box.offsetWidth) / 2 >= 256);   // 옆이 비어 있으면 방을 가리지 않게 옆에
+  }
+  function reshape(it, shape) {
+    if (shape === 'stand') { Object.assign(it, { kind: 'stand', w: it.h * it.tex.width / it.tex.height }); return; }
+    if (!block(it)) it.d = solid.SHAPES[shape].size[1];
+    Object.assign(it, { kind: shape === 'cabinet' ? 'box' : 'solid', shape, rot: it.rot || 0, opt: {} });
+  }
+  // 사진의 어느 부분이 가구의 어디인지 맞추는 칸 (움직일 때마다 입체 미리보기가 바뀝니다)
+  const LINES = { arm: ['팔걸이 안쪽', .85, 'x'], armTop: ['팔걸이 윗선', .05, 'y'], back: ['등받이 아래', .33, 'y'], seat: ['좌석 앞선', .66, 'y'] };
+  const SPOTS = { bed: { a: '이불', b: '프레임' }, chair: { a: '좌판', b: '다리' }, table: { a: '상판', b: '다리' } };
+  function tuner(m, done) {
+    m.opt = { ...structuredClone(solid.SHAPES[m.shape].opt), ...m.opt };
+    const view = el('canvas', { className: 'view' }), root = el('div'), photo = el('canvas', { width: m.tex.width, height: m.tex.height });
+    photo.getContext('2d').drawImage(m.tex, 0, 0);
+    const spec = now ? now.spec : Object.values(spaces)[0];
+    let raf = 0;
+    const show = () => { raf = 0; const s = solid.sprite(m, spec); if (!s) return; view.width = s.body.width; view.height = s.body.height; const g = view.getContext('2d'); g.drawImage(s.shadow, 0, 0); g.drawImage(s.body, 0, 0); };
+    const touch = () => { raf ||= requestAnimationFrame(show); done?.(); };
+    const crop = el('div', { className: 'crop' }, photo), over = svg('svg', { viewBox: '0 0 1 1', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+    crop.append(over);
+    const handle = (label, get, set) => {
+      const k = el('div', { className: 'knob' }, el('span', { textContent: label })), line = svg('line'); over.append(line);
+      const put = () => { const [x, y, axis] = get(); k.style.left = x * 100 + '%'; k.style.top = y * 100 + '%'; if (axis) for (const [n, v] of Object.entries(axis === 'x' ? { x1: x, x2: x, y1: 0, y2: 1 } : { x1: 0, x2: 1, y1: y, y2: y })) line.setAttribute(n, v); };
+      k.addEventListener('pointerdown', e => k.setPointerCapture(e.pointerId));
+      k.addEventListener('pointermove', e => { if (!k.hasPointerCapture(e.pointerId)) return; const r = photo.getBoundingClientRect(); set(clamp((e.clientX - r.left) / r.width, .01, .99), clamp((e.clientY - r.top) / r.height, .01, .99)); put(); touch(); });
+      put(); crop.append(k);
+    };
+    if (m.shape === 'sofa') for (const [key, [label, at, axis]] of Object.entries(LINES)) handle(label, () => axis === 'x' ? [m.opt[key], at, axis] : [at, m.opt[key], axis], (x, y) => {
+      m.opt[key] = key === 'arm' ? Math.min(x, .4) : key === 'back' ? Math.min(y, m.opt.seat - .03) : key === 'seat' ? Math.max(y, m.opt.back + .03) : y;
+    });
+    for (const [key, label] of Object.entries(SPOTS[m.shape] || {})) handle(label, () => m.opt[key], (x, y) => { m.opt[key] = [x, y]; });
+    const row = el('div', { className: 'row' });
+    const num = (text, key, min, max, unit) => { const i = el('input', { type: 'number', min, max, value: m.opt[key], inputMode: 'numeric', oninput: () => { m.opt[key] = clamp(+i.value || min, min, max); touch(); } }); row.append(el('label', { className: 'num' }, text, i, unit)); };
+    const tick = (text, key) => { const i = el('input', { type: 'checkbox', checked: !!m.opt[key], onchange: () => { m.opt[key] = i.checked ? 1 : 0; touch(); } }); row.append(el('label', { className: 'num' }, i, text)); };
+    if (m.shape === 'sofa') num('좌석', 'seats', 1, 6, '칸');
+    if ('leg' in m.opt) num('다리 높이', 'leg', 0, 40, 'cm');
+    if (m.shape === 'chair') tick('팔걸이 있음', 'arms');
+    if (m.shape === 'table') tick('둥근 상판', 'round');
+    root.append(view, el('p', { className: 'say', textContent: m.shape === 'sofa' ? '선을 사진 속 소파에 맞춰 주세요. 위 그림이 바로 바뀌어요.' : SPOTS[m.shape] ? '점을 옮겨 그 부분의 색과 무늬를 골라 주세요.' : '크기는 방에 놓은 뒤에도 바꿀 수 있어요.' }), ...(m.shape === 'cabinet' ? [] : [crop]), row);
+    show();
+    return root;
+  }
+  function adjust(it) {
+    const d = el('dialog', { className: 'adder' }), m = { ...it, opt: { ...it.opt }, rot: solid.turnOf(it) };
+    d.setAttribute('aria-label', '모양 맞추기');
+    d.append(chip('닫기', () => d.close(), { className: 'chip x' }), el('h2', { textContent: `${solid.SHAPES[it.shape].name} 모양 맞추기` }), tuner(m), el('div', { className: 'row' }, chip('적용', () => { change(it, () => { it.opt = m.opt; }); d.close(); }, { className: 'chip main' })));
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d); d.showModal();
   }
   function remove(it) {
     items = items.filter(i => i !== it);
@@ -462,7 +513,7 @@ const placing = (() => {
     return Object.values(catalog).find(p => p.url && p.image && (id ? goods(p.url) === id : p.url.split('?')[0] === bare));
   }
   const tall = p => p.tall || SIZE.stand;   // homeproducts 방 그림에서 잰 높이(cm)
-  const guess = name => /러그|카페트|카펫|매트(?!리스)|rug/i.test(name) ? 'floor' : /포스터|액자|벽시계|거울|벽걸이/.test(name) ? 'wall' : /수납장|서랍장|책장|옷장|선반장|장식장|협탁|거실장|냉장고/.test(name) ? 'box' : 'stand';
+  const guess = name => /러그|카페트|카펫|매트(?!리스)|rug/i.test(name) ? 'floor' : /포스터|액자|벽시계|거울|벽걸이/.test(name) ? 'wall' : /수납장|서랍장|책장|옷장|선반장|장식장|협탁|거실장|냉장고/.test(name) ? 'box' : /테이블|책상|식탁/.test(name) ? 'table' : /소파|쇼파|sofa/i.test(name) ? 'sofa' : /침대/.test(name) ? 'bed' : 'stand';
   const sizeIn = name => { const m = String(name).match(/(\d{2,4})\s*(?:cm)?\s*[x×*X]\s*(\d{2,4})\s*(mm)?/); if (!m) return null; const k = m[3] || +m[1] > 600 || +m[2] > 600 ? .1 : 1; return [m[1] * k, m[2] * k]; };
 
   // 상품 페이지에서 누르는 북마크: 그 페이지의 사진, 이름, 가격을 이 페이지로 보냅니다
@@ -510,7 +561,7 @@ const placing = (() => {
       try {
         const r = await fetch(p.image);
         if (!r.ok) throw new Error(r.status);
-        cur.pics = [await r.blob()]; preset = tall(p); kind = 'stand';
+        cur.pics = [await r.blob()]; preset = tall(p); kind = guess(p.name);
         await pick(0);
       } catch (e) { console.warn(e); tell('제품을 찾았지만 사진을 불러오지 못했어요. 사진을 넣어 주세요.', true); }
     }
@@ -538,13 +589,14 @@ const placing = (() => {
 
     function edit() {
       kind ||= guess(cur.name);
-      const flat = kind !== 'stand';
+      const shape = solid.SHAPES[kind] && kind !== 'box' ? kind : null, whole = shape && shape !== 'sofa';   // whole: 사진 전체에서 색만 고릅니다
+      const flat = kind !== 'stand' && !whole;
       pts = flat ? rect(photo.cut ? box4(photo.canvas) : [.12, .12, .88, .88]) : [];
-      const known = sizeIn(cur.name);
+      const known = shape ? null : sizeIn(cur.name);
       const span = () => { const [a, b, c, e] = pts.map(([x, y]) => [x * photo.canvas.width, y * photo.canvas.height]); const L = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]); return (L(a, b) + L(e, c)) / Math.max(1, L(a, e) + L(b, c)); };
-      const size = flat ? { w: known ? known[0] : SIZE[kind], h: 0, d: 40 } : { h: preset || SIZE.stand };
-      if (flat) size.h = known ? known[1] : Math.round(size.w / span());
-      let typed = !!known;
+      const size = shape ? Object.fromEntries(['w', 'd', 'h'].map((k, i) => [k, solid.SHAPES[shape].size[i]])) : flat ? { w: known ? known[0] : SIZE[kind], h: 0, d: 40 } : { h: preset || SIZE.stand };
+      if (flat && !shape) size.h = known ? known[1] : Math.round(size.w / span());
+      let typed = !!known || !!shape;
 
       const kinds = el('div', { className: 'row' }, ...Object.entries(KINDS).map(([k, t]) => { const b = chip(t, () => { kind = k; preset = false; edit(); }); b.setAttribute('aria-pressed', k === kind); return b; }));
       const pics = el('div', { className: 'pics' });
@@ -553,10 +605,10 @@ const placing = (() => {
         b.setAttribute('aria-label', `사진 ${i + 1}`); b.setAttribute('aria-pressed', i === photo.i);
         pics.append(b);
       });
-      const crop = el('div', { className: 'crop' }, photo.canvas), over = svg('svg', { viewBox: '0 0 1 1', preserveAspectRatio: 'none', 'aria-hidden': 'true' }), shape = svg('polygon');
-      over.append(shape); crop.append(over);
+      const crop = el('div', { className: 'crop' }, photo.canvas), over = svg('svg', { viewBox: '0 0 1 1', preserveAspectRatio: 'none', 'aria-hidden': 'true' }), poly = svg('polygon');
+      over.append(poly); crop.append(over);
       const inputs = {};
-      const draw = () => shape.setAttribute('points', pts.map(p => p.join()).join(' '));
+      const draw = () => poly.setAttribute('points', pts.map(p => p.join()).join(' '));
       const where = e => { const r = photo.canvas.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)]; };
       function knob(i) {
         const k = el('div', { className: 'knob' });
@@ -570,19 +622,26 @@ const placing = (() => {
         put(); crop.append(k);
       }
       if (flat) pts.forEach((_, i) => knob(i));
-      else crop.addEventListener('pointerdown', e => { pts.push(where(e)); knob(pts.length - 1); draw(); });
+      else if (!whole) crop.addEventListener('pointerdown', e => { pts.push(where(e)); knob(pts.length - 1); draw(); });
       draw();
-      const help = flat ? '점 네 개를 제품의 네 모서리에 맞춰 주세요. 비스듬히 찍힌 사진도 반듯하게 펴져요.' : photo.cut ? '배경을 지웠어요. 필요 없는 부분이 남았으면 제품 둘레를 따라 점을 찍어 주세요.' : '제품 둘레를 따라 점을 찍으면 그 안쪽만 남아요.';
+      const help = shape === 'sofa' ? '점 네 개를 소파의 네 귀퉁이에 맞추고, 상품 페이지에 적힌 크기를 넣어 주세요.' : whole ? '상품 페이지에 적힌 크기를 넣고 다음을 눌러 주세요.' : flat ? '점 네 개를 제품의 네 모서리에 맞춰 주세요. 비스듬히 찍힌 사진도 반듯하게 펴져요.' : photo.cut ? '배경을 지웠어요. 필요 없는 부분이 남았으면 제품 둘레를 따라 점을 찍어 주세요.' : '제품 둘레를 따라 점을 찍으면 그 안쪽만 남아요.';
       const field = (t, k) => { const i = inputs[k] = el('input', { type: 'number', min: 1, max: 600, value: size[k], inputMode: 'numeric', oninput: () => { size[k] = +i.value; typed = k === 'h' || typed; if (k === 'w' && flat && !typed) { size.h = Math.max(1, Math.round(size.w / span())); inputs.h.value = size.h; } } }); return el('label', { className: 'num' }, t, i, 'cm'); };
-      const sizes = el('div', { className: 'row' }, ...(flat ? [field('가로', 'w'), field(kind === 'box' ? '높이' : '세로', 'h')] : [field('높이', 'h')]), ...(kind === 'box' ? [field('깊이', 'd')] : []));
+      const sizes = el('div', { className: 'row' }, ...(shape || kind === 'box' ? [field('가로', 'w'), field('깊이', 'd'), field('높이', 'h')] : flat ? [field('가로', 'w'), field('세로', 'h')] : [field('높이', 'h')]));
       const name = el('input', { type: 'text', value: cur.name, placeholder: '제품 이름', oninput: () => { cur.name = name.value; } });
-      const go = chip('방에 놓기', async () => {
+      const go = chip(shape ? '다음' : '방에 놓기', async () => {
         if (Object.values(size).some(v => !(v >= 1 && v <= 600))) { tell('크기는 1에서 600cm 사이로 넣어 주세요.', true); return; }
-        if (!flat && !photo.cut && pts.length < 3) { tell('배경이 있는 사진이에요. 제품 둘레에 점을 세 개 이상 찍어 주세요.', true); return; }
+        if (!flat && !whole && !photo.cut && pts.length < 3) { tell('배경이 있는 사진이에요. 제품 둘레에 점을 세 개 이상 찍어 주세요.', true); return; }
         go.disabled = true;
         try {
-          const tex = flat ? flatten(photo.canvas, pts, size.w / size.h) : lasso(photo.canvas, pts);
-          const it = { id: Date.now(), room: now ? now.room.id : 'living', kind, name: cur.name.trim() || '내 제품', price: cur.price, url: cur.url, cut: photo.cut, w: size.w || size.h * tex.width / tex.height, h: size.h, d: size.d, side: 'R', turn: 0, lift: 0, blob: await toBlob(tex), tex };
+          const tex = whole ? photo.canvas : flat ? flatten(photo.canvas, pts, shape ? span() : size.w / size.h) : lasso(photo.canvas, pts);
+          const extra = shape ? { kind: 'solid', shape, rot: 0, opt: {} } : kind === 'box' ? { shape: 'cabinet', rot: 0, opt: {} } : {};
+          if (shape) await new Promise(ok => {   // 입체 모양을 맞추는 단계
+            const m = { ...size, ...extra, tex };
+            tell('');
+            body.replaceChildren(el('h2', { textContent: '입체 모양 맞추기' }), tuner(m, () => { extra.opt = m.opt; }), el('div', { className: 'row' }, chip('방에 놓기', ok, { className: 'chip main' }), chip('이전', () => edit())));
+          });
+          if (!d.open) return;
+          const it = { id: Date.now(), room: now ? now.room.id : 'living', kind, name: cur.name.trim() || '내 제품', price: cur.price, url: cur.url, cut: photo.cut, w: size.w || size.h * tex.width / tex.height, h: size.h, d: size.d, side: 'R', turn: 0, lift: 0, ...extra, blob: await toBlob(tex), tex };
           if (kind === 'box') it.tone = tone(tex);
           home(it);
           items.push(it);

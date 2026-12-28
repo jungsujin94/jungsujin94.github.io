@@ -57,3 +57,8 @@
 .crop polygon, .crop polyline { fill: rgba(255, 255, 255, .18); stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 2px #000); }
 .knob { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; cursor: grab; touch-action: none; }
 .knob::before { content: ''; position: absolute; inset: 11px; border-radius: 50%; background: var(--ink); border: 3px solid #fff; box-shadow: 0 0 4px rgba(0, 0, 0, .6); }
+
+.knob span { position: absolute; left: 34px; top: 10px; padding: 1px 7px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 12px; line-height: 18px; white-space: nowrap; pointer-events: none; }
+.crop line { stroke: #fff; stroke-width: 2; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 2px #000); }
+.view { display: block; max-width: 100%; max-height: 30dvh; margin: 12px auto 0; border-radius: 14px; background: #C98A5E; }
+.num input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--ink); }
