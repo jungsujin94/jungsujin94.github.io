@@ -470,9 +470,9 @@ const placing = (() => {
 
   // 상품 페이지에서 누르는 북마크: 그 페이지의 사진, 이름, 가격을 이 페이지로 보냅니다
   const bookmark = () => 'javascript:' + encodeURIComponent(`(async()=>{const O=${JSON.stringify(location.origin)},w=open(O+${JSON.stringify(location.pathname)}+'?add','_blank');if(!w){alert('팝업을 허용한 뒤 다시 눌러 주세요.');return}` +
-    `const q=s=>(document.querySelector('meta[property="'+s+'"]')||{}).content||'';const u=[...new Set([q('og:image'),...[...document.images].filter(i=>{const r=i.getBoundingClientRect();return i.naturalWidth>=300&&r.width>=200&&r.top+scrollY<1000}).map(i=>i.currentSrc||i.src)].filter(Boolean).map(s=>new URL(s,location.href).href))].slice(0,8);` +
-    `const pics=(await Promise.all(u.map(s=>fetch(s,{credentials:'omit'}).then(r=>r.ok?r.blob():null).catch(()=>null)))).filter(b=>b&&b.type.startsWith('image/'));` +
-    `const m=document.body.innerText.slice(0,6000).match(/\\d{1,3}(?:,\\d{3})+\\s*원/);const msg={hp:'item',name:(q('og:title')||document.title).split(' | ')[0],price:m?m[0].replace(/\\s/g,''):'',url:location.origin+location.pathname,pics};` +
+    `const q=s=>(document.querySelector('meta[property="'+s+'"]')||{}).content||'';const u=[...new Set([q('og:image'),...[...document.images].filter(i=>{const r=i.getBoundingClientRect();return i.naturalWidth>=300&&r.width>=200&&r.top+scrollY<1000}).map(i=>i.currentSrc||i.src)].filter(Boolean).map(s=>new URL(s,location.href).href))].filter((s,i,a)=>a.findIndex(t=>t.split('?')[0]===s.split('?')[0])===i).slice(0,8);` +
+    `const pics=(await Promise.all(u.map(s=>fetch(s,{credentials:'omit',cache:'no-store'}).then(r=>r.ok?r.blob():null).catch(()=>null)))).filter(b=>b&&b.type.startsWith('image/'));` +
+    `const n=+q('product:price:amount'),m=document.body.innerText.slice(0,6000).match(/\\d{1,3}(?:,\\d{3})+\\s*원/);const msg={hp:'item',name:(q('og:title')||document.title).split(' | ')[0],price:n?n.toLocaleString('ko-KR')+'원':m?m[0].replace(/\\s/g,''):'',url:location.origin+location.pathname,pics};` +
     `const say=()=>w.postMessage(msg,O);addEventListener('message',e=>{if(e.source===w&&e.origin===O&&e.data==='hp-ready')say()});say()})()`);
 
   function openAdder(start = {}) {
